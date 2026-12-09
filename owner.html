@@ -61,7 +61,7 @@ ul{margin:0;padding:0;list-style:none}
 .hactions{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:11px;
   font-size:14px;font-weight:700;border:1px solid transparent;cursor:pointer;transition:.22s var(--ease);white-space:nowrap}
-.btn svg{width:17px;height:17px;flex:0 0 auto}
+.btn svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn--acc{background:var(--acc);color:#fff;box-shadow:0 8px 20px rgba(15,185,164,.28)}
 .btn--acc:hover{background:var(--accd);transform:translateY(-1px)}
 .btn--ghost{background:transparent;border-color:var(--line2);color:var(--ink)}
@@ -457,7 +457,8 @@ body{animation:pageIn .42s var(--ease) both}
   .btag{font-size:7.4px;letter-spacing:1.1px;margin-top:3px}
   .brand .mark{width:36px;height:36px}
   .hactions{gap:8px}
-  .hactions .btn--acc{width:42px;height:42px;padding:0;border-radius:10px}
+  .hactions .btn--acc{width:42px;height:42px;padding:0;border-radius:11px;display:grid;place-items:center}
+  .hactions .btn--acc svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
   .hactions .btn--acc span{display:none}
   .burger{width:40px;height:40px}
   .mnav{inset:96px 0 auto}
@@ -475,6 +476,172 @@ svg.map-zoom{display:none}
   .mapband .ml-en{font-size:16px}
 }
 
+/* ---------- sectors section (photo tiles) ---------- */
+.sectors{padding:64px 0 0}
+.s-eye{display:flex;gap:7px;align-items:center;font-size:11px;font-weight:700;letter-spacing:1.4px;color:var(--accd);margin-bottom:9px}
+.s-eye .en{direction:ltr;unicode-bidi:isolate;letter-spacing:1.6px;opacity:.75}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stile-w{display:block;min-width:0}
+.stile-w--hero{grid-column:1/-1}
+.stile{display:block;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(12,40,34,.05);
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s var(--ease)}
+.stile:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(12,40,34,.11);border-color:var(--line2)}
+.sph{display:block;overflow:hidden;background:#E9F3EF;aspect-ratio:16/9}
+.sph img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.02);
+  transition:transform .9s var(--ease)}
+.stile:hover .sph img{transform:scale(1.06)}
+.stile-w--hero .sph{aspect-ratio:16/7}
+.sbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 20px 18px}
+.snames{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.snames b{font-size:19px;font-weight:800;color:var(--ink);line-height:1.15;letter-spacing:-.2px}
+.snames i{font-style:normal;direction:ltr;text-align:right;font-size:10.5px;font-weight:700;letter-spacing:1.15px;color:var(--accd)}
+.sdesc{font-size:12.5px;line-height:1.7;color:var(--muted);text-align:right;max-width:23ch;padding-top:3px}
+.stile-w--hero .sbar{padding:18px 24px 22px}
+.stile-w--hero .snames b{font-size:25px}
+.stile-w--hero .snames i{font-size:11.5px;letter-spacing:1.5px}
+.stile-w--hero .sdesc{font-size:13.5px;max-width:36ch;padding-top:8px}
+.stile .sale{display:inline-block;font-size:10px;font-weight:700;color:var(--accd);background:var(--accl);
+  border:1px solid rgba(15,185,164,.28);border-radius:6px;padding:2px 7px;margin-inline-start:7px;vertical-align:3px}
+@media (max-width:980px){
+  .sgrid{gap:14px}
+  .sph{aspect-ratio:16/10}
+  .stile-w--hero .sph{aspect-ratio:16/8}
+}
+@media (max-width:640px){
+  .sectors{padding:44px 0 0}
+  .sgrid{grid-template-columns:1fr;gap:12px}
+  .sph,.stile-w--hero .sph{aspect-ratio:16/10}
+  .sbar,.stile-w--hero .sbar{padding:14px 16px 16px;gap:12px}
+  .stile-w--hero .snames b{font-size:21px}
+  .stile-w--hero .sdesc{font-size:12.5px;max-width:28ch;padding-top:4px}
+  .snames b{font-size:17.5px}
+}
+
+/* soft pulse on map pins */
+@keyframes pinPulse{0%{transform:scale(.8);opacity:.40}70%{transform:scale(2);opacity:0}100%{transform:scale(2);opacity:0}}
+.mpin .ph{transform-box:fill-box;transform-origin:center;animation:pinPulse 3.4s ease-out infinite}
+.mpin:nth-child(2n) .ph{animation-delay:.7s}
+.mpin:nth-child(3n) .ph{animation-delay:1.4s}
+.mpin:nth-child(5n) .ph{animation-delay:2.1s}
+@media (prefers-reduced-motion:reduce){.mpin .ph{animation:none}}
+
+
+@media (max-width:980px){
+  svg.map-wide{display:none}
+  svg.map-zoom{display:block}
+  .mapband .ml-ar{font-size:30px}
+  .mapband .ml-en{font-size:16px}
+}
+
+
+/* ---------- Hot Deals unit card ---------- */
+.ucard{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 1px 2px rgba(12,40,34,.05);
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s var(--ease)}
+.ucard:hover{transform:translateY(-5px);box-shadow:0 22px 46px rgba(12,40,34,.12);border-color:var(--line2)}
+.umedia{position:relative;overflow:hidden;background:#EAF3EF;aspect-ratio:1/1.12}
+.umlink{display:block;width:100%;height:100%}
+.umedia img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.01);transition:transform .9s var(--ease)}
+.ucard:hover .umedia img{transform:scale(1.06)}
+.utop{position:absolute;inset:12px 12px auto auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.uver,.ucomm{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;border-radius:999px;padding:5px 10px}
+.uver{background:rgba(255,255,255,.95);color:var(--accd)}
+.uver svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ucomm{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(15,185,164,.34)}
+.urail{position:absolute;inset-inline-end:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.uact{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.95);border:0;color:var(--ink2);display:grid;place-items:center;
+  cursor:pointer;box-shadow:0 6px 16px rgba(8,32,27,.18);opacity:0;transform:translateX(10px);
+  transition:opacity .32s var(--ease),transform .32s var(--ease),background .2s var(--ease),color .2s var(--ease)}
+.uact svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.uact[aria-pressed="true"]{background:var(--acc);color:#fff}
+.uact--wa{color:#0E9E6A}
+.ucard:hover .uact,.ucard:focus-within .uact{opacity:1;transform:none}
+.ucard:hover .uact:nth-child(2),.ucard:focus-within .uact:nth-child(2){transition-delay:.04s}
+.ucard:hover .uact:nth-child(3),.ucard:focus-within .uact:nth-child(3){transition-delay:.08s}
+.ucard:hover .uact:nth-child(4),.ucard:focus-within .uact:nth-child(4){transition-delay:.12s}
+@media (hover:none){.uact{opacity:1;transform:none}}
+.ubody{padding:14px 16px 0}
+.utitle{font-size:15.5px;font-weight:800;line-height:1.35;margin:0}
+.utitle a{color:var(--ink)}
+.uloc{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-top:6px}
+.uloc svg{width:13px;height:13px;stroke:var(--accd);fill:none;stroke-width:1.9}
+.uloc .en{display:inline;margin-inline-start:2px;font-size:10px;color:var(--muted2);letter-spacing:.4px}
+.umeta{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:11.5px;color:var(--ink2)}
+.umeta span{display:inline-flex;align-items:center;gap:4px}
+.umeta svg{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:1.7}
+.umeta .schip{background:var(--accl);color:var(--accd);font-weight:800;border-radius:6px;padding:2px 7px;font-size:11px}
+.uprice{margin-top:12px;font-size:18px;font-weight:800;color:var(--ink)}
+.uprice small{display:block;font-size:10.5px;font-weight:600;color:var(--muted2);margin-top:2px}
+.ucta{display:block;width:100%;margin-top:14px;padding:14px;border:0;background:var(--acc);color:#fff;font-size:13.5px;
+  font-weight:800;font-family:inherit;cursor:pointer;transition:background .25s var(--ease)}
+.ucta:hover{background:var(--accd)}
+
+/* ---------- discovery feed (reels) ---------- */
+body[data-page="feed"]{background:#08120F;overflow:hidden;animation:none;transform:none}
+.ftopbar{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:9px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:linear-gradient(180deg,rgba(6,18,15,.86),rgba(6,18,15,0))}
+.ftopbar .fbrand{display:flex;align-items:center;gap:8px;color:#fff;flex:0 0 auto}
+.ftopbar .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(150deg,var(--acc2),var(--acc));display:grid;place-items:center}
+.ftopbar .mark svg{width:17px;height:17px}
+.ftopbar .bname{font-size:13.5px;font-weight:800;letter-spacing:.5px}
+.fribbon{flex:0 1 auto;min-width:0;text-align:center;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.74);
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fribbon b{color:#fff}
+.fback{color:rgba(255,255,255,.88);font-size:11.5px;font-weight:700;flex:0 0 auto}
+.feedwrap{position:fixed;inset:0;height:100svh;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.feedwrap::-webkit-scrollbar{display:none}
+.fcard{position:relative;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;
+  justify-content:flex-end;overflow:hidden;background:#08120F}
+.fmedia{position:absolute;inset:0}
+.fmedia img,.fmedia video{width:100%;height:100%;object-fit:cover;transform:scale(1.07);
+  transition:transform 1.2s var(--ease)}
+.fcard.on .fmedia img,.fcard.on .fmedia video{transform:scale(1)}
+.fscrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,15,.62) 0%,rgba(6,18,15,0) 24%,rgba(6,18,15,.10) 46%,rgba(6,18,15,.90) 100%)}
+.ftop{position:absolute;inset:66px 14px auto auto;display:flex;flex-direction:column;align-items:flex-start;gap:7px;z-index:2}
+.fkind{font-size:10px;font-weight:800;color:#fff;background:rgba(6,18,15,.5);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 9px}
+.frail{position:absolute;inset-inline-end:14px;bottom:calc(158px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:3}
+.fact{width:42px;height:42px;border-radius:50%;background:rgba(6,18,15,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.30);
+  color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .2s var(--ease),transform .2s var(--ease)}
+.fact:active{transform:scale(.92)}
+.fact svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fact[aria-pressed="true"]{background:var(--acc);border-color:var(--acc)}
+.fpanel{position:relative;z-index:2;padding:0 18px calc(20px + env(safe-area-inset-bottom));color:#fff}
+.fcount{font-size:10.5px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.6);margin-bottom:8px}
+.ftitle{font-size:21px;font-weight:800;line-height:1.3;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.floc{display:flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(255,255,255,.84);margin-top:7px}
+.floc svg{width:14px;height:14px;stroke:var(--acc2);fill:none;stroke-width:1.9}
+.fspecs{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.fspecs span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:5px 9px}
+.fspecs svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7}
+.frow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}
+.fprice{font-size:20px;font-weight:800}
+.fprice small{display:block;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.62);margin-top:2px}
+.fmore{font-size:12px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.42);padding-bottom:2px}
+.fcta{display:block;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--acc);color:#fff;
+  font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 12px 28px rgba(15,185,164,.35);
+  transition:transform .18s var(--ease),background .2s var(--ease)}
+.fcta:active{transform:scale(.985);background:var(--accd)}
+@media (min-width:760px){
+  .feedwrap{max-width:430px;margin:0 auto;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.5)}
+  .ftopbar{max-width:430px;margin:0 auto;left:0;right:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .fmedia img,.fmedia video{transform:none;transition:none}
+  .fcard{scroll-snap-type:none}
+}
+
+/* phone scrim so the wordmark reads over a bright hero */
+@media (max-width:640px){
+  .site-head.head--over::before{content:"";position:absolute;inset:0 0 -26px;pointer-events:none;z-index:-1;
+    background:linear-gradient(180deg,rgba(4,18,15,.66) 0%,rgba(4,18,15,.30) 60%,rgba(4,18,15,0) 100%)}
+}
+
+/* the legacy card put .ufav in the corner; the new rail lays it out in flow */
+.urail .ufav,.frail .ufav{position:static;inset:auto;top:auto;right:auto;bottom:auto;left:auto}
+
 </style>
 </head>
 <body data-page="owner">
@@ -485,7 +652,7 @@ svg.map-zoom{display:none}
       <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><rect x="4" y="11.5" width="3.6" height="8.5" rx="1.1"/><rect x="10.2" y="7" width="3.6" height="13" rx="1.1"/><rect x="16.4" y="3" width="3.6" height="17" rx="1.1"/></g></svg></span>
       <span><span class="bname">R-TECH</span><span class="btag">REAL ESTATE TECHNOLOGY</span></span>
     </a>
-    <nav class="nav"><a href="index.html">الرئيسية</a><a href="listings.html?deal=sale">بيع</a><a href="listings.html?deal=rent">إيجار</a><a href="listings.html?deal=sale&sector=land">أراضي</a><a href="areas.html">المناطق</a><a href="owner.html" class="on">المالك</a><a href="about.html">عن المنصة</a><a href="contact.html">تواصل معنا</a></nav>
+    <nav class="nav"><a href="index.html">الرئيسية</a><a href="feed.html">استكشف</a><a href="listings.html?deal=sale">بيع</a><a href="listings.html?deal=rent">إيجار</a><a href="listings.html?deal=sale&sector=land">أراضي</a><a href="areas.html">المناطق</a><a href="owner.html" class="on">المالك</a><a href="about.html">عن المنصة</a><a href="contact.html">تواصل معنا</a></nav>
     <div class="hactions">
       <a class="btn btn--ghost btn--sm" href="owner.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg><span>حساب المالك</span></a>
       <a class="btn btn--acc btn--sm" href="add.html"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>إضافة عقار</span></a>
@@ -493,7 +660,7 @@ svg.map-zoom{display:none}
     </div>
   </div>
 </div>
-<div class="mnav" id="mnav"><a href="index.html">الرئيسية</a><a href="listings.html?deal=sale">بيع</a><a href="listings.html?deal=rent">إيجار</a><a href="listings.html?deal=sale&sector=land">أراضي</a><a href="areas.html">المناطق</a><a href="owner.html">المالك</a><a href="about.html">عن المنصة</a><a href="contact.html">تواصل معنا</a><a href="owner.html">حساب المالك</a><a href="add.html">إضافة عقار</a></div>
+<div class="mnav" id="mnav"><a href="index.html">الرئيسية</a><a href="feed.html">استكشف</a><a href="listings.html?deal=sale">بيع</a><a href="listings.html?deal=rent">إيجار</a><a href="listings.html?deal=sale&sector=land">أراضي</a><a href="areas.html">المناطق</a><a href="owner.html">المالك</a><a href="about.html">عن المنصة</a><a href="contact.html">تواصل معنا</a><a href="owner.html">حساب المالك</a><a href="add.html">إضافة عقار</a></div>
 
 <section class="phero">
   <div class="wrap">
@@ -730,28 +897,88 @@ const UNITS = [
     saveFavs();
   });
 
-  /* ---------- cards ---------- */
+  /* ---------- cards (Hot Deals structure) ---------- */
+  const svgI = p => '<svg viewBox="0 0 24 24">' + p + '</svg>';
+  const ICO = {
+    pin: svgI('<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>'),
+    size: svgI('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    rooms: svgI('<path d="M3 18v-5h18v5M3 13V8h7v5M14 13V9h7v4"/>'),
+    baths: svgI('<path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3zM7 12V6a2 2 0 0 1 4 0"/>'),
+    check: svgI('<path d="M4 12.5l5 5L20 6.5"/>'),
+    save: svgI('<path d="M6 4h12v17l-6-4.2L6 21z"/>'),
+    share: svgI('<path d="M12 15V4M8.5 7.5L12 4l3.5 3.5"/><path d="M5 13v6h14v-6"/>'),
+    wa: svgI('<path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M8.8 9.2c.3 2.3 2.2 4.2 4.5 4.5"/>')
+  };
+  function specHTML(u, s) {
+    const out = ['<span class="schip">' + s.ar + '</span>'];
+    if (u.size) out.push('<span>' + ICO.size + u.size + ' م²</span>');
+    if (u.rooms) out.push('<span>' + ICO.rooms + u.rooms + ' غرف</span>');
+    if (u.baths) out.push('<span>' + ICO.baths + u.baths + ' حمام</span>');
+    return out.join('');
+  }
+  const waMsg = (id, book) => 'https://wa.me/' + window.RTECH_WHATSAPP + '?text=' +
+    encodeURIComponent(book ? ('عايز أحجز معاينة للوحدة ' + id) : ('مرحبًا R-TECH، مهتم بالوحدة كود ' + id + '.'));
+  function railHTML(u, cls) {
+    const c = cls || 'uact';
+    return '<div class="urail">' +
+      '<button class="' + c + ' ulike" data-id="' + u.id + '" aria-pressed="false" aria-label="إعجاب">' + heartSVG + '</button>' +
+      '<button class="' + c + ' ufav" data-id="' + u.id + '" aria-pressed="' + (favs[u.id] ? 'true' : 'false') + '" aria-label="حفظ">' + ICO.save + '</button>' +
+      '<button class="' + c + ' ushare" data-id="' + u.id + '" aria-label="مشاركة">' + ICO.share + '</button>' +
+      '<button class="' + c + ' uact--wa" data-id="' + u.id + '" aria-label="واتساب">' + ICO.wa + '</button>' +
+      '</div>';
+  }
   function card(u, i) {
     const a = areaOf(u.area), s = sectorOf(u.sector);
-    const badge = u.sector === 'land' ? 'أراضي' : (u.deal === 'rent' ? 'للإيجار' : 'للبيع');
-    const bcls = u.sector === 'land' ? 'ubadge land' : (u.deal === 'rent' ? 'ubadge rent' : 'ubadge');
     const price = fmt(u.price) + ' ج.م';
     const per = u.deal === 'rent' ? 'شهريًا' : 'سعر البيع';
-    const specs = [];
-    if (u.size) specs.push('<span><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' + u.size + ' م²</span>');
-    if (u.rooms) specs.push('<span><svg viewBox="0 0 24 24"><path d="M3 18v-5h18v5M3 13V8h7v5M14 13V9h7v4"/></svg>' + u.rooms + ' غرف</span>');
-    if (u.baths) specs.push('<span><svg viewBox="0 0 24 24"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3zM7 12V6a2 2 0 0 1 4 0"/></svg>' + u.baths + ' حمام</span>');
-    return '<article class="ucard reveal" style="--i:' + (i % 6) + '">' +
-      '<div class="umedia"><img src="' + u.img + '" alt="' + u.title + '" loading="lazy">' +
-      '<span class="' + bcls + '">' + badge + '</span>' +
-      '<button class="ufav" data-id="' + u.id + '" aria-pressed="' + (favs[u.id] ? 'true' : 'false') + '" aria-label="حفظ العقار">' + heartSVG + '</button></div>' +
-      '<div class="ubody"><h3 class="utitle">' + u.title + '</h3>' +
-      '<div class="uloc"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>' + a.ar + ' <span class="en" style="display:inline;margin-inline-start:4px">' + a.en + '</span></div>' +
-      '<div class="umeta">' + specs.join('') + '</div>' +
-      '<div class="ufoot"><div class="uprice">' + price + '<small>' + per + '</small></div>' +
-      '<a class="ubtn" href="unit.html?id=' + u.id + '">تفاصيل العقار<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a></div></div></article>';
+    return '<article class="ucard reveal" style="--i:' + (i % 6) + '" data-id="' + u.id + '">' +
+      '<div class="umedia"><a class="umlink" href="unit.html?id=' + u.id + '"><img src="' + u.img + '" alt="' + u.title + '" loading="lazy"></a>' +
+      '<div class="utop"><span class="uver">' + ICO.check + 'موثق من المالك</span><span class="ucomm">0% عمولة</span></div>' +
+      railHTML(u) + '</div>' +
+      '<div class="ubody"><h3 class="utitle"><a href="unit.html?id=' + u.id + '">' + u.title + '</a></h3>' +
+      '<div class="uloc">' + ICO.pin + a.ar + ' <span class="en">' + a.en + '</span></div>' +
+      '<div class="umeta">' + specHTML(u, s) + '</div>' +
+      '<div class="uprice">' + price + '<small>' + per + '</small></div></div>' +
+      '<button class="ucta" data-id="' + u.id + '">احجز معاينة مباشرة</button>' +
+      '</article>';
   }
   window.rtechCard = card;
+
+  /* card actions */
+  document.addEventListener('click', e => {
+    const like = e.target.closest('.ulike');
+    if (like) {
+      e.preventDefault();
+      const on = like.getAttribute('aria-pressed') !== 'true';
+      like.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) window.rtechToast('تم تسجيل إعجابك');
+      return;
+    }
+    const share = e.target.closest('.ushare');
+    if (share) {
+      e.preventDefault();
+      const id = share.dataset.id;
+      const url = location.href.replace(/[^/]*$/, '') + 'unit.html?id=' + id;
+      if (navigator.share) navigator.share({ title: 'R-TECH — ' + id, url: url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => window.rtechToast('تم نسخ رابط الوحدة')).catch(() => window.rtechToast('كود الوحدة ' + id));
+      else window.rtechToast('كود الوحدة ' + id);
+      return;
+    }
+    const wa = e.target.closest('.uact--wa');
+    if (wa) {
+      e.preventDefault();
+      if (window.RTECH_WHATSAPP) window.open(waMsg(wa.dataset.id, false), '_blank', 'noopener');
+      else window.rtechToast('كود الوحدة ' + wa.dataset.id + ' — فريق R-TECH هيتواصل معاك');
+      return;
+    }
+    const cta = e.target.closest('.ucta');
+    if (cta) {
+      e.preventDefault();
+      if (window.RTECH_WHATSAPP) window.open(waMsg(cta.dataset.id, true), '_blank', 'noopener');
+      else window.rtechToast('طلب معاينة للوحدة ' + cta.dataset.id + ' — فريق R-TECH هيأكد الميعاد');
+      return;
+    }
+  });
 
   function paint(el, list) {
     if (!el) return;
@@ -927,6 +1154,61 @@ const UNITS = [
       location.href = 'listings.html?' + q.toString();
     });
   });
+
+  /* ---------- discovery feed (reels) ---------- */
+  if (page === 'feed') {
+    const wrap = $('#feed');
+    const VIDS = { 'RT-103': 'v2.mp4', 'RT-110': 'v1.mp4' };
+    const list = UNITS.slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    wrap.innerHTML = list.map((u, i) => {
+      const a = areaOf(u.area), s = sectorOf(u.sector);
+      const price = fmt(u.price) + ' ج.م';
+      const per = u.deal === 'rent' ? 'شهريًا' : 'سعر البيع';
+      const vid = VIDS[u.id];
+      const specs = ['<span>' + s.ar + '</span>'];
+      if (u.size) specs.push('<span>' + ICO.size + u.size + ' م²</span>');
+      if (u.rooms) specs.push('<span>' + ICO.rooms + u.rooms + ' غرف</span>');
+      if (u.baths) specs.push('<span>' + ICO.baths + u.baths + ' حمام</span>');
+      return '<section class="fcard" data-id="' + u.id + '">' +
+        '<div class="fmedia">' + (vid
+          ? '<video class="fvid" muted playsinline loop preload="none" poster="' + u.img + '" data-src="' + vid + '"></video>'
+          : '<img src="' + u.img + '" alt="' + u.title + '">') + '</div>' +
+        '<div class="fscrim"></div>' +
+        '<div class="ftop"><span class="uver">' + ICO.check + 'موثق من المالك</span><span class="ucomm">0% عمولة</span>' +
+          (vid ? '<span class="fkind">فيديو تجريبي</span>' : '<span class="fkind">صورة</span>') + '</div>' +
+        '<div class="frail">' +
+          '<button class="fact ulike" data-id="' + u.id + '" aria-pressed="false" aria-label="إعجاب">' + heartSVG + '</button>' +
+          '<button class="fact ufav" data-id="' + u.id + '" aria-pressed="' + (favs[u.id] ? 'true' : 'false') + '" aria-label="حفظ">' + ICO.save + '</button>' +
+          '<button class="fact ushare" data-id="' + u.id + '" aria-label="مشاركة">' + ICO.share + '</button>' +
+          '<button class="fact uact--wa" data-id="' + u.id + '" aria-label="واتساب">' + ICO.wa + '</button>' +
+        '</div>' +
+        '<div class="fpanel">' +
+          '<div class="fcount">' + (i + 1) + ' / ' + list.length + '</div>' +
+          '<h2 class="ftitle">' + u.title + '</h2>' +
+          '<div class="floc">' + ICO.pin + a.ar + ' · ' + s.ar + '</div>' +
+          '<div class="fspecs">' + specs.join('') + '</div>' +
+          '<div class="frow"><div class="fprice">' + price + '<small>' + per + ' · بيانات تجريبية</small></div>' +
+          '<a class="fmore" href="unit.html?id=' + u.id + '">التفاصيل</a></div>' +
+          '<button class="fcta ucta" data-id="' + u.id + '">احجز معاينة مباشرة</button>' +
+        '</div></section>';
+    }).join('');
+    const cards = $$('.fcard', wrap);
+    const activate = c => {
+      cards.forEach(x => {
+        x.classList.toggle('on', x === c);
+        const v = $('.fvid', x);
+        if (v && x !== c) v.pause();
+      });
+      const v = $('.fvid', c);
+      if (v) { if (!v.getAttribute('src')) v.setAttribute('src', v.dataset.src); v.play().catch(() => {}); }
+    };
+    if ('IntersectionObserver' in window) {
+      const io2 = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting && e.intersectionRatio > 0.55) activate(e.target);
+      }), { threshold: [0.55] });
+      cards.forEach(c => io2.observe(c));
+    } else if (cards[0]) activate(cards[0]);
+  }
 })();
 
 </script>
