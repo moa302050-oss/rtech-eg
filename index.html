@@ -451,27 +451,37 @@ $("areas").innerHTML=AREAS.map(function(a){
 /* ---- hero line art: pointer-reactive, transform only, hero only ---- */
 (function(){
   var svg=$("art"),NS="http://www.w3.org/2000/svg",lines=[],N=26;
-  if(!svg||!svg.parentNode.offsetParent)return;
-  for(var i=0;i<N;i++){
-    var x=6+i*(288/(N-1)),hgt=60+((i*37)%7)*28+((i%5)*9),l=document.createElementNS(NS,"line");
-    l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",300);l.setAttribute("y2",300-hgt);
-    svg.appendChild(l);lines.push({el:l,x:x});
-  }
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  var box=svg.getBoundingClientRect(),px=null,raf=0;
-  function draw(){
-    raf=0;
-    lines.forEach(function(o){
-      var d=px===null?999:Math.abs(o.x-px),k=Math.max(0,1-d/70);
-      o.el.style.transform="translateY("+(-14*k)+"px)";
+  if(!svg)return;
+  function paint(){
+    for(var i=0;i<N;i++){
+      var x=6+i*(288/(N-1)),hgt=60+((i*37)%7)*28+((i%5)*9),l=document.createElementNS(NS,"line");
+      l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",300);l.setAttribute("y2",300-hgt);
+      svg.appendChild(l);lines.push({el:l,x:x});
+    }
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var box=svg.getBoundingClientRect(),px=null,raf=0;
+    function draw(){
+      raf=0;
+      lines.forEach(function(o){
+        var d=px===null?999:Math.abs(o.x-px),k=Math.max(0,1-d/70);
+        o.el.style.transform="translateY("+(-14*k)+"px)";
+      });
+    }
+    document.querySelector(".hero").addEventListener("pointermove",function(e){
+      box=svg.getBoundingClientRect();
+      px=(e.clientX-box.left)/box.width*300;
+      if(!raf)raf=requestAnimationFrame(draw);
     });
+    document.querySelector(".hero").addEventListener("pointerleave",function(){px=null;if(!raf)raf=requestAnimationFrame(draw)});
   }
-  document.querySelector(".hero").addEventListener("pointermove",function(e){
-    box=svg.getBoundingClientRect();
-    px=(e.clientX-box.left)/box.width*300;
-    if(!raf)raf=requestAnimationFrame(draw);
-  });
-  document.querySelector(".hero").addEventListener("pointerleave",function(){px=null;if(!raf)raf=requestAnimationFrame(draw)});
+  if(svg.parentNode.offsetParent){paint();return}
+  /* the hero column is display:none under 900px, so paint it once the viewport grows past that */
+  function onGrow(){
+    if(lines.length||window.innerWidth<900||!svg.parentNode.offsetParent)return;
+    window.removeEventListener("resize",onGrow);
+    paint();
+  }
+  window.addEventListener("resize",onGrow);
 })();
 
 $("wa").href=waLink("");
