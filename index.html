@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>رينتك | وحدات من أصحابها مباشرة</title>
-<meta name="description" content="رينتك: إيجار وبيع وأراضٍ في مصر، من المالك مباشرة وبدون عمولة عليه. كل وحدة تُراجَع قبل النشر.">
+<title>ريتيك | وحدات من أصحابها مباشرة</title>
+<meta name="description" content="ريتيك: إيجار وبيع وأراضٍ في مصر، من المالك مباشرة وبدون عمولة عليه. كل وحدة تُراجَع قبل النشر.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@ img{display:block;max-width:100%}
 .btn.line{background:transparent;border:1.5px solid var(--ink)}
 .top .btn{padding:6px 14px;font-size:14px;white-space:nowrap}
 .top .btn .en{display:none}
-@media(max-width:820px){.top .bar{flex-wrap:wrap;padding-block:8px;gap:4px 12px}.top .btn{margin-inline-start:auto}.nav{order:3;width:100%;margin:0}}
+@media(max-width:820px){.top .bar{display:grid;grid-template-columns:1fr auto;grid-template-areas:"logo btn" "nav nav";align-items:center;gap:6px 12px;padding-block:8px;min-height:0}.top .logo{grid-area:logo;justify-self:start}.top .btn{grid-area:btn;justify-self:end;margin:0}.top .nav{grid-area:nav;width:100%;min-width:0;margin:0;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}}
 @media(min-width:821px){.nav .en{display:block;font-size:11px;padding-top:0}.nav a{line-height:1.3;padding:6px 12px}}
 
 /* hero */
@@ -157,13 +157,13 @@ bdi{unicode-bidi:isolate}
 
 <header class="top">
   <div class="wrap bar">
-    <a class="logo" href="index.html" aria-label="رينتك، الصفحة الرئيسية"><b>رينتك</b><span>R-TECH</span></a>
+    <a class="logo" href="index.html" aria-label="ريتيك، الصفحة الرئيسية"><b>ريتيك</b><span>R-Tech</span></a>
     <nav class="nav" aria-label="التنقل الرئيسي">
       <a href="listings.html">الوحدات<span class="en">Units</span></a>
       <a href="feed.html">الأحدث<span class="en">Latest</span></a>
       <a href="areas.html">المناطق<span class="en">Areas</span></a>
       <a href="owner.html">للملّاك<span class="en">Owners</span></a>
-      <a href="about.html">عن رينتك<span class="en">About</span></a>
+      <a href="about.html">عن ريتيك<span class="en">About</span></a>
       <a href="contact.html">تواصل<span class="en">Contact</span></a>
     </nav>
     <a class="btn" href="add.html"><svg class="ic"><use href="#i-plus"/></svg>أضف وحدتك</a>
@@ -227,11 +227,11 @@ bdi{unicode-bidi:isolate}
 
 <section class="sec" aria-labelledby="hw">
   <div class="wrap">
-    <div class="sh"><h2 id="hw">لماذا رينتك</h2><span class="en">Why R-TECH</span></div>
+    <div class="sh"><h2 id="hw">لماذا ريتيك</h2><span class="en">Why R-Tech</span></div>
     <dl class="why">
       <div><dt>المالك يعرض مباشرة</dt><dd>لا سماسرة بين المالك والمستأجر أو المشتري.</dd></div>
       <div><dt>بدون عمولة على المالك</dt><dd>الإدراج مجاني للمالك.</dd></div>
-      <div><dt>مراجعة قبل النشر</dt><dd>كل وحدة يراجعها فريق رينتك قبل أن تظهر.</dd></div>
+      <div><dt>مراجعة قبل النشر</dt><dd>كل وحدة يراجعها فريق ريتيك قبل أن تظهر.</dd></div>
       <div><dt>لا أموال داخل التطبيق</dt><dd>المنصة للعرض والتنسيق فقط، ولا يتم أي دفع عبرها.</dd></div>
     </dl>
   </div>
@@ -256,8 +256,8 @@ bdi{unicode-bidi:isolate}
 
 <footer>
   <div class="wrap">
-    <span>رينتك · R-TECH</span>
-    <a href="about.html">عن رينتك</a><a href="contact.html">تواصل</a><a href="owner.html">للملّاك</a>
+    <span>ريتيك · R-Tech</span>
+    <a href="about.html">عن ريتيك</a><a href="contact.html">تواصل</a><a href="owner.html">للملّاك</a>
     <span class="sp">الوحدات المعروضة حالياً بيانات تجريبية.</span>
   </div>
 </footer>
