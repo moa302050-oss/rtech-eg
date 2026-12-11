@@ -173,7 +173,7 @@ Two families, both Arabic-first, both loaded from Google Fonts with the Arabic a
 
 **Header.** 72px tall, transparent over a full-bleed hero, then `rgba(241,234,223,.94)` with a 1px `--stone-400` bottom hairline once the page scrolls 24px. Brand mark on the inline-start edge, Arabic nav labels at `label` size with the Latin micro line beneath, one primary action at the inline-end. No dropdown with a shadow; a panel with a hairline border instead.
 
-**Hero.** Full-bleed photograph, 620px desktop / 480px mobile, text block anchored bottom inline-start with `--s8` inset. Order: kicker, `display-xl`, one line of `lead` at 19px, two actions maximum. The kicker is `--clay` on light photos and `--night-muted` on dark ones.
+**Hero.** Full-bleed photograph, 620px desktop / 480px mobile, text block anchored bottom inline-start with `--s8` inset. Order: kicker, `display-xl`, one line of `lead` at 19px, two actions maximum. The kicker is `--clay` on light photos and `--night-muted` on dark ones. Below 560px the two actions stack, primary first, each `width:100%`.
 
 **Buttons.**
 - Primary: `--ink` fill, `--stone-50` text, `--r-sm`, `padding:14px 26px`, `label` size weight 500. On a dark band or a photo, invert: `--stone-50` fill, `--ink` text.
@@ -185,7 +185,7 @@ Two families, both Arabic-first, both loaded from Google Fonts with the Arabic a
 
 **Filter chips.** `--r-pill`, 1px `--stone-500`, `label` size, `padding:8px 18px`. Active: `--ink` fill with `--stone-50` text, no border colour change needed. Horizontal scroll on mobile with a 24px fade at the trailing edge. Multi-select chips show a count, not a second colour.
 
-**Unit card.** Paper card, 1px `--stone-300`, `--r-0`. Image `4/3` with a `--stone-50` label chip at the top inline-start for `نموذج تجريبي` (sample data). Body: `h3` title, Latin `micro-en` line under it, price row, meta row (rooms, baths, `استلام فوري`), then a footer row with the unit code in `--mono` and the status badge plus the contact action. Price is `--disp` 500 with `tabular-nums`; the currency and `/ شهر` sit in `--body` 14px `--muted`. Hover: image scales to 1.03 over `--m-4`, border goes to `--ink`, no shadow, no lift.
+**Unit card.** Paper card, 1px `--stone-300`, `--r-0`. Image `4/3` with a `--stone-50` label chip at the top inline-start for `نموذج تجريبي` (sample data). Body: `h3` title, Latin `micro-en` line under it, price row, meta row (rooms, baths, `استلام فوري`), then a footer row with the unit code in `--mono` and the status badge plus the contact action. Price is `--disp` 500 with `tabular-nums`; the currency and `/ شهر` sit in `--body` 14px `--muted`. Hover: image scales to 1.03 over `--m-4`, border goes to `--ink`, no shadow, no lift. The footer row is the failure point on narrow cards: below a card width of 360px the contact action goes full width on its own line, with the code and status badge on the line above it. Nothing in the footer ever truncates; a long code wraps the row instead of clipping.
 
 **Status badge.** `--r-pill`, `micro-ar` weight 500, `padding:5px 10px`, tinted wash plus its own text colour, always with a word: `موثّق` / `قيد المراجعة` / `بيانات ناقصة`. Never a bare dot as the only signal.
 
@@ -195,7 +195,7 @@ Two families, both Arabic-first, both loaded from Google Fonts with the Arabic a
 
 **Form fields.** Label above the input at `label` size with the Latin micro line under the label, input 48px tall, `--stone-50` fill, 1px `--stone-300`, `--r-sm`, `padding:0 14px`, `body-sm` text. Focus: border `--ink` plus `outline:2px solid var(--clay); outline-offset:2px`. Error: 1px `--stop` border and a 13px `--stop` message under the field with the field's own words. Never colour alone.
 
-**Tables and admin.** Row height 56px, 1px `--stone-400` row rules, header in `micro-ar` `--muted`, numbers in `--disp` `tabular-nums` aligned to the inline-end, status as a badge. On the dark band, rules become `--night-line` and text `--night-ink`.
+**Tables and admin.** Row height 56px, 1px `--stone-400` row rules, header in `micro-ar` `--muted`, numbers in `--disp` `tabular-nums` aligned to the inline-end, status as a badge. On the dark band, rules become `--night-line` and text `--night-ink`. Below 720px the table does not reflow into cards: it scrolls horizontally inside an `overflow-x:auto` wrapper with a visible trailing fade, and every code and number carries `white-space:nowrap`. A wrapped unit code is a defect, not a layout compromise.
 
 **Footer.** One dark band: brand, three link columns at `body-sm`, the commission line in `micro-ar`, and the WhatsApp action. A 1px `--night-line` above the legal row.
 
