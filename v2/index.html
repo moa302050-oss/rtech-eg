@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ريتيك | وحدات من أصحابها مباشرة</title>
+<title>ريتيك | وحدات من أصحابها مباشرة، بدون عمولة على المالك</title>
 <meta name="description" content="ريتيك: إيجار وبيع وأراضٍ في مصر، من المالك مباشرة وبدون عمولة عليه. كل وحدة تُراجَع قبل النشر.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ريتيك · R-Tech">
-<meta property="og:title" content="ريتيك | ٧٠٠٠ سنة من البناء">
-<meta property="og:description" content="أول منصة عقارية مصرية بتجمع التكنولوجيا بالتراث. بيع باستلام فوري من المالك مباشرة، وإيجار، وبدون عمولة على المالك.">
-<meta property="og:url" content="https://moa302050-oss.github.io/rtech-eg/">
+<meta property="og:title" content="ريتيك | وحدات من أصحابها مباشرة، بدون عمولة على المالك">
+<meta property="og:description" content="منصة عقارية مصرية بتوصّلك بالمالك مباشرة. بيع باستلام فوري وإيجار، وكل وحدة بتتراجع قبل النشر، وبدون عمولة على المالك.">
+<meta property="og:url" content="https://moa302050-oss.github.io/rtech-eg/v2/">
 <meta property="og:image" content="https://moa302050-oss.github.io/rtech-eg/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="800">
@@ -147,6 +147,7 @@ button,input,select{font:inherit;color:inherit}
 .sec-head .kick{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);justify-self:start;text-align:right}
 .sec-head h2{font-family:var(--disp);font-weight:600;font-size:clamp(22px,3.4vw,34px);line-height:1.3;margin-top:6px;color:#FFFDF7}
 .sec-head .sub{color:var(--mut);font-size:14.5px;margin-top:6px;max-width:58ch}
+.sec-head h2,.sec-head .sub{grid-column:2}
 .sec-head .more{grid-column:2;justify-self:start;margin-top:10px;font-size:14px;font-weight:500;color:var(--gold-l);display:inline-flex;align-items:center;gap:6px;border-bottom:1px solid rgba(229,204,185,.45);padding-bottom:2px}
 .sec-head .more:hover{color:#fff;border-color:#fff}
 .sec-head .more .ic{width:16px;height:16px}
@@ -286,6 +287,7 @@ button,input,select{font:inherit;color:inherit}
 .fee span{display:block;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:rgba(240,223,210,.5);direction:ltr;text-align:start;margin-top:8px;line-height:1.7}
 .fees-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--tx)}
 .fees-note span{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:rgba(240,223,210,.5);direction:ltr}
+.fees-note.n2{margin-top:6px;padding-top:0;border-top:0;color:rgba(239,233,226,.86)}
 @media(min-width:760px){.fees-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
 
 /* ---------- publishing journey ---------- */
@@ -1009,7 +1011,9 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
     </a>
     <nav class="nav" aria-label="التنقل الرئيسي">
       <a href="#units">الوحدات<span class="en">Units</span></a>
+      <!-- رجّعه لما تبقى فيه بيانات حقيقية
       <a href="#events">الأحداث<span class="en">News</span></a>
+      -->
       <a href="#areas">المناطق<span class="en">Areas</span></a>
       <a href="#owners">للملّاك<span class="en">Owners</span></a>
       <a href="#finishing">تشطيبات<span class="en">Finishing</span></a>
@@ -1042,8 +1046,8 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
       <div class="reel-in">
         <div class="reel-frame">
         <span class="eyebrow">منصة عقارية مصرية · R-Tech</span>
-        <h1 id="h1"><span class="ln"><i>عقارك القادم</i></span><span class="ln"><i class="em"><span>بذكاء </span><b class="grad">مختلف</b></i></span></h1>
-        <p class="lead">بيع باستلام فوري من المالك مباشرة، وإيجار، في كل القطاعات.</p>
+        <h1 id="h1"><span class="ln"><i>وحدات من أصحابها مباشرة.</i></span><span class="ln"><i class="em"><span>بدون </span><b class="grad">عمولة</b><span> على المالك.</span></i></span></h1>
+        <p class="lead">بيع باستلام فوري وإيجار في كل القطاعات، وكل وحدة بتتراجع ملكيتها قبل ما تتنشر.</p>
         <div class="reel-cta">
           <a class="btn" href="#units"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>تصفح الوحدات</a>
           <a class="btn ghost" href="#owners">للملّاك</a>
@@ -1096,31 +1100,6 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
 
 <div class="wrap"><div class="stats" id="stats" aria-label="أرقام ريتيك"></div></div>
 
-<section class="sec alt story" aria-labelledby="hs">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="ob" aria-hidden="true"></span>
-      <span class="kick">The Idea</span>
-      <h2 id="hs">مصر بنت الأول. إحنا بنكمل.</h2>
-      <p class="sub">أول من علّم الدنيا البناء كانت مصر. وإحنا بنحط نفس المعمار في منصة، عشان تتعامل مع المالك مباشرة.</p>
-    </div>
-    <div class="pillars">
-      <div class="pillar">
-        <div class="kick">01 · <b>التراث</b> Heritage</div>
-        <p>سبعة آلاف سنة من الهندسة. الأهرامات، المعابد، الأعمدة اللي لسه واقفة. <b>ده الأساس اللي إحنا واقفين عليه.</b></p>
-      </div>
-      <div class="pillar">
-        <div class="kick">02 · <b>التكنولوجيا</b> Technology</div>
-        <p>منصة بتراجع كل وحدة قبل ما تنزل، وبنوصلك بالمالك مباشرة. <b>مفيش وسيط في النص.</b></p>
-      </div>
-    </div>
-    <div class="sectors">
-      <div class="sectors-head"><h3>القطاعات</h3><span class="en">Sectors</span></div>
-      <ul class="sgrid" id="sectors"></ul>
-    </div>
-  </div>
-</section>
-
 <section class="sec units-story" aria-labelledby="hu">
   <div class="wrap">
     <div class="story-head">
@@ -1142,6 +1121,48 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
   </div>
 </section>
 
+
+<section class="sec fees" id="fees" aria-labelledby="hf">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="ob" aria-hidden="true"></span>
+      <span class="kick">Fees</span>
+      <h2 id="hf">العمولة واضحة من الأول</h2>
+      <p class="sub">أرقام معلنة قبل التواصل، والموافقة صريحة على واتساب.</p>
+    </div>
+    <div class="fees-grid">
+      <div class="fee"><b>0%</b><i>عمولة المالك</i>
+        <p>لا عمولة ولا رسوم نشر على المالك.</p>
+        <span>Owner &middot; no commission, no listing fee</span></div>
+      <div class="fee"><b>1%</b><i>مشتري إعادة البيع</i>
+        <p>من قيمة البيع، مرة واحدة بعد إتمام الصفقة بنجاح.</p>
+        <span>Resale buyer &middot; once, after the deal closes</span></div>
+      <div class="fee"><b>&frac12;</b><i>شهر</i>
+        <p>عمولة تعادل نصف شهر إيجار، تُحصّل مرة واحدة بعد إتمام التعاقد.</p>
+        <span>Tenant &middot; half a month&rsquo;s rent, after the deal closes</span></div>
+    </div>
+    <p class="fees-note">الاستلام الفوري وسم على الوحدة نفسها.
+      <span>Ready to move is a tag on the unit itself</span></p>
+    <p class="fees-note n2">كل الرسوم بتتحصّل بعد إتمام التعاقد بس، ومفيش أي دفع قبله.</p>
+  </div>
+</section>
+
+<section class="sec alt how" aria-labelledby="hw">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="ob" aria-hidden="true"></span>
+      <span class="kick">How it works</span>
+      <h2 id="hw">رحلة نشر الوحدة</h2>
+      <p class="sub">أربع خطوات من أول بياناتك لحد ما الوحدة تتعرض وتفتح للتواصل.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="n">01</span><b>بيانات المالك</b><p>تدخل بياناتك، ونتحقق من رقم الهاتف.</p></li>
+      <li><span class="n">02</span><b>بيانات الوحدة</b><p>الصور والتفاصيل توصلنا عبر قناة آمنة.</p></li>
+      <li><span class="n">03</span><b>المراجعة</b><p>فريق ريتيك يراجع الملكية ودقة البيانات.</p></li>
+      <li><span class="n">04</span><b>النشر</b><p>الإعلان يتعتمد، ينشر، ويتفتح للتواصل.</p></li>
+    </ol>
+  </div>
+</section>
 
 <section class="sec alt" aria-labelledby="ha">
   <div class="wrap">
@@ -1172,13 +1193,13 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
   <div class="wrap">
     <div class="band-in">
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 2.5v2M14.5 2.5v2M9.5 19.5v2M14.5 19.5v2M2.5 9.5h2M2.5 14.5h2M19.5 9.5h2M19.5 14.5h2"/><path d="M10 12h4"/></svg>
-        <div><b>مطابقة بالذكاء الاصطناعي</b><span>AI matching</span></div></div>
+        <div><b>بحث بالوصف (نسخة تجريبية)</b><span>Description search (beta)</span></div></div>
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1 8L19 10.5h-6z"/></svg>
         <div><b>استلام فوري</b><span>Instant access</span></div></div>
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 15.5l7-7"/><circle cx="9.4" cy="9.4" r="1.1"/><circle cx="14.6" cy="14.6" r="1.1"/></svg>
         <div><b>0% عمولة على المالك</b><span>0% commission</span></div></div>
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 15 9l6.4.9-4.6 4.5 1.1 6.4L12 17.8 6.1 20.8l1.1-6.4L2.6 9.9 9 9z"/></svg>
-        <div><b>تجربة متميزة ومنصة موثوقة</b><span>Premium &amp; trusted</span></div></div>
+        <div><b>كل وحدة بتتراجع ملكيتها قبل النشر</b><span>Ownership checked before publishing</span></div></div>
       <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18.5 12 4.5l9.5 14z"/><path d="M2.5 21.5h19"/></svg>
         <div><b>كل القطاعات في منصة واحدة</b><span>All sectors</span></div></div>
     </div>
@@ -1190,7 +1211,7 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
 <div class="wrap">
 <div class="sec-head">
 <span class="ob" aria-hidden="true"></span>
-<span class="kick">AI matching</span>
+<span class="kick">Description search</span>
 <h2 id="hai">احكي لنا بتدور على إيه</h2>
 <p class="sub">اكتب طلبك بطريقتك، بالعربي أو بالمصري، وإحنا نقرّبه لأقرب وحدات من العينة المعروضة.</p>
 </div>
@@ -1213,47 +1234,6 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
 </div>
 </div>
 </section>
-<section class="sec fees" id="fees" aria-labelledby="hf">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="ob" aria-hidden="true"></span>
-      <span class="kick">Fees</span>
-      <h2 id="hf">العمولة واضحة من الأول</h2>
-      <p class="sub">أرقام معلنة قبل التواصل، والموافقة صريحة على واتساب.</p>
-    </div>
-    <div class="fees-grid">
-      <div class="fee"><b>0%</b><i>عمولة المالك</i>
-        <p>لا عمولة ولا رسوم نشر على المالك.</p>
-        <span>Owner &middot; no commission, no listing fee</span></div>
-      <div class="fee"><b>1%</b><i>مشتري إعادة البيع</i>
-        <p>من قيمة البيع، مرة واحدة بعد إتمام الصفقة بنجاح.</p>
-        <span>Resale buyer &middot; once, after the deal closes</span></div>
-      <div class="fee"><b>&frac12;</b><i>شهر</i>
-        <p>عمولة تعادل نصف شهر إيجار، تُحصّل مرة واحدة بعد إتمام التعاقد.</p>
-        <span>Tenant &middot; half a month&rsquo;s rent, after the deal closes</span></div>
-    </div>
-    <p class="fees-note">الاستلام الفوري صفة في الوحدة نفسها، مش مرحلة منفصلة.
-      <span>Ready to move is a property attribute, not a separate gate</span></p>
-  </div>
-</section>
-
-<section class="sec alt how" aria-labelledby="hw">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="ob" aria-hidden="true"></span>
-      <span class="kick">How it works</span>
-      <h2 id="hw">رحلة نشر الوحدة</h2>
-      <p class="sub">أربع خطوات من أول بياناتك لحد ما الوحدة تتعرض وتفتح للتواصل.</p>
-    </div>
-    <ol class="steps">
-      <li><span class="n">01</span><b>بيانات المالك</b><p>تدخل بياناتك، ونتحقق من رقم الهاتف.</p></li>
-      <li><span class="n">02</span><b>بيانات الوحدة</b><p>الصور والتفاصيل توصلنا عبر قناة آمنة.</p></li>
-      <li><span class="n">03</span><b>المراجعة</b><p>فريق ريتيك يراجع الملكية ودقة البيانات.</p></li>
-      <li><span class="n">04</span><b>النشر</b><p>الإعلان يتعتمد، ينشر، ويتفتح للتواصل.</p></li>
-    </ol>
-  </div>
-</section>
-
 <section class="sec fin" id="finishing" aria-labelledby="hf2">
   <div class="wrap">
     <div class="fin-in">
@@ -1265,7 +1245,7 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
         <span class="kick">Finishing</span>
         <h2 id="hf2">تشطّب وحدتك على أقساط</h2>
         <p>بنشطّب الوحدة بالمستوى اللي تحدده، والدفع على مراحل على المدى اللي يناسبك. ابعت بياناتك وهنرد عليك على واتساب برقم مقرّب.</p>
-        <p class="fin-note">تنفيذ بإشراف R-TECH، بعقود وضمان وتقسيط موثّق قبل بدء العمل.</p>
+        <p class="fin-note">تنفيذ بإشراف R-TECH، وبعقد مكتوب وجدول دفعات متفق عليه قبل بدء العمل.</p>
         <form class="fin-form" id="finForm" novalidate>
           <label class="fld"><span>الاسم</span><input name="name" autocomplete="name" placeholder="اسمك" required></label>
           <label class="fld"><span>الموبايل</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></label>
@@ -1289,6 +1269,22 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
   </div>
 </section>
 
+<section class="sec alt story" aria-labelledby="hs">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="ob" aria-hidden="true"></span>
+      <span class="kick">The Idea</span>
+      <h2 id="hs">مصر بنت الأول. إحنا بنكمل.</h2>
+      <p class="sub">سبعة آلاف سنة من الهندسة، وإحنا بنحط نفس المعمار في منصة توصّلك بالمالك مباشرة.<br>كل وحدة بتتراجع قبل ما تنشر، ومفيش وسيط في النص.</p>
+    </div>
+    <div class="sectors">
+      <div class="sectors-head"><h3>القطاعات</h3><span class="en">Sectors</span></div>
+      <ul class="sgrid" id="sectors"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- رجّعه لما تبقى فيه بيانات حقيقية
 <section class="sec ev" id="events" aria-labelledby="hev">
   <div class="wrap">
     <div class="ev-head">
@@ -1321,6 +1317,8 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
     </div>
   </div>
 </section>
+-->
+
 
 <section class="contact" id="owners" aria-labelledby="hc">
   <div class="wrap">
@@ -1331,7 +1329,7 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
         <span class="en">Got a unit or a question? Message us on WhatsApp with the unit code.</span>
       </div>
       <div class="ctrow">
-        <a class="btn" id="wa" href="#owners"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>واتساب</a>
+        <a class="btn" id="wa" href="https://wa.me/201092694195" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>واتساب</a>
         <button class="btn ghost" type="button" data-owner>أضف وحدتك</button>
       </div>
     </div>
@@ -1361,6 +1359,8 @@ section[id],div[id="units"],ul[id="areas"]{scroll-margin-top:84px}
 <li><button type="button" data-owner>أضف وحدتك</button></li>
 <li><a href="#fees">سياسة العمولات</a></li>
 <li><a href="#owners">تواصل معنا</a></li>
+<li><a href="privacy.html">سياسة الخصوصية</a></li>
+<li><a href="terms.html">شروط الاستخدام</a></li>
 </ul>
 </div>
 </div>
@@ -2066,7 +2066,7 @@ $("wa").href=waLink("");
       +"\nالميزانية التقريبية: "+el.budget.value
       +"\nمدة التقسيط: "+el.months.value
       +"\nموعد البدء: "+el.start.value
-      +"\n\n(تنفيذ بإشراف R-TECH، بعقود وضمان وتقسيط موثّق قبل بدء العمل.)";
+      +"\n\n(تنفيذ بإشراف R-TECH، وبعقد مكتوب وجدول دفعات متفق عليه قبل بدء العمل.)";
     var url=WA_NUMBER?"https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg):"#owners";
     $("finFallback").href=url;
     $("finOk").classList.add("on");
