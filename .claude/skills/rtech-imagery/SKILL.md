@@ -1,0 +1,38 @@
+---
+name: rtech-imagery
+description: Rules for every photograph and graphic on R-TECH: licensing, what may be shown, formats, aspect ratios and how images are embedded. Use before adding, replacing or generating any image.
+---
+
+# R-TECH imagery
+
+## Licensing
+
+Only two sources are acceptable: a photo R-TECH owns, or a licensed photo whose licence is recorded. The hero sky is a Pexels photo (`pexels.com/photo/photo-of-clouds-during-golden-hour-1055332/`, Pexels licence, free for commercial use, no attribution required) and the licence is written in an HTML comment right beside the image. Keep that comment. When you add a licensed photo, add the same kind of comment: source URL and licence.
+
+Never use a random image found in a search, a competitor's photo, or a screenshot of another platform.
+
+## What may be shown
+
+- Unit photos must be the actual unit. Never illustrate a listing with a different unit's interior.
+- Never present a generated or composite interior as a real unit. If an image is generated, it is decoration and must not sit inside a unit card or a property modal.
+- No stock photo of a smiling agent, a handshake, a family receiving keys, or a person pointing at a building. R-TECH has no brokers and no stock people.
+- No text baked into a photo. All text is HTML so it can be translated, read and edited.
+- No before/after finishing collage unless both images are the same unit and the partner has approved its use.
+
+## Technical rules
+
+- Hero: 1600×1200 (4:3), first shot inline with `fetchpriority="high"`, the rest lazy.
+- Unit cards: 3:4 portrait, 1200px wide source, `object-fit:cover`.
+- Finishing block: 5:4, 1400×1120.
+- Format JPEG or WebP. Compress to the smallest size that still looks clean on a phone; a unit card over ~120KB is too heavy.
+- Decorative images carry `alt=""` and `aria-hidden` on the wrapper. A meaningful image gets a short Arabic `alt` that says what is in it, not "صورة وحدة".
+
+## How images are embedded
+
+`v2/index.html` keeps its images in the `window.RTECH_IMG` data-URI map, resolved through `imgSrc()`. Lazy shots carry a `data-src` key that resolves through the same map, and a missing key removes the node rather than showing a broken image. Follow that pattern — do not add an `<img src="something.jpg">` pointing at a file that is not in `/v2/`, because the folder only holds the HTML pages.
+
+The cost: data URIs make the HTML heavier but keep it a single request. Watch the page budget in `rtech-performance`; if images push the file past it, move the largest ones to real files inside `/v2/` and reference them relatively.
+
+## The sample label travels with the image
+
+Any image inside a unit card, a map card or the property modal is sample data today. It stays under the sample-data rules in `rtech-data-rules`, and the footer sentence stays on every page that shows one.
