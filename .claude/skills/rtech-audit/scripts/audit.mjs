@@ -37,9 +37,9 @@ const note = (id, detail = '') => results.push({ level: 'NOTE', id, detail });
 
 /* 1 — core palette still present */
 const PALETTE = {
-  '--bg': '#040C14', '--bg2': '#0A121B', '--card': '#121B26', '--card2': '#18222D',
-  '--gold': '#E5CCB9', '--gold-l': '#F0DFD2', '--gold-d': '#A1938D',
-  '--tx': '#F2EDE3', '--mut': '#98A8B6',
+  '--bg': '#08090B', '--bg2': '#0B0C0F', '--card': '#0E0F12', '--card2': '#121316',
+  '--gold': '#E7C9A5', '--gold-l': '#F4E4D2', '--gold-d': '#9C9088',
+  '--tx': '#FAF8F4', '--mut': '#918E88',
 };
 const cssUp = css.toUpperCase();
 const missingTokens = Object.entries(PALETTE).filter(([k, v]) => !cssUp.includes(v)).map(([k, v]) => `${k}=${v}`);
@@ -48,7 +48,7 @@ else note('palette', `changed since this check was written: ${missingTokens.join
 
 /* 2 — no navy / blue-dominant dark colours */
 const hexes = [...css.matchAll(/#([0-9A-Fa-f]{6})\b/g)].map(m => m[1].toUpperCase());
-const KNOWN_NAVY = ['14304B', '16344F']; // shipped tints in .contact and .rail-promo — flagged, not accepted
+const KNOWN_NAVY = []; // v4 palette is neutral near-black; any blue-dominant dark is now a real finding
 const navies = [...new Set(hexes)].filter(h => {
   const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
   return b > r + 45 && b > g + 25 && b < 150 && r < 90;

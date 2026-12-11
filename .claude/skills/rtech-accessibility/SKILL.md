@@ -41,4 +41,4 @@ Arabic is the document language. Inline Latin runs — prices, codes, English la
 
 ## Contrast and size
 
-Cream `#F2EDE3` and gold `#E5CCB9` on charcoal `#040C14` pass comfortably. Gold on charcoal at 9.5px with wide tracking is for micro-labels only; body copy uses `--tx` at 13px or more. Never put `--mut` text under 12px on a photo without a dark scrim behind it.
+Measured on the shipped palette: `--tx` `#FAF8F4` on `--bg` `#08090B` is 18.8:1, headline white `#FFFDF8` is 19.6:1, `--mut` `#918E88` is 6.1:1, the sand accent `#E7C9A5` is 12.6:1, and `--mut2` `#6C6964` is 3.6:1 so it is limited to uppercase Latin micro labels and never carries Arabic or running text. Body copy is `--tx` at 15.5px. Never put `--mut` text over photography without the scrim; the hero plate is deliberately darkened so type sits on it without one.

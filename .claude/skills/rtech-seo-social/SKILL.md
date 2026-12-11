@@ -28,7 +28,7 @@ og:title, og:description, og:url
 og:image=https://moa302050-oss.github.io/rtech-eg/og.jpg  (1200×800)
 og:image:alt
 twitter:card=summary_large_image
-theme-color=#040C14
+theme-color=#08090B
 ```
 
 `og:url` must be the page's own URL, not the home page. A subpage that shares as the home page is a broken share.

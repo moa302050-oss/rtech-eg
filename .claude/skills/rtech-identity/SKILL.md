@@ -15,9 +15,9 @@ The handle and domain are `renttecheg`; that is for links and accounts, not for 
 
 ## The mark
 
-The brand mark is a rounded charcoal tile with a gold **R** — 44px in the header, 34px in the footer, 11px radius. It is a letter, not a house, not a pin, not a key. Do not redraw it, do not add a roof, do not put it in a circle.
+The brand mark is a square tile at `--r` (2px radius): 38px in the header, 30px in the footer. It is a letter, not a house, not a pin, not a key. Do not redraw it, do not add a roof, do not put it in a circle. The only circle in the system is the hero portal.
 
-Header lockup: tile, then the Arabic name in Reem Kufi 22px cream, then `R-TECH` under it in 9.5px gold with `.28em` tracking, `direction:ltr`.
+Header lockup: tile, then the Arabic name in Alexandria 19px weight 600, then `R-TECH` under it in 9px `--mut` with `.3em` tracking, `direction:ltr`. On phones the tile drops to 30px and the name to 17px.
 
 Favicon and touch icon are the same mark, embedded as data URIs in `<head>`.
 
@@ -39,6 +39,6 @@ Confident and plain. It states a number and a rule, and lets the number do the w
 
 ## How the identity looks today
 
-Charcoal `#040C14` and cream/gold `#E5CCB9`: matte, warm, quiet, with photography carrying the colour. Current values live in `rtech-design-system`.
+Near-black `#08090B`, warm white `#FAF8F4`, and one sand accent `#E7C9A5`, with depth doing the decoration: a sticky 3D stage, hairline borders at 13% and 7% white, 2px corners, and no shadows anywhere. Current values live in `rtech-design-system`.
 
 The look is not locked. The owner decides the visual direction and has said plainly that he is not attached to a particular design — he wants something that stops him. What is locked is the name, the Arabic-beside-English rule, and the promise the brand makes. Change the look freely; change the name, the mix or the promise only with his word.

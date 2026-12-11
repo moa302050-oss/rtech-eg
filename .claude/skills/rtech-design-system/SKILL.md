@@ -1,246 +1,262 @@
 ---
 name: rtech-design-system
-description: The R-TECH visual system in full: direction, reference basis, exact tokens, Arabic typography rules, layout, surfaces, component specs, motion, accessibility and the banned list. Read before adding or editing any section, card, button, modal, form, badge or animation in v2/index.html.
+description: The R-TECH visual system as it ships (v4): the near-black stage, the sand accent, the CSS 3D camera and layer stack, exact tokens, Arabic typography laws, layout, component specs, motion, accessibility and the banned list. Read before adding or editing any section, card, button, modal, form, badge, layer or animation in v2/index.html.
 ---
 
 > Canonical copy of this file is `DESIGN.md` at the repo root. Edit both in the same commit.
 
 # R-TECH design system
 
-One file that decides how R-TECH looks. Read it before you touch any section, card, button, modal, form, badge or animation, and change a value here first if the direction changes.
+One file that decides how R-TECH looks. Read it before you touch any section, card, button, modal, form, badge, layer or animation, and change a value here first when the direction changes.
 
 Canonical copy: `DESIGN.md` at the repo root. The Claude skill at `.claude/skills/rtech-design-system/SKILL.md` carries the same text, so edit both in the same commit.
 
-Product context that shapes every choice: an Arabic-first Egyptian real-estate platform where owners list ready-to-move units, and buyers and tenants contact the team on WhatsApp. Photography is the content. The interface is the frame around it.
+This describes the v4 build that ships today (the design-system layer marked `/* R-TECH — design system layer (v4) */`), not an aspiration. Product context that shapes every choice: an Arabic-first Egyptian real-estate platform where owners list ready-to-move units and buyers and tenants contact the team on WhatsApp. Photography is the content. The interface is a dark room the photograph sits in.
 
 ---
 
 ## 1. The direction, in one paragraph
 
-Warm stone, ink, and one clay accent. The page sits on a limestone canvas, cards are paper, type is ink. Arabic display type runs large and light so it reads like carved signage rather than a headline; everything structural is a 1px hairline instead of a shadow. Corners are sharp on photography and on cards, and rounded only where a human thumb touches it. Nothing glows, nothing is glassy, nothing floats. The colour in a screen comes from the photograph of the unit, and the one clay accent appears where a decision is made: the active filter, the kicker above a section, the currency in a price.
-
-That is the whole idea. If a change makes the page look like a generic SaaS dashboard with Arabic on top, it is wrong.
+A near-black stage, warm white type, one sand accent, and depth instead of decoration. The ground is `#08090B`, never a blue-black and never a pure black; type is warm white; the only colour is a single sand tone used like a hairline of light. Corners are 2px, borders are 1px hairlines at 13% and 7% white, and there are no shadows anywhere: `--shadow` is literally `none`. The page is built as a real 3D scene. A sticky stage holds a perspective camera, five layers sit at different Z depths, and scrolling pushes the camera through them while the pointer tilts it a few degrees. That depth is the brand. If a change makes the page look like a flat dark dashboard with Arabic on it, it is wrong.
 
 ## 2. References this system was built from
 
-Picked from the Refero design-system library (https://styles.refero.design/) for one reason each, and adapted, not copied. Do not import a reference's identity, its fonts or its exact hex values.
+Picked from the Refero design-system library (https://styles.refero.design/), each for one reason, adapted and never copied. Do not import a reference's identity, fonts or exact hex values. The 3D stage is not from any of them; it is this build's own move.
 
-| Reference | What was taken |
+| Reference | What it contributes |
 | --- | --- |
-| Aspelin Reitan, architectural gallery (https://styles.refero.design/style/3a331157-f5a5-4640-ada8-8a3ad262ee6a) | The core posture: warm parchment canvas, deep walnut dark bands, full-bleed architecture photography, outlined actions only, zero radius on images and cards, 100px section rhythm. |
-| 11x.ai, cinematic editorial desert (https://styles.refero.design/style/850ee61c-4ecd-4558-9c0c-fab99721b34c) | Monumental display type over full-bleed terrain photography, magazine alternation between light spreads and one dark band, a single muted accent instead of a colourful UI. |
-| Mesh, bronze ink on midnight paper (https://styles.refero.design/style/1a03b8d7-9204-4c16-ad3c-16306f99fba9) | The dark band: warm near-black rather than blue-black, accent used as 1px rules and outlined actions, never as a fill, and wide-tracked Latin micro labels as section markers. |
-| Apollo, sun-baked limestone (https://styles.refero.design/style/3963a727-8dec-4308-80c0-3ae198d15b87) | Limestone page canvas with cream cards, deliberately flat surfaces (borders and tonal steps instead of shadows), display serif at a medium weight rather than bold, accent rationed to actions only. |
-| Garden Eight, monumental cream editorial (https://styles.refero.design/style/e4593570-e43f-4eda-8618-0bb704d5ebb7) | Scale discipline: huge type at hairline weight, very large negative space, a two-colour palette treated as a rule rather than a starting point. |
-| Huddle, pastel inventory on cream (https://styles.refero.design/style/2cfd1a08-e5b1-4bd8-9270-29aa08f80aa0) | The listing language: muted category tiles, pill filter chips against square cards, all-caps micro labels above section titles, a directory that does not shout. |
-| Planpoint, property blueprint (https://styles.refero.design/style/fc96be71-d71b-4fc1-a041-f13b3eae7dd5) | The functional layer for search, filters, forms and numbers: flat surfaces, one action colour, big tabular figures, pill geometry kept only for chips and tags. |
+| Aspelin Reitan, architectural gallery (https://styles.refero.design/style/3a331157-f5a5-4640-ada8-8a3ad262ee6a) | The restraint: full-bleed architecture photography, outlined actions, zero radius on images, deep neutral dark bands, 100px section rhythm. |
+| 11x.ai, cinematic editorial desert (https://styles.refero.design/style/850ee61c-4ecd-4558-9c0c-fab99721b34c) | Monumental display type over full-bleed terrain photography, and the magazine alternation between a dark narrative band and quiet content sections. |
+| Mesh, bronze ink on midnight paper (https://styles.refero.design/style/1a03b8d7-9204-4c16-ad3c-16306f99fba9) | How a dark editorial page is built: warm near-black rather than blue-black, accent as 1px rules and dots instead of fills, wide-tracked Latin micro labels as section markers. |
+| Apollo, sun-baked limestone (https://styles.refero.design/style/3963a727-8dec-4308-80c0-3ae198d15b87) | Deliberately flat surfaces: borders and tonal steps instead of shadows, display type at a medium weight rather than bold, one accent rationed to actions. |
+| Garden Eight, monumental cream editorial (https://styles.refero.design/style/e4593570-e43f-4eda-8618-0bb704d5ebb7) | Scale discipline: the display size is much larger than the body, the gap between reading size and monument size is the whole effect, and negative space is a material. |
+| Huddle, muted inventory on paper (https://styles.refero.design/style/2cfd1a08-e5b1-4bd8-9270-29aa08f80aa0) | The listing language: quiet category markers, hairline dividers between cards, a directory that does not shout, all-caps micro labels above section titles. |
+| Planpoint, property blueprint (https://styles.refero.design/style/fc96be71-d71b-4fc1-a041-f13b3eae7dd5) | The functional layer for search, filters, forms and numbers: flat surfaces, one action colour, big tabular figures, and a segmented control that reads instantly. |
 
 ## 3. Tokens
 
-Paste this into the single `<style>` block. Every colour, size and duration in the page comes from a token here. A hardcoded hex in a rule is a bug.
+These are the shipped values, copied from the v4 layer. Every colour, size and duration in the page comes from a token here. A hardcoded hex in a rule is a bug.
 
 ```css
 :root{
-  /* surfaces: limestone canvas, paper cards */
-  --stone-50:#FDFBF7;   /* paper: cards, inputs, modals */
-  --stone-100:#F7F2E9;  /* alternate band, table stripes */
-  --stone-200:#F1EADF;  /* page canvas */
-  --stone-300:#E3D9C8;  /* card and input border */
-  --stone-400:#D8CBB6;  /* section rule, divider */
-  --stone-500:#C3B49B;  /* strong border, disabled edge */
-
-  /* ink */
-  --ink:#191411;        /* headings, primary text */
-  --ink-2:#2B2320;      /* body text */
-  --ink-3:#4A423C;      /* secondary body */
-  --muted:#6F645A;      /* captions, meta, 5.1:1 on stone-200 */
-  --muted-2:#8A7F73;    /* micro labels only, never running text */
-
-  /* one accent: fired clay */
-  --clay:#B4633A;       /* kicker, active filter, currency, link underline */
-  --clay-deep:#8E4A28;  /* pressed state */
-  --clay-wash:rgba(180,99,58,.10);
-
-  /* dark band: warm near-black, never blue-black */
-  --night:#12100E;
-  --night-2:#1B1714;
-  --night-ink:#F6EFE4;
-  --night-muted:#B7AB9C;
-  --night-line:rgba(246,239,228,.14);
-
-  /* semantic, low saturation, status only */
-  --ok:#55634A;    --ok-wash:rgba(85,99,74,.13);
-  --wait:#9A6B22;  --wait-wash:rgba(154,107,34,.14);
-  --stop:#9C3F2C;  --stop-wash:rgba(156,63,44,.12);
+  /* ground and surfaces */
+  --bg:#08090B;      /* page ground, the room */
+  --bg2:#0B0C0F;     /* alternate band, card fill, search panel, modal */
+  --card:#0E0F12;    /* raised card */
+  --card2:#121316;   /* second raise */
 
   /* type */
+  --tx:#FAF8F4;      /* body and UI text, 18.8:1 on --bg */
+  --mut:#918E88;     /* secondary text, 6.1:1 */
+  --mut2:#6C6964;    /* uppercase Latin micro labels only, 3.6:1 */
+
+  /* the one accent: sand. The variable is named --gold in the build. */
+  --gold:#E7C9A5;    /* accent, 12.6:1 on --bg */
+  --gold-l:#F4E4D2;  /* accent hover / secondary accent, 16:1 */
+  --gold-d:#9C9088;  /* accent shadow step */
+  --gold-soft:rgba(231,201,165,.10);
+
+  /* hairlines */
+  --line:rgba(250,248,244,.13);
+  --line2:rgba(250,248,244,.07);
+
+  /* type families */
   --disp:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;
-  --body:'IBM Plex Sans Arabic','Alexandria',system-ui,sans-serif;
-  --mono:ui-monospace,'SF Mono',Menlo,monospace;
+  --body:'IBM Plex Sans Arabic',system-ui,sans-serif;
 
-  /* spacing, 4px base */
-  --s1:4px;  --s2:8px;  --s3:12px; --s4:16px; --s5:24px;
-  --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:128px;
-
-  /* radius: sharp architecture, round only for touch */
-  --r-0:0px;     /* images, cards, panels */
-  --r-sm:6px;    /* buttons, inputs, selects */
-  --r-md:10px;   /* modal only */
-  --r-pill:999px;/* chips, tags, status badges */
+  /* geometry */
+  --r:2px;
+  --pad:24px;
+  --sp:clamp(64px,8vw,120px);   /* section rhythm */
+  --shadow:none;
 
   /* motion */
-  --m-1:160ms; --m-2:240ms; --m-3:420ms; --m-4:720ms;
-  --e-out:cubic-bezier(.16,1,.3,1);
-  --e-inout:cubic-bezier(.4,0,.2,1);
-
-  /* the only shadow in the system */
-  --sh-modal:0 32px 80px -32px rgba(25,20,17,.42);
+  --m-fast:280ms; --m-base:620ms; --m-slow:1100ms; --m-xslow:1600ms;
+  --e-settle:cubic-bezier(.22,.61,.36,1);
+  --e-heavy:cubic-bezier(.16,.84,.24,1);
+  --e-soft:cubic-bezier(.33,.02,.28,1);
 }
 ```
+
+Headline white is `#FFFDF8`, a touch brighter than `--tx` and reserved for display lines. `--gold` keeps its old variable name so no rule breaks; do not rename it without converting every use in one pass.
 
 ## 4. Colour rules
 
 | Role | Token | Rule |
 | --- | --- | --- |
-| Page | `--stone-200` | The canvas. Never pure white as a page background. |
-| Card | `--stone-50` | Paper on limestone, separated by a 1px `--stone-300` border. |
-| Dark band | `--night` | At most one dark band per page, plus the footer. Never a dark hero followed by a dark section. |
-| Accent | `--clay` | Budget: under 5% of any screen. Kickers, active filter fill, currency glyph, link underline, one hairline detail. |
-| Status | `--ok`, `--wait`, `--stop` | Status only, always with a word next to the colour. Never decorative. |
+| Ground | `--bg` | The page. Never pure `#000`, never a blue-black, never a light page. |
+| Band | `--bg2` | Alternate sections, cards, the search panel, the modal. Separated by `--line2`, not by a shadow. |
+| Body text | `--tx` | Everything readable. 18.8:1. |
+| Headlines | `#FFFDF8` | Display lines only. |
+| Secondary | `--mut` | Descriptions, specs, meta. 6.1:1, so it is still readable body copy. |
+| Micro labels | `--mut2` | Uppercase Latin labels at 8.5 to 10px with wide tracking only. Never Arabic, never running text. |
+| Accent | `--gold` | Budget under 5% of a screen. Allowed as: a 5px dot, a 1px rule, the selection background, the focus ring, one number in a fee panel, a hover step to `--gold-l`. Never a large fill, never a gradient, never body text. |
+| Inverted control | `--tx` fill with `#08090B` text | The active segment, the primary button. |
 
-- The accent is never body text, never a large fill, never a gradient.
-- No second accent. If a screen feels like it needs another colour, the layout is wrong.
-- Pure `#000` and pure `#FFF` are not surfaces. On the dark band, ink is `--night-ink`, not white.
-- Gradients are allowed in exactly two places: the scrim over a photograph, and a photograph itself. Nowhere else.
-- Contrast floors: body text 4.5:1, large display 3:1, hairlines are structure and not text. `--muted` on `--stone-200` is 5.1:1 and is the lightest text allowed for running copy.
+- No second accent, no semantic colour palette for now: status is carried by words and hairlines. If a status colour is ever needed, it comes in through a token and a documented ratio, not a one-off hex.
+- Gradients are allowed in exactly two places: a photographic scrim, and the hero stage atmosphere. Nowhere else.
+- Hairlines only. `--line` for structure that must be seen, `--line2` for quiet separation. A border brighter than `rgba(250,248,244,.26)` is wrong.
 
-## 5. Type
+### Legacy to clean, not to copy
 
-Two families, both Arabic-first, both loaded from Google Fonts with the Arabic and Latin subsets:
+Earlier style blocks in the same file still carry the previous palette: `#040C14`, `#0A121B`, `#121B26`, `#18222D`, `#E5CCB9`, `#F2EDE3`, `#98A8B6`, plus four blue-navy gradients left over from it: `.hero` (`#14304B → #0A1826 → #040C14`), `.contact` (`#14304B → #040C14`, overridden by the v4 layer), `.rail-promo` (`#16344F → #040C14`, still carrying the old gold border `rgba(229,204,185,.3)`), and the `.stage` atmosphere (`#0d1c29 → #071019 → #040C14`). `.rail-promo` and `.stage` are not overridden, so the units-rail promo card and the hero atmosphere still render blue-black inside a neutral page. Any work on a rule that still holds a legacy value converts it to the v4 tokens in the same commit; a neutral atmosphere is built from `--bg` and `--bg2`.
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@200;300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+## 5. Depth and the 3D stage
+
+This is the signature of the build. Keep the numbers consistent; they are a contract, not a suggestion.
+
+**The scene.** `.scene` is a tall section (`132svh`, `165svh` on phones). Inside it, `.stage` is `position:sticky` under the header with `perspective:1000px; perspective-origin:50% 50%`, and `.world` is `transform-style:preserve-3d`.
+
+**The layer stack.** Each layer is absolutely positioned and moved on Z only:
+
+| Layer | Transform | Content |
+| --- | --- | --- |
+| background plate | `translateZ(-980px) scale(2.12)` | the photograph, `filter:saturate(.62) brightness(.68) contrast(1.05)` |
+| mid | `translateZ(-260px)` | atmosphere, scrim |
+| sky | `translateZ(-190px)` | second photographic plane |
+| text block | `translateZ(70px)` | eyebrow, h1, lead, actions |
+| foreground | `translateZ(520px) scale(1.4)` | vignette plate that frames the type |
+
+**The camera.** Scroll progress `p` (0 to 1 across the scene) and pointer offsets `tx`, `ty` drive one transform on `.world`:
+
+```js
+world.style.transform =
+  'translate3d(0,0,' + (p*300) + 'px)' +
+  ' rotateX(' + (-ty*4.5) + 'deg)' +
+  ' rotateY(' + (tx*7) + 'deg)';
 ```
 
-- **Alexandria** is the display face: headings, the brand, prices, section numbers, gate labels. Use weight 300 at large sizes and 500 for card and component titles. The light weight at large size is the signature; bolding it kills the effect.
-- **IBM Plex Sans Arabic** is the text face: body, labels, meta, forms, tables, buttons. Latin inside it matches the Arabic by design, so a bilingual line does not need a third font.
+**The portal.** A fixed disc scales up as `p` passes its threshold and opens into the next section. It is the only circle in the system.
 
-### Scale
+**The units wall.** `.units-story` sets `perspective:1400px`, and each card takes its distance `d` from the rail centre: `rotateY(-d*15deg) translateZ(-|d|*80px)`, recomputed on rail scroll inside `requestAnimationFrame`.
 
-| Token | Size | Weight | Line-height | Tracking |
+**The map plane.** `rotateX(15deg) scale(.965)` at rest, `.flat` releases it to `rotateX(0) scale(1)` when it enters.
+
+**Panels arriving in depth.** `.fee` starts at `translate3d(0,18px,-160px) rotateX(9deg)` and settles to `none` over 1s, with a 90ms stagger per panel.
+
+Rules for anything you add:
+
+1. Animate `transform` and `opacity` only. Never animate layout, `top`, `height` or `filter`.
+2. `will-change` goes on the layers that actually move, nowhere else.
+3. Maximum five layers in a scene. More than five and the phone drops frames.
+4. No `backdrop-filter` inside the 3D stage. Blur and preserve-3d fight, and the result is muddy.
+5. No 3D on forms, tables, the modal or the footer. Depth is for photography and panels, not for things a person types into.
+6. Everything must be readable with the camera stopped. The scene is an enhancement over a static layout, not a substitute for one.
+7. Under `prefers-reduced-motion: reduce` the global rule kills transitions and animations, and the scene must land at its readable end state: layers visible, text at rest, no scroll-driven camera.
+
+## 6. Type
+
+Two families, both Arabic-first, loaded once in `<head>`:
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@200;300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+```
+
+- **Alexandria** is the display face: hero, section headings, card titles, prices, fee numbers, the brand. Weight 500 for section headings and card titles, 600 for the hero, 300 to 400 for numbers where scale does the work.
+- **IBM Plex Sans Arabic** is the text face: body, labels, meta, forms, buttons, tables. Its Latin matches the Arabic by design, so a bilingual label needs no third font.
+
+### Scale as shipped
+
+| Role | Size | Family / weight | Line-height | Tracking |
 | --- | --- | --- | --- | --- |
-| `display-xl` hero | `clamp(40px,7.2vw,96px)` | 300 | 1.16 | 0 |
-| `display` section statement | `clamp(32px,4.8vw,60px)` | 300 | 1.22 | 0 |
-| `h2` | `clamp(26px,3.2vw,40px)` | 400 | 1.30 | 0 |
-| `h3` card title | `clamp(20px,2.2vw,24px)` | 500 | 1.45 | 0 |
-| `lead` | `clamp(17px,1.7vw,21px)` | 300 | 1.70 | 0 |
-| `body` | 18px | 400 | 1.80 | 0 |
-| `body-sm` | 16px | 400 | 1.75 | 0 |
-| `label` | 14px | 500 | 1.60 | 0 |
-| `micro-ar` | 12.5px | 500 | 1.60 | 0 |
-| `micro-en` | 10.5px | 500 | 1.40 | `.16em`, uppercase, `dir="ltr"` |
-| `price` | `clamp(24px,2.4vw,32px)` | 500, `--disp` | 1.20 | 0, `tabular-nums` |
-| `code` unit code | 12px `--mono` | 500 | 1.40 | `.06em`, `dir="ltr"` |
+| hero h1 | `clamp(29px,8.2vw,48px)` phone, `clamp(34px,3.4vw,52px)` desktop | Alexandria 600 | 1.14 | `-.005em` |
+| hero sub-line | `clamp(17px,4.6vw,26px)` / `clamp(19px,1.7vw,25px)` | Alexandria 300 | 1.50 | 0 |
+| h2 | `clamp(25px,4.4vw,42px)` | Alexandria 500 | 1.24 | `-.01em` |
+| card h3 | 15.5px | Alexandria 500 | 1.45 | 0 |
+| fee number | `clamp(38px,5vw,58px)` | Alexandria 300 | 1.00 | `-.03em`, tabular |
+| stat number | `clamp(26px,3.4vw,38px)` | Alexandria 400 | 1.10 | `-.02em`, tabular |
+| price | 21px card, 19px rail | Alexandria 400 | 1.20 | `-.01em`, tabular |
+| body | 15.5px | Plex Arabic 400 | 1.85 | 0 |
+| lead / section sub | 14 to 14.5px | Plex Arabic 300 | 1.80 to 1.90 | 0 |
+| kicker | 9.5px | Plex Arabic 500 | 1.40 | `.26em`, uppercase, `dir="ltr"` |
+| `.en` label | 9.5px | Plex Arabic 500 | 1.40 | `.22em`, uppercase, `dir="ltr"` |
+| micro label | 8.5 to 10px | Plex Arabic 500 | 1.40 | `.18em` to `.24em`, uppercase, Latin only |
 
-### Arabic typography rules, non-negotiable
+### Arabic typography laws, non-negotiable
 
-1. **Never letter-space Arabic.** Arabic is a joined script; tracking breaks the joins. `letter-spacing` is for the Latin `.en` line only.
-2. **Line-height 1.7 or more for Arabic body.** Anything under 1.5 clips diacritics and reads crowded. Arabic display never goes under 1.16.
-3. **No italic and no synthetic oblique.** Arabic has no italic; a browser-slanted Arabic is a defect.
-4. **Never uppercase, never `text-transform`,** on a string that contains Arabic.
-5. **Arabic minimum size 14px.** Below that, only Latin. Prices and codes never go below 12px.
-6. **Mixed lines:** Arabic first, Latin in its own element, `<span class="en" dir="ltr">`, either under the Arabic or after it on the same line. Never replace the Arabic label with English and never drop the English line.
-7. **Punctuation in Arabic sentences is Arabic:** `،` `؛` `؟`. Latin punctuation inside an English fragment stays Latin.
-8. **Digits are Latin** (`18,500`) everywhere, with `font-variant-numeric:tabular-nums` in prices, tables and codes. Currency after the number with a thin space: `18,500 ج.م`. Rent adds ` / شهر`. Never abbreviate a price into `4.2 مليون`; write `4,200,000`.
-9. **No per-letter animation on Arabic.** Split-text effects destroy the joins. Animate the line or the block, never the glyphs.
-10. **Do not justify Arabic text.** Right-aligned ragged left, always.
+1. **Never letter-space Arabic.** Arabic is a joined script; tracking breaks the joins. Tracking belongs to the Latin `.en` line and to uppercase Latin micro labels.
+2. **Line-height 1.8 or more for Arabic body.** Display lines never under 1.14. Anything tighter clips diacritics.
+3. **No italic and no synthetic oblique.** A slanted Arabic is a defect.
+4. **No uppercase and no `text-transform`** on a string containing Arabic.
+5. **Arabic floor is 12px**, and 12px is for secondary micro labels only. Body is 15.5px. Below 12px, Latin only. The build currently has a few 10 to 10.5px Arabic labels (the hero fee chips and the step bar); they are below this floor and should come up to 12px when those rules are touched.
+6. **Mixed lines:** Arabic first, Latin in its own element (`<span class="en" dir="ltr">`), under or after the Arabic. Never replace the Arabic label with English, never drop the English line.
+7. **Punctuation in Arabic sentences is Arabic:** `،` `؛` `؟`. Latin punctuation stays inside Latin fragments.
+8. **Digits are Latin** (`18,500`) with `font-variant-numeric:tabular-nums` in prices, stats, fee numbers, tables and codes. Currency after the number: `18,500 ج.م`. Rent adds ` / شهر`. Never abbreviate to `4.2 مليون`; write `4,200,000`.
+9. **No per-glyph animation on Arabic.** Split-text effects destroy the joins. Animate the line or the block.
+10. **Do not justify Arabic.** Right-aligned, ragged left.
 
-## 6. Layout and spacing
+## 7. Layout and spacing
 
-- Container: `max-width:1240px`, `padding-inline:40px` desktop, `24px` mobile. Full-bleed sections break the container only for photography and the dark band.
-- Grid: 12 columns, `24px` gutter desktop, `16px` mobile. Editorial asymmetry is allowed (7/5, 8/4). Do not centre everything; the page should read left-to-right in rhythm even in RTL.
-- Section rhythm: `96px` block padding desktop, `64px` tablet, `48px` mobile, separated by a 1px `--stone-400` rule rather than a colour change. A section without a rule needs `--s9` of air instead.
-- Listing grid: 3-up above 1100px with a minimum card width of 320px, 2-up from 720px, 1-up below. Cards align to a baseline grid so prices line up across a row.
-- Filters and toolbars sit on a sticky band under the header with `--stone-100` fill and a bottom hairline; they never float as a rounded panel.
-- RTL is the default: `<html lang="ar" dir="rtl">`. Use logical properties only (`margin-inline`, `padding-inline`, `inset-inline-start`, `text-align:start`). No `left`/`right` in new CSS.
-
-## 7. Surfaces, borders, elevation
-
-- Flat by design. Depth comes from a tonal step (`--stone-200` to `--stone-50`) plus a 1px border. Not from shadow.
-- Borders are 1px and never brighter than `--stone-500` on light or `--night-line` on dark.
-- The only shadow in the system is `--sh-modal`, on modals and the mobile drawer. Nothing else casts.
-- **No glass, no backdrop blur, no frosted panels.** Text over photography sits on a solid scrim, because a blur over a unit photo hides the product the user came to see. One exception: the header may take `background:rgba(241,234,223,.94)` with `backdrop-filter:blur(10px)` in its scrolled state, so content passing under it stays legible.
-- Images: `border-radius:0`, `object-fit:cover`, aspect ratio `4/3` for unit cards, `16/9` for hero and section anchors, `1/1` only for owner avatars (radius `--r-pill`).
-- Scrim over a photo: `linear-gradient(0deg, rgba(18,16,14,.82) 0%, rgba(18,16,14,.28) 52%, rgba(18,16,14,0) 100%)`. Text on top is `--stone-50`. Never place text on a photo without the scrim.
-- Every card border and image edge is crisp. Do not soften with a 12px to 20px radius; that is the generic SaaS look this system rejects.
+- Container `.wrap`: `max-width:1240px`, `padding-inline:clamp(18px,4vw,40px)`.
+- Section rhythm: `padding-block:var(--sp)` (`clamp(64px,8vw,120px)`). Alternate bands use `.sec.alt` with `--bg2` and 1px `--line2` top and bottom borders.
+- Section head: a full-width kicker row with a hairline rule running to the edge (`kick::after`), then the h2 and the sub. Desktop splits into two columns, `minmax(0,1fr) minmax(0,.9fr)`, aligned to the end, `clamp(24px,4vw,64px)` gap. The kicker always spans both columns.
+- Grids: cards and fee panels are separated by 1px hairlines, never by gaps of shadow. `.fees-grid` uses `gap:1px` over a `--line2` background, which draws the grid with the background itself.
+- Phones: the units section becomes a horizontal snap rail (`scroll-snap-type:x mandatory`, cards at `74vw`, `aspect-ratio:3/4`), and the search panel stacks into a single column with the segmented control on top.
+- RTL is the default: `<html lang="ar" dir="rtl">`, logical properties only (`padding-inline`, `inset-inline`, `border-inline-start`, `text-align:start`). No `left`/`right` in new CSS.
 
 ## 8. Components
 
-**Header.** 72px tall, transparent over a full-bleed hero, then `rgba(241,234,223,.94)` with a 1px `--stone-400` bottom hairline once the page scrolls 24px. Brand mark on the inline-start edge, Arabic nav labels at `label` size with the Latin micro line beneath, one primary action at the inline-end. No dropdown with a shadow; a panel with a hairline border instead.
+**Header.** 74px on desktop, 58px on phones, `background:rgba(8,9,11,.82)` with `backdrop-filter:saturate(140%) blur(14px)` and a 1px `--line2` bottom border. This is the only glass surface in the system. Scrolled state `.sc`: `rgba(8,9,11,.94)`, border moves to `--line`. Brand mark 38px (30px on phones) at `--r`. Nav links 13.5px `--mut`, hover to `--tx` with a 1px underline that scales from the inline-start. One outline action at the end; hidden under 760px.
 
-**Hero.** Full-bleed photograph, 620px desktop / 480px mobile, text block anchored bottom inline-start with `--s8` inset. Order: kicker, `display-xl`, one line of `lead` at 19px, two actions maximum. The kicker is `--clay` on light photos and `--night-muted` on dark ones. Below 560px the two actions stack, primary first, each `width:100%`.
+**Hero scene.** The 3D stage in section 5. Type block sits at `+70px` on Z, bottom 15% on phones and bottom 0 on desktop with `width:min(700px,52vw)`. Eyebrow is 9.5px uppercase with a 5px `--gold` dot before it. One h1, one sub-line, one lead, two actions maximum.
 
-**Buttons.**
-- Primary: `--ink` fill, `--stone-50` text, `--r-sm`, `padding:14px 26px`, `label` size weight 500. On a dark band or a photo, invert: `--stone-50` fill, `--ink` text.
-- Secondary: transparent, 1px `--stone-500` border, `--ink` text. On dark, 1px `rgba(246,239,228,.45)`.
-- Quiet: text with a 1px `--clay` underline offset 4px.
-- Hover changes fill or border only, over `--m-1`. No lift, no scale, no shadow. Focus is `outline:2px solid var(--clay); outline-offset:3px`.
+**Fee ledger (hero).** A row of hairline-topped chips, not cards: no background, no border except a 1px top rule, dividers between chips at `rgba(250,248,244,.09)`. Each chip: a tabular number in Alexandria at `clamp(19px,5vw,24px)`, and a 10px label under it.
 
-**Gate cards (بيع / إيجار).** Two side by side, 1px `--stone-300` border, `--stone-50` fill, `--r-0`, `min-height:180px`, `padding:32px`, Arabic label at 30px Alexandria 500 with the Latin line under it, and a `code`-style index number in the far corner. Hover darkens the border to `--ink` and moves the index number to `--clay`. Nothing else moves.
+**Step bar (hero).** Hairline-topped list, dividers between items, each item a 12.5px Alexandria label and a 10.5px caption, with a 1px-stroke SVG. No panel, no glass.
 
-**Filter chips.** `--r-pill`, 1px `--stone-500`, `label` size, `padding:8px 18px`. Active: `--ink` fill with `--stone-50` text, no border colour change needed. Horizontal scroll on mobile with a 24px fade at the trailing edge. Multi-select chips show a count, not a second colour.
+**Search panel.** `--bg2`, 1px `--line`, `--r`. Three parts on desktop: a segmented Sale/Rent control (`grid-template-columns:auto 1fr auto`), the fields, then the submit button filling the panel height. Segments are 50px tall, the checked one is `--tx` fill with `#08090B` text, dividers at `--line`. Fields have an 8.5px uppercase label above a 13px value, `padding:14px 18px`, dividers between fields. On phones the panel becomes one column: segments on top, fields in a 2-up grid, the button full width at 52px.
 
-**Unit card.** Paper card, 1px `--stone-300`, `--r-0`. Image `4/3` with a `--stone-50` label chip at the top inline-start for `نموذج تجريبي` (sample data). Body: `h3` title, Latin `micro-en` line under it, price row, meta row (rooms, baths, `استلام فوري`), then a footer row with the unit code in `--mono` and the status badge plus the contact action. Price is `--disp` 500 with `tabular-nums`; the currency and `/ شهر` sit in `--body` 14px `--muted`. Hover: image scales to 1.03 over `--m-4`, border goes to `--ink`, no shadow, no lift. The footer row is the failure point on narrow cards: below a card width of 360px the contact action goes full width on its own line, with the code and status badge on the line above it. Nothing in the footer ever truncates; a long code wraps the row instead of clipping.
+**Stats row.** Numbers in Alexandria 400 at `clamp(26px,3.4vw,38px)`, tabular, a 9.5px uppercase label under each, dividers at `--line2`, a bottom hairline closing the row.
 
-**Status badge.** `--r-pill`, `micro-ar` weight 500, `padding:5px 10px`, tinted wash plus its own text colour, always with a word: `موثّق` / `قيد المراجعة` / `بيانات ناقصة`. Never a bare dot as the only signal.
+**Unit card.** `--bg2` fill, 1px `--line2`, `--r`, no shadow, hover moves the border to `rgba(250,248,244,.26)` and nothing else. Body padding 16px. Order: a 9px kicker with a `--gold` dot, the title in Alexandria 15.5px, a specs line at 11.5px `--mut`, then a price row above a `--line2` hairline with the price in Alexandria 21px tabular and the unit code as a 8.5px tracked label. The contact action is a 38px `--r` button at 12.5px. Nothing lifts, nothing glows.
 
-**Contact action.** The single most important control on a unit. Label `للتواصل`, primary button, WhatsApp glyph as inline SVG at 18px. It opens WhatsApp with the unit code and area pre-filled. Never a phone number, never a form, never a modal in front of it.
+**Fees panel.** The three numbers (0% / 1% / half month) are the loudest type on the page after the hero: Alexandria 300 at `clamp(38px,5vw,58px)`, `-.03em`, tabular. Each panel is a hairline cell in a 1px-gap grid, with a 13px explanation separated by a `--line2` rule.
 
-**Modal.** `--stone-50`, `--r-md`, `max-width:640px`, `--sh-modal`, scrim `rgba(18,16,14,.62)` with no blur. Open: `opacity 0→1` plus `translateY(12px)→0` over `--m-3` `--e-out`. Fields stagger 40ms, four items maximum. Close is a text button, not an icon-only target under 44px.
+**Steps.** Ordered rows, each opened by a 1px `--line2` top rule: a 11px tracked index, a 17px Alexandria title, a 13.5px description.
 
-**Form fields.** Label above the input at `label` size with the Latin micro line under the label, input 48px tall, `--stone-50` fill, 1px `--stone-300`, `--r-sm`, `padding:0 14px`, `body-sm` text. Focus: border `--ink` plus `outline:2px solid var(--clay); outline-offset:2px`. Error: 1px `--stop` border and a 13px `--stop` message under the field with the field's own words. Never colour alone.
+**Band.** `--bg2` with hairline top and bottom, items divided by `--line2`, each with a 1px-stroke SVG, a 13.5px Alexandria label and an 8.5px tracked caption.
 
-**Tables and admin.** Row height 56px, 1px `--stone-400` row rules, header in `micro-ar` `--muted`, numbers in `--disp` `tabular-nums` aligned to the inline-end, status as a badge. On the dark band, rules become `--night-line` and text `--night-ink`. Below 720px the table does not reflow into cards: it scrolls horizontally inside an `overflow-x:auto` wrapper with a visible trailing fade, and every code and number carries `white-space:nowrap`. A wrapped unit code is a defect, not a layout compromise.
+**Map panel.** `.mapbox` at `--bg2`, `--r`, `rotateX(15deg) scale(.965)` until it enters, then flat. Segmented buttons inside at 1px radius, 12px.
 
-**Footer.** One dark band: brand, three link columns at `body-sm`, the commission line in `micro-ar`, and the WhatsApp action. A 1px `--night-line` above the legal row.
+**Modal.** `--bg2`, `--r`, 1px `--line`, no shadow, no inner glow (`::before` is hidden). Scrim `rgba(4,9,15,.74)`. Open state is `display:flex` plus an opacity and 12px rise over `--m-base`. Prices inside use Alexandria tabular.
+
+**Footer and contact.** `--bg` with a `--line2` top border, 12px text, `--mut2` secondary. The contact block is a hairline-topped band, no card, no background image.
 
 ## 9. Motion
 
-Tokens: `--m-1` 160ms for hover and press, `--m-2` 240ms for chips and toggles, `--m-3` 420ms for panels and modals, `--m-4` 720ms for image and scroll entrances. Default easing `--e-out`; use `--e-inout` for anything that moves both ways.
+Tokens as in section 3. The shipped vocabulary:
 
-- Scroll reveal: `opacity 0→1` with `translateY(14px)→0` over `--m-4`. One stagger level, 60ms steps, four items maximum, then stop staggering.
-- Image hover: `scale(1.03)` over `--m-4`, clipped by `overflow:hidden` on the frame. Never scale a card, a button or text.
-- Counters: 900ms, ease-out cubic, tabular figures so digits do not jump width.
-- Header: state change only, no animated height.
-- Nothing loops. No ambient gradients, no floating shapes, no parallax on text.
-- `prefers-reduced-motion: reduce` is a hard requirement: every animation gets a `none !important` counterpart, and the page must be fully usable with zero motion. Gate JS-driven reveals on a `.js` class added only when reduced motion is not requested.
+- Hover and press: 200 to 280ms `--e-settle`, colour and border only.
+- Reveal on scroll: `opacity 0→1` with a small `translate3d` in Z (`-160px` for panels), 900ms to 1s, stagger 90ms, maximum four items.
+- Scene camera: driven by scroll inside `requestAnimationFrame`, never by a timer, and clamped so a fast flick cannot overshoot.
+- Cards on the wall: recomputed per scroll frame from their distance to the rail centre, with `will-change:transform`.
+- Nothing loops. No ambient gradients, no floating shapes, no text parallax.
+- `prefers-reduced-motion: reduce` is a hard requirement and the file already carries a global kill-switch (`*,*::before,*::after{animation:none;transition:none}`). Every new animated block also needs its own end-state reset so it is visible and readable with motion off.
 
 ## 10. Icons and imagery
 
-- Icons are inline SVG only: `viewBox="0 0 24 24"`, `fill:none`, `stroke:currentColor`, `stroke-width:1.6`, round caps, 18 to 20px. Define once as `<symbol>` and reference with `<use href="#id">`.
-- No emoji anywhere, no icon fonts, no clip-art, no vector "illustration" people.
-- Photography carries the brand. Unit photos are real, unretouched, and never labelled as something they are not. No stock people, no 3D renders presented as real units.
-- A photo of a unit is never cropped to hide a defect and never stretched. `object-fit:cover` with a declared aspect ratio.
+- Icons are inline SVG: `viewBox="0 0 24 24"`, `fill:none`, `stroke:currentColor`, `stroke-width:1.6`, 14 to 18px in UI, 1px strokes on decorative marks. Define once as `<symbol>`, reference with `<use href="#id">`.
+- No emoji, no icon fonts, no clip-art, no vector "illustration" people.
+- Photography carries the colour. The hero plate is deliberately desaturated and darkened (`saturate(.62) brightness(.68) contrast(.95 to 1.05)`) so the type sits on it without a heavy scrim.
+- Unit photos are real and never labelled as something they are not. No stock people, no 3D renders presented as real units, no crop that hides a defect.
 
 ## 11. Accessibility
 
-- Contrast: 4.5:1 for body, 3:1 for large display and for UI borders that carry meaning.
-- Focus visible on every interactive element: 2px `--clay` outline, 3px offset, never removed.
-- Touch targets 44px minimum, including the badge-adjacent contact action.
-- `lang="ar"` on the page, `lang="en"` on Latin fragments so screen readers switch voice.
-- Motion, blur and hover are enhancements. The page works without them.
-- Every icon-only control has an accessible name in Arabic.
+- Measured on the shipped palette: `--tx` on `--bg` 18.8:1, headline white 19.6:1, `--mut` 6.1:1, `--gold` 12.6:1, `--mut2` 3.6:1 (uppercase Latin micro labels only, never body).
+- Focus is visible on every interactive element: 2px `--gold` outline, 3px offset. Never removed.
+- Touch targets 44px minimum; the header action is 36px tall by design, so on phones it is hidden rather than shrunk further.
+- `lang="ar"` on the page, `lang="en"` plus `dir="ltr"` on Latin fragments, so screen readers switch voice.
+- The page must be usable with the camera stopped, with motion off, and with images slow to load.
 
 ## 12. What to avoid
 
-- Navy, blue, or navy-and-gold. Not the identity.
-- Glowing frames, neon edges, animated gradient backgrounds, glassmorphism panels.
-- Shadows on cards, lifts on hover, 12 to 20px radii on cards and images.
-- More than one accent colour, or the accent used as a fill for large areas.
+- Blue-black, navy, or a blue-tinted dark gradient. The ground is neutral near-black.
+- Light pages, white cards, beige canvases. This system is dark only.
+- Shadows, glows, neon edges, floating cards, glass panels anywhere except the header.
+- Rounded cards, pill chips, 12 to 20px radii. Geometry is 2px.
+- A second accent colour, or the sand accent used as a large fill.
 - Letter-spacing on Arabic, italic Arabic, uppercase Arabic, justified Arabic.
-- Emoji, icon fonts, clip-art, generic stock photography of people shaking hands.
+- Emoji, icon fonts, clip-art, stock photography of people shaking hands.
 - A claim the product cannot support today: no "first", no "biggest", no AI matching, no guarantees.
 - Placeholder Latin lorem in an Arabic product. Sample content is Arabic and labelled as sample.
 
@@ -261,7 +277,8 @@ These are product rules, not style. A design change never overrides them.
 ## 14. Where things live
 
 - `DESIGN.md` (root): this file, canonical.
-- `.claude/skills/rtech-design-system/SKILL.md`: same content, so a coding agent picks it up automatically.
+- `.claude/skills/rtech-design-system/SKILL.md`: the same content, so a coding agent picks it up automatically.
 - `.claude/skills/rtech-copy-rules/SKILL.md`: the Arabic voice, banned phrases, and the exact wording for commission and review.
 - `.claude/skills/rtech-page-structure/SKILL.md`: section order, anchors, nav.
-- `v2/index.html`: the only place styles are applied today. One `<style>` block, tokens in `:root`.
+- `.claude/skills/rtech-motion/SKILL.md`: the motion timeline in detail. If it disagrees with section 5 or 9 here, this file wins and that one gets corrected.
+- `.claude/skills/rtech-audit/scripts/audit.mjs`: the automated check. Its palette table mirrors section 3.
