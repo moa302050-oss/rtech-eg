@@ -22,6 +22,7 @@ The page is a surface with no product behind it. This file describes the gap, in
 | Finishing jobs | R-TECH sells finishing in instalments under a written contract, and nothing records a job, a schedule or a payment | nothing | a finishing-job table plus one row per instalment, and the signed contract in the private bucket (`rtech-domain-model`) |
 | Real search | the filters work on a sample array | client-side filter | a read API or a server query, with paging |
 | Notifications | nobody is told anything automatically | the team reads WhatsApp | WhatsApp templates through the API, or manual until then |
+| A way to check our number | a buyer has no way to confirm that a number calling them is R-TECH's, and imitators appear as soon as the name is known | nothing | a public page that checks a phone number against the team's numbers; Nawy already does exactly this (`rtech-competitive-reference`) |
 
 ## Order of work
 

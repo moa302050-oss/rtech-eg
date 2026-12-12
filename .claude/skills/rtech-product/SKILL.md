@@ -71,6 +71,16 @@ What follows from it, and what is still open:
 
 Rules that hold already: no instalment figure, no schedule and no "starting from" may be published until the contract terms exist. A finishing offer is a commercial promise, and the claims rule applies to it exactly as it applies to the commission.
 
+## What the market already does, and what it means for our claims
+
+`rtech-competitive-reference` holds the study, page by page. Three findings change how we talk, not what we are:
+
+- **"Free listing, pay on close" is not unique.** Nawy says the same to sellers on its own how-it-works page: listing free, a transaction fee only when its agent finds the buyer and closes. Our difference is **who pays** (never the owner), not that nothing is paid up front.
+- **The words are taken.** Right Choice in Egypt already runs "بدون وسيط، بدون عمولة، من المالك مباشرة" on its home page and offers direct contact with the owner. The phrase alone will not distinguish R-TECH; the review before publishing and the team-mediated contact are what do.
+- **The market's default is to sell the lead.** Aqarmap hides the price and the advertiser's number behind registration and shares the visitor's details with the advertiser; Property Finder sends the enquiry by email to the broker and states it does not verify the details. R-TECH's answer (price visible, one number, code first, no lead sold) is a real difference and should stay visible.
+
+Recommendation, not a decision: show the price on every unit, always. Hiding it behind a call is the mechanic we are defined against.
+
 ## Sample data versus real data
 
 - The only inventory is the `UNITS` array in the page. The v5 build holds 16 sample codes (RT-101 to RT-125, with gaps). Earlier builds held a different, larger set. A sample count is never a fact about the business and never appears as a market claim.
