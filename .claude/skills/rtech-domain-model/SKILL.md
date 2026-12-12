@@ -63,6 +63,7 @@ The site skill `rtech-owner-pipeline` names three states, because the page only 
 | documents in review | قيد المراجعة | operator | nothing |
 | approved | قيد المراجعة | operator (Mohamed) | nothing |
 | published | منشورة | operator | the unit, with its code |
+| under offer | تحت العرض | operator | the unit stays reachable by code, marked under offer, and drops out of results and counts |
 | paused | موقوفة | operator, or the owner asking | nothing; the unit leaves the listing |
 | rejected | nothing shown | operator, with a reason | nothing; the owner is told why |
 | withdrawn | nothing shown | owner | nothing |
@@ -73,6 +74,7 @@ Rules:
 
 - Exactly one state at a time. Never two badges.
 - A unit that is not `published` never appears in results, in a count, or in a filter.
+- Under offer, sold and rented all leave the results. Only `published` is searchable, and the code keeps working for everyone holding it (his decision, 12 December 2026).
 - A sold or rented unit keeps its page: the code is in someone's WhatsApp thread and must keep working.
 - `موثّق` is not a state and not a badge (`rtech-copy-rules`). A published unit is published, not certified.
 - Every state change is recorded with who did it and when. That history is the answer when an owner says "I told you to take it down".

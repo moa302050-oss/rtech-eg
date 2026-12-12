@@ -27,7 +27,7 @@ Steps 7 to 9 are where the business is, and they leave no trace. That is the gap
 
 - **A unit card** carries the code, the area, the deal type, the size, the price and one photo. The code is never hidden: it is how the conversation starts.
 - **A unit view** carries the review state and, while the inventory is sample, the sample label. It never carries the owner's name or number (`rtech-security`).
-- **Price** is a number with its currency, and for rent it is monthly. Never a "starting from", never an average, never a comparison with another unit.
+- **Price** is a number with its currency, and for rent it is monthly. Always visible, before any contact and without a login (his decision, 12 December 2026, `rtech-copy-rules`). Never a "starting from", never an average, never a comparison with another unit, never "call for price".
 - **Like, save and share** are real actions with honest outcomes: they live on the visitor's device and the page says so. A save is not an account, and nothing syncs.
 - **The enquiry** is a WhatsApp message with the code first. Nothing is submitted to a server, so no button may say «إرسال» alone (`rtech-whatsapp`).
 - **Empty and failure states** follow `rtech-states`: say nothing matched, suggest the smallest fix, offer WhatsApp.

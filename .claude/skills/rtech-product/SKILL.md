@@ -79,7 +79,16 @@ Rules that hold already: no instalment figure, no schedule and no "starting from
 - **The words are taken.** Right Choice in Egypt already runs "بدون وسيط، بدون عمولة، من المالك مباشرة" on its home page and offers direct contact with the owner. The phrase alone will not distinguish R-TECH; the review before publishing and the team-mediated contact are what do.
 - **The market's default is to sell the lead.** Aqarmap hides the price and the advertiser's number behind registration and shares the visitor's details with the advertiser; Property Finder sends the enquiry by email to the broker and states it does not verify the details. R-TECH's answer (price visible, one number, code first, no lead sold) is a real difference and should stay visible.
 
-Recommendation, not a decision: show the price on every unit, always. Hiding it behind a call is the mechanic we are defined against.
+## Decisions taken from the market study (12 December 2026)
+
+Four mechanics are decided, not recommendations any more. They are his decision of 12 December 2026: the price one he said plainly, and the other three he approved as part of the same shortlist.
+
+1. **The price is always visible.** Every unit shows its price, sale or rent, before any contact and without a login. No "call for price", no price behind an account, no price held until someone enquires. Hiding it is the mechanic we are defined against.
+2. **A number check page.** A public page where anyone can type a phone number and see whether it belongs to the R-TECH team. It exists because the moment "no brokers" is known, people will call buyers claiming to be us.
+3. **Real unit states that remove a listing.** A unit under offer, sold or rented stops appearing in results and counts, keeps its code, and says what it is if someone opens the old link.
+4. **A you-do / we-do block for the owner.** Three lines telling him his part and ours, so the free listing is understood as a division of work and not as "nothing happens".
+
+The other findings in `rtech-competitive-reference` stay recommendations until he says otherwise.
 
 ## Sample data versus real data
 

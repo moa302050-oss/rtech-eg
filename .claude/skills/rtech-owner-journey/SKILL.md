@@ -24,6 +24,18 @@ description: The owner's path through R-TECH end to end: first message, phone ch
 | 10 | Close | operator, with the owner | Sold or rented, at what price, on what date | "we closed it" | close type, close price, date |
 | 11 | After | operator | The unit is marked sold or rented, the code keeps working, the fee is recorded on the other side | the unit marked, or nothing | state change, fee record |
 
+## The you-do / we-do block (decided 12 December 2026)
+
+Every owner surface carries three lines saying who does what. It answers "so what do I get for nothing" before he asks it, and it is the one block the market study made obvious: OpenRent sells its whole service on that split.
+
+Draft, to be shown to him before it ships, in his voice:
+
+- **إنت:** تبعت صور الوحدة وبياناتها، ترد على مكالمتنا، وتقابل المشتري الجاد.
+- **إحنا:** بنراجع الورق والملكية، بننشر الوحدة بكود، وبنرد على كل استفسار وبنفلتره قبل ما يوصلك.
+- **عليك:** صفر. مفيش عمولة ومفيش رسوم نشر. المشتري بيدفع ١٪ والمستأجر نص شهر، بعد إتمام التعاقد بس.
+
+Rules: never more than three lines, never a fourth bullet, and the third line must stay the fee line word for word (`rtech-commercial-model`). If a step is not true today, the block waits until it is.
+
 ## Finishing is a second door
 
 An owner can come to R-TECH for finishing without listing a unit: he sends the unit, the level he wants, his budget and the period, and the team quotes it. Whether R-TECH takes that work for a unit it does not list is not decided.

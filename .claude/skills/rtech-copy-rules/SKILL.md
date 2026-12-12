@@ -31,6 +31,7 @@ When you add a feature-shaped block, add its own label in the same voice. Do not
 - «أول منصة» / «الأولى في مصر» unless the exact sentence is tied to zero commission on the owner and nothing else. If in doubt, drop it.
 - «موثّق» as a badge on a unit. Units are «قيد المراجعة» until the review is complete.
 - «معتمد», «أفضل», «رقم ١», «حصري», «فرصة لا تعوض», countdown or scarcity language.
+- «اتصل لمعرفة السعر»، «السعر عند الطلب»، or any wording that withholds a price until a call, a login or an enquiry.
 - Any claim of government or legal verification, escrow, insurance, or "safe payment".
 
 ## Ownership review — describe it the way the page does
@@ -51,6 +52,17 @@ The review is internal (documents, ownership, a call with the client). Never des
 - The closing line stays: «كل الرسوم بتتحصّل بعد إتمام التعاقد بس، ومفيش أي دفع قبله.»
 
 Never write a fee as payable up front, at viewing, at booking, or "for contact details". The fee figures must match the terms page (`v2/terms.html`, the only one in the repo) word for word in meaning.
+
+## The price is always visible (his decision, 12 December 2026)
+
+Every unit shows its price: the total for a sale, the monthly figure for a rent. On the card, in the unit view, in the share preview, in the WhatsApp message if the code is quoted.
+
+- No "call for price", no "price on request", no price behind a login, no price that appears only after an enquiry.
+- A missing price is a bug, not a tactic. If the owner has not given one, the unit is not published.
+- The same rule for rent, including commercial and hotel units.
+- Never a "starting from", never a range invented from the sample set (`rtech-data-rules`).
+
+This is the opposite of the market's default, where a price is the reward for registering. It is one of the few things a visitor can check in the first second, so it has to be true on every unit.
 
 ## Contact
 
