@@ -32,7 +32,7 @@ Built by `waLink(code)`, with `encodeURIComponent` on the text. The code comes f
 - The button copy says what happens: «ابعت الطلب على واتساب», «إرسال للمراجعة على واتساب», «تواصل بخصوص الوحدة». Never «إرسال» alone, because it implies a server received it.
 - Every form that opens WhatsApp also shows a fallback: a `.mok` block that says the window opened with the message, plus a plain link (`#ownerFallback`, `#finFallback`) for the browser that blocked it.
 - `target="_blank" rel="noopener"` on the link.
-- If the WhatsApp number is ever missing, `waLink` falls back to `contact.html` — that file does not exist in `/v2/`, so treat a missing number as a bug, not a fallback.
+- In `v2/` the number has a fallback to `contact.html`, which does not exist there; in `v5/` `waLink` has no fallback at all. Either way a missing number is a bug, not a fallback.
 - No automated or bulk messaging, no numbers collected from other platforms, no "we will contact you" language that implies a list.
 
 ## What the conversation is for

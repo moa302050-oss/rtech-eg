@@ -8,18 +8,18 @@ description: How R-TECH publishes to the live preview on GitHub Pages: which fol
 ## Where things live
 
 - Repo: `github.com/moa302050-oss/rtech-eg`, branch `main`, GitHub Pages served from the repo root.
-- Live preview: `https://moa302050-oss.github.io/rtech-eg/v2/`
-- Working folder for the current build: **`v2/`** — `index.html`, `privacy.html`, `terms.html`.
-
-The root `index.html` (plus `unit.html`, `listings.html`, `areas.html`, `owner.html`, `add.html`, `about.html`, `contact.html`, `feed.html`) is the **old v1 site**. It is live and it must not be touched. Its `index.html` is 3,177,490 bytes with MD5 `89d517dec9fa56025d3a7650bdeda0ef`; if that value ever changes, the v1 site was damaged — stop and restore it.
+- Live preview: `https://moa302050-oss.github.io/rtech-eg/v5/`
+- Working folder for the current build: **`v5/`** — `index.html` plus `img/` (11 WebP files).
+- Earlier builds, published and left alone: `v2/` (`index.html`, `privacy.html`, `terms.html`) and `v4/` (`index.html`). They are history, not scratch space.
+- The root `index.html` (plus `unit.html`, `listings.html`, `areas.html`, `owner.html`, `add.html`, `about.html`, `contact.html`, `feed.html`) is the **old v1 site**. It is live and it must not be touched. Its `index.html` is 3,177,490 bytes with MD5 `89d517dec9fa56025d3a7650bdeda0ef`; if that value ever changes, the v1 site was damaged — stop and restore it.
 
 ## Publish route
 
-1. Edit only files inside `v2/`.
-2. Confirm what changed before staging: `git status --short` should list `v2/...` paths and nothing at the root.
-3. Stage narrowly, never `git add -A`: `git add v2/index.html` (add `v2/privacy.html` / `v2/terms.html` only when they changed).
-4. Commit with a plain message, e.g. `Update R-TECH preview pages`.
-5. `git push origin main`. Never force-push, never rebase a published branch, never delete or rename v1 files.
+1. Edit only files inside `v5/`.
+2. Confirm what changed before staging: `git status --short` should list `v5/...` paths and nothing at the root.
+3. Stage narrowly, never `git add -A`: `git add v5/index.html` (add `v5/img/<file>` only when an image changed).
+4. Commit with a plain message, e.g. `Update R-TECH preview page`.
+5. `git push origin main`. Never force-push, never rebase a published branch, never delete or rename a v1, v2 or v4 file.
 6. Wait for the Pages build, then verify (below). Pages can keep serving the previous file for a minute or two after the push — that is lag, not failure.
 
 ## Verification is by bytes, not by HTTP 200
@@ -27,8 +27,8 @@ The root `index.html` (plus `unit.html`, `listings.html`, `areas.html`, `owner.h
 A 200 proves nothing; the old file also returns 200. Always compare the live payload to the local one:
 
 ```bash
-wc -c v2/index.html && md5sum v2/index.html
-curl -sL https://moa302050-oss.github.io/rtech-eg/v2/index.html -o /tmp/live.html
+wc -c v5/index.html && md5sum v5/index.html
+curl -sL https://moa302050-oss.github.io/rtech-eg/v5/index.html -o /tmp/live.html
 wc -c /tmp/live.html && md5sum /tmp/live.html
 ```
 
@@ -36,7 +36,7 @@ The two sizes and two MD5s must match exactly. Repeat the live check every ~30 s
 
 Also check the phone width once per publish: at a 390px viewport the page must not scroll horizontally (`document.scrollWidth === 390`), and the footer must still carry the sample-data sentence.
 
-Last verified publish: 11 December 2026, `v2/index.html` = 1,049,230 bytes, MD5 `d538b7cc3a4203c65bdff456ffe981cc`. Record the new values here after each publish.
+Last verified publish: 12 December 2026, `v5/index.html` = 57,073 bytes, MD5 `acb39728851fff945ca94433c44ceb11`, and the live copy at `https://moa302050-oss.github.io/rtech-eg/v5/index.html` is byte-identical. Record the new values here after each publish.
 
 ## What not to do
 

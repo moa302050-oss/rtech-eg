@@ -19,6 +19,7 @@ The page is a surface with no product behind it. This file describes the gap, in
 | Admin side | review, approve, publish, suspend, close are all manual today | his phone | a queue, an approve action, a state history, an enquiry list |
 | Enquiry records | every enquiry currently disappears into a chat | nothing | a record per enquiry, keyed to the unit code |
 | Deal and fee records | the business cannot say what it earned | nothing | a deal record per close, with the fee and its collection (`rtech-commercial-model`) |
+| Finishing jobs | R-TECH sells finishing in instalments under a written contract, and nothing records a job, a schedule or a payment | nothing | a finishing-job table plus one row per instalment, and the signed contract in the private bucket (`rtech-domain-model`) |
 | Real search | the filters work on a sample array | client-side filter | a read API or a server query, with paging |
 | Notifications | nobody is told anything automatically | the team reads WhatsApp | WhatsApp templates through the API, or manual until then |
 
@@ -32,8 +33,9 @@ Each step is shippable on its own, and each one is worth shipping before the nex
 4. **Review queue and approval.** The admin side: see what is waiting, check the documents, approve or reject with a reason, publish with a code. This is the step that removes the manual bottleneck.
 5. **Enquiry records.** A record per enquiry, with the unit code, the person, the outcome. WhatsApp stays the channel; the record is written by the operator or by a webhook.
 6. **Deals and fees.** The close record and the collection state.
-7. **Owner status view.** What the owner sees: under review, published, sold or rented.
-8. **Visitor accounts, if he wants them.** Saves across devices, enquiry history, alerts.
+7. **Finishing jobs.** A job record, its contract, its instalment schedule and the payments against it. This one needs the commercial answers first (`rtech-commercial-model`), so it can wait without blocking the rest.
+8. **Owner status view.** What the owner sees: under review, published, sold or rented.
+9. **Visitor accounts, if he wants them.** Saves across devices, enquiry history, alerts.
 
 Do not start at step 8 because it is the visible one. Steps 1 to 5 are what make the platform a platform.
 

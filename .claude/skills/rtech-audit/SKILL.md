@@ -1,6 +1,6 @@
 ---
 name: rtech-audit
-description: An executable check that v2/index.html still obeys the R-TECH rules — palette, banned phrases, fee lines, anchors, links, meta and size. Use before every commit and whenever the page or the rules change.
+description: An executable check that v5/index.html still obeys the R-TECH rules — palette, banned phrases, fee lines, anchors, links, meta and size. Use before every commit and whenever the page or the rules change.
 ---
 
 # R-TECH audit
@@ -10,10 +10,10 @@ The rules in this pack are checkable, so they are checked by a script instead of
 ## Run it
 
 ```bash
-node .claude/skills/rtech-audit/scripts/audit.mjs v2/index.html
+node .claude/skills/rtech-audit/scripts/audit.mjs v5/index.html
 ```
 
-Zero dependencies, Node 18+. The path argument is optional and defaults to `v2/index.html`. Point it at another page (`v2/listings.html`) and it applies the same rules.
+Zero dependencies, Node 18+. The path argument is optional and defaults to `v5/index.html`. Point it at another page (`v5/unit.html`) and it applies the same rules. Result on 12 December 2026, the current build: 16 passed, 0 failed, 0 open, 2 notes.
 
 ## How to read the output
 

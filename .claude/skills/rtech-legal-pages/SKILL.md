@@ -1,16 +1,17 @@
 ---
 name: rtech-legal-pages
-description: Rules for v2/privacy.html and v2/terms.html: what they must state, how they stay in sync with the site, and their draft status. Use before editing either page or changing anything they promise.
+description: Rules for the R-TECH privacy and terms pages (v2/privacy.html and v2/terms.html): what they must state, how they stay in sync with the site, and their draft status. Use before editing either page or changing anything they promise.
 ---
 
 # R-TECH legal pages
 
-Two pages, both live: `v2/privacy.html` and `v2/terms.html`. They are short, in Egyptian Arabic, and they must stay true to what the site actually does.
+Two pages, both live: `v2/privacy.html` and `v2/terms.html`. They are short, in Egyptian Arabic, and they must stay true to what the site actually does. They are the only legal pages in the repo, and the current build (`v5/index.html`) links neither: a visitor on `/v5/` cannot reach the terms or the privacy page. That is an open item, and it gets worse the moment the platform stores a phone number.
 
 ## terms.html must state
 
 - **طبيعة المنصة** — R-TECH lists units and connects the interested party to the owner directly. R-TECH is not a party to the sale or the rent; the contract is between the owner and the other side.
 - **الرسوم** — 0% on the owner; 1% of the sale price on a resale buyer; half a month's rent on a tenant; all collected only after the contract is completed, with nothing paid before it.
+- **التشطيب** — that R-TECH offers a finishing service of its own, paid in instalments under a written contract: who the contract is with, what a missed instalment does, and where the money is paid. None of that is written yet because none of it is decided (`rtech-commercial-model`).
 - **مراجعة الوحدات والملكية** — every unit is reviewed before publishing; the units in the current version are sample data and not real offers, and that is written in the footer.
 - **المحتوى والإعلانات** — the advertiser is responsible for the accuracy of the data and photos; R-TECH can stop or remove a listing with misleading data or unproven ownership.
 - **الاستخدام المسموح** — no collecting unit data or contact numbers for republishing.

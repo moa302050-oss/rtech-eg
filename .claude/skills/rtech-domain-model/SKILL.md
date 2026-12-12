@@ -118,6 +118,32 @@ Seven, in both gates except land:
 
 There is no land rental in the model. A sector name is shown in Arabic with its English line, like every other label.
 
+## Finishing jobs
+
+A finishing job is its own record, not a field on a unit. It exists because R-TECH sells finishing as a service paid in instalments under a written contract (his decision, 12 December 2026), and a job has a scope, a schedule and a payment history that a unit record cannot hold.
+
+| Field | Notes |
+| --- | --- |
+| job id | internal, never shown |
+| unit reference | optional: whether a job can exist for a unit that is not listed is an open question |
+| owner reference | who is paying, private |
+| scope | the finishing level and what is included |
+| price | total in EGP, set per job |
+| instalments | count, amount each, due dates |
+| contract | reference to the signed document, stored privately |
+| planned start, planned delivery, actual delivery | dates |
+| state | quoted, contracted, in progress, delivered, closed, cancelled |
+| payments | one row per instalment: due date, amount, paid on, method, receipt |
+
+States and who moves them: quoted (operator), contracted (operator, after the signed contract), in progress (operator), delivered (operator, with the owner's acceptance), closed (operator), cancelled (operator, with a reason).
+
+Rules:
+
+- A finishing job is never public. No page shows a job, a schedule or a contract.
+- The contract and the payment rows are private, like an owner's documents.
+- A payment row is not a fee record. The three listing fees are in `rtech-commercial-model` and stay separate.
+- A job on a unit that is also listed does not change the unit's state, and a unit that is sold or rented does not cancel a job.
+
 ## Deal types
 
 - `sale`: resale of a unit the owner already owns. Ready to move unless the owner says otherwise.

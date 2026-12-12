@@ -67,6 +67,26 @@ Rules:
 - One deal, one fee. A unit that falls through and closes again is a new deal, and the fee is due again only if the first was not collected. Open question: whether a collected fee is refunded when a deal unwinds after collection.
 - The fee belongs to the side that owes it. Never netted off the owner's money, because the owner has no money in this model.
 
+## Finishing (التشطيب): the third line, and the one with instalments
+
+Confirmed by the owner on 12 December 2026: R-TECH offers its own finishing service, paid in instalments, with a written contract. It is a price for work, not a commission, and it is the one place where money may legitimately reach R-TECH before a sale or a rent closes.
+
+| Question | State |
+| --- | --- |
+| Who signs the contract with the owner | open: R-TECH itself, or a contractor with R-TECH as the counterparty |
+| What the owner pays | the price of the job, in instalments; the price and the schedule are set per job |
+| Where the instalments are paid | open: through the platform, or direct to R-TECH or the contractor |
+| R-TECH's margin | open: a markup on the job, a fee on the contract, or nothing and the service exists to win listings |
+| A missed instalment | open: nothing is defined, and it cannot be written into a contract until it is |
+| Who tracks the schedule | open: the platform, or the contract and a person |
+
+Rules:
+
+- The listing fee is untouched by finishing. An owner who finishes a unit still pays 0% on the listing, and the buyer or tenant still pays their side.
+- Finishing money is never presented in the same block as the three fee figures. It is a service price with a schedule, and mixing it into the fee table repeats the mistake of reading the buyer's 1% as the owner's commission.
+- "No money moves inside the platform" stays true only while the instalments are collected outside it. If they are ever collected in-product, the page copy, the terms page, the privacy page and this file change together in one commit.
+- No instalment figure, schedule, duration or "starting from" is published until the contract terms exist. The price of a job is the owner's business until he agrees to publish a range.
+
 ## What the site may and may not say about money
 
 - May: the three figures, who pays each, and that everything is collected after the deal closes.

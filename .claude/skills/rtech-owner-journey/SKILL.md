@@ -24,6 +24,12 @@ description: The owner's path through R-TECH end to end: first message, phone ch
 | 10 | Close | operator, with the owner | Sold or rented, at what price, on what date | "we closed it" | close type, close price, date |
 | 11 | After | operator | The unit is marked sold or rented, the code keeps working, the fee is recorded on the other side | the unit marked, or nothing | state change, fee record |
 
+## Finishing is a second door
+
+An owner can come to R-TECH for finishing without listing a unit: he sends the unit, the level he wants, his budget and the period, and the team quotes it. Whether R-TECH takes that work for a unit it does not list is not decided.
+
+The job has its own record, contract and instalment schedule (`rtech-domain-model`), and none of it is built. Two things the owner must hear plainly when it does exist: the finishing price is a price for work, not a commission, and the listing stays free even if he finishes.
+
 ## What the owner is told, and what he is not
 
 Told, in plain Egyptian Arabic:
@@ -62,6 +68,7 @@ The product needs one owner-facing answer per step, and only three of them are v
 - **Re-verification on relisting.** A unit that comes back after a year needs its papers checked again; whether it keeps its code is undecided.
 - **Does the owner see his enquiry count?** It is the most useful thing the platform can show him, and it is also the number that makes an owner ask why it is low.
 - **How long are documents kept, and how are they deleted?** The privacy page promises deletion on request with a reasonable period; nothing defines it.
+- **Finishing:** whether an owner who is not listing a unit can buy it, who collects the instalments, and what happens on a missed one.
 
 ## Before you change this file
 

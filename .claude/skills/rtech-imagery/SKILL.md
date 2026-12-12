@@ -29,9 +29,9 @@ Never use a random image found in a search, a competitor's photo, or a screensho
 
 ## How images are embedded
 
-`v2/index.html` keeps its images in the `window.RTECH_IMG` data-URI map, resolved through `imgSrc()`. Lazy shots carry a `data-src` key that resolves through the same map, and a missing key removes the node rather than showing a broken image. Follow that pattern — do not add an `<img src="something.jpg">` pointing at a file that is not in `/v2/`, because the folder only holds the HTML pages.
+`v5/index.html` references real files: `v5/img/<key>.webp`, with the key coming from the `img` field in `UNITS`. There are 11 of them (hero, areas, contact, and `u1` to `u8` for the cards), and the card markup sets `width`/`height` and `loading="lazy"` on each. Add a new image as a WebP in `v5/img/` and reference it relatively; a missing file is a visible hole in the card, not a silent removal, so check the network tab after adding one.
 
-The cost: data URIs make the HTML heavier but keep it a single request. Watch the page budget in `rtech-performance`; if images push the file past it, move the largest ones to real files inside `/v2/` and reference them relatively.
+`v2/index.html` used a different approach: a data-URI map (`window.RTECH_IMG`, `imgSrc()`), which is why that file is 1 MB. Do not bring it into `v5/`: the HTML stays small and the images stay files.
 
 ## The sample label travels with the image
 

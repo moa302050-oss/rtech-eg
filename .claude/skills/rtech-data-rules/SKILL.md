@@ -15,7 +15,7 @@ description: R-TECH money and data rules: the fee model, no in-app payments, sam
 
 Nothing is collected before the deal closes. No deposit, no booking fee, no fee to see a number, no paid "featured" listing.
 
-The same three figures and the same "after closing" condition appear in `v2/terms.html`. If you change one, change the other in the same commit, or you have published two contradicting contracts.
+The same three figures and the same "after closing" condition appear in `v2/terms.html`, which is the only terms page in the repo; the v5 page links no terms page yet, and that is an open item, not permission to leave the figures unsynced. If you change one, change the other in the same commit, or you have published two contradicting contracts.
 
 ## No money moves inside the app
 
@@ -25,7 +25,7 @@ Every conversion path is a WhatsApp message to `+20 109 269 4195` with the unit 
 
 ## Sample data — always visibly labelled
 
-The current build has **78 sample units, codes RT-101 to RT-178**, across 9 areas and 8 sectors (land is sale-only). Every price, size, photo and count on the page comes from that sample set.
+The current build holds **16 sample units, codes RT-101 to RT-125 with gaps**, across 9 areas and 7 sectors (land is sale-only). Earlier builds held a different, larger sample set. Every price, size, photo and count on the page comes from that sample set.
 
 Rules:
 
@@ -43,4 +43,4 @@ Adding an area or a sector is the owner's decision, not yours. Ask.
 
 ## When you touch the data arrays
 
-`AREAS` is 9 entries of `[slug, arabic, english]`; `SECTORS` is 8; `UNITS` entries are `{code, area, sector, deal, size, beds?, img, price}` where `price` is the total in EGP for `sale` and the monthly rent for `rent`. Counters, filters, the map card and the rail all read from these arrays — keep the shapes identical and the page stays consistent.
+`AREAS` is 9 entries of `[slug, arabic, english]`; `SECTORS` is 7; `UNITS` entries are `{code, area, sector, deal, size, beds?, img, price}` where `price` is the total in EGP for `sale` and the monthly rent for `rent`, and `img` is a file key that resolves to `img/<key>.webp`. Counters, filters, the map card and the rail all read from these arrays — keep the shapes identical and the page stays consistent.

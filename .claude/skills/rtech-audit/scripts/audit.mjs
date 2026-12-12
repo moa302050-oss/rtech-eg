@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const target = process.argv[2] || 'v2/index.html';
+const target = process.argv[2] || 'v5/index.html';
 const SIZE_BUDGET = 1_250_000;
 
 if (!fs.existsSync(target)) {

@@ -55,8 +55,21 @@ Each line is a decision, not an oversight. Reversing one is the owner's call.
 - **No exclusivity.** An owner may list elsewhere; R-TECH never says otherwise.
 - **No ratings, no reviews of owners or units, no "trust score".**
 - **No property management, maintenance, or contracts drafted by R-TECH.** The contract is between the owner and the other side.
-- **No mortgage, finance or instalment broking.** Finishing is arranged with partner companies, not financed by R-TECH.
+- **No mortgage or finance broking** for the unit itself. Finishing is R-TECH's own paid service, not finance for the purchase (see below).
 - **No AI decision about a person or a unit.** No ranking that hides units, no automatic rejection, no automatic pricing.
+
+## Finishing (التشطيب)
+
+R-TECH sells finishing as its own service, paid in instalments, with a written contract behind it. He confirmed that on 12 December 2026, which makes finishing the third thing the platform sells, next to resale and rent.
+
+What follows from it, and what is still open:
+
+- It is the platform's service, not a referral to a contractor it does not control. Who signs the contract with the owner (R-TECH itself, or a contractor with R-TECH as the counterparty) is not decided.
+- It is paid in instalments. Whether those instalments are collected inside the product, or outside it the way the commission is today, is not decided. That matters because the page says in two places that no money moves inside it.
+- Nothing of it exists in the build: `v5/index.html` has no finishing section. The `v2/` build had a finishing block that opened a WhatsApp message with the finishing fields, and `v5/` dropped it.
+- A finishing job is a record of its own, not a field on a unit (`rtech-domain-model`), because it has a scope, a contract, a schedule and a payment history.
+
+Rules that hold already: no instalment figure, no schedule and no "starting from" may be published until the contract terms exist. A finishing offer is a commercial promise, and the claims rule applies to it exactly as it applies to the commission.
 
 ## Sample data versus real data
 
@@ -76,8 +89,8 @@ The owner's rule, given 12 December 2026: «ممنوع على أي مهارة ت
 
 These are live. Report them; do not settle them alone.
 
-1. `rtech-project-brief` lists finishing (تشطيبات) as one of the three things sold. The v5 page has no finishing section, and no recorded decision makes it a platform capability. Until the owner says otherwise, treat finishing as a service arranged with partner companies, not a unit type and not a fee R-TECH charges.
-2. `rtech-project-brief`, `rtech-page-structure`, `rtech-new-page`, `rtech-qa`, `rtech-audit`, `rtech-deploy` and `MASTER-PROMPT.md` name `v2/index.html` as the working page. The newest build is `v5/index.html`. Their rules still apply; their folder does not.
+1. `rtech-project-brief` lists finishing (تشطيبات) as one of the three things sold, and on 12 December 2026 he confirmed it is the platform's own service, paid in instalments. The v5 page has no finishing section, so the page is behind the decision. That is a build gap, not a disagreement.
+2. The pack named `v2/index.html` as the working page until 12 December 2026; the newest build is `v5/index.html` and every skill now points there. `v2/` and `v4/` stay published and untouched. If a file still says v2 is where work lands, it is a leftover, not a rule.
 3. `rtech-data-rules` states 78 sample units, RT-101 to RT-178. v5 holds 16. Both are sample counts, and neither may be published as a number of units.
 4. `rtech-owner-pipeline` lists three listing states. The product needs more than three to describe what actually happens to a unit (`rtech-domain-model`). The site skill governs what the page may print; this layer governs what the record holds.
 
@@ -90,6 +103,7 @@ Each one is a decision for the owner. Do not answer it in code or in copy.
 - **Does the owner get a login, or only a phone check per submission?** The Dec 7 flow says OTP plus manual approval, which needs no account.
 - **Does the operator side stay WhatsApp plus one admin page at launch, or does it become a real back office?**
 - **Is the public site the platform's front door, or a demo while the real product is built elsewhere?** Today it is a static preview on GitHub Pages.
+- **Finishing:** who signs the contract with the owner, whether the instalments are collected inside the product or outside it, what a missed instalment does, whether the platform tracks the schedule or only holds the contract, whether finishing carries a fee for R-TECH and on which side, and whether a job can exist on a unit that is not listed.
 
 ## Before you change this file
 

@@ -11,8 +11,9 @@ The audience opens the site on a mid-range Android over 4G in Egypt. Every decis
 
 | Thing | Limit |
 | --- | --- |
-| `v2/index.html` total | under ~1.2 MB (it is 1.05 MB today) |
-| External requests | 1 stylesheet from Google Fonts, nothing else |
+| `v5/index.html` itself | small: it is 57 KB today, and it must not become an image carrier again |
+| `v5/img/` | the real weight of the page; one card image is the budget unit, not the HTML file |
+| External requests | 1 stylesheet from Google Fonts (Amiri + IBM Plex Sans Arabic), nothing else |
 | Scripts | inline only, no libraries, no `src=` |
 | Fonts | the two families already loaded, with `display=swap` and the existing `preconnect` |
 | Blurred layers on screen at once | 4 or fewer |
@@ -23,8 +24,8 @@ If a change pushes the file past the budget, the change is wrong, not the budget
 ## Techniques already in place — keep them
 
 - One file: all CSS in a single `<style>`, all JS inline at the end of the body.
-- Images in the `RTECH_IMG` data-URI map; below-the-fold shots lazy through `data-src`.
-- `loading="lazy"` on below-the-fold `<img>`.
+- Images as WebP files in `v5/img/`, sized for the slot they sit in.
+- `loading="lazy"` and explicit `width`/`height` on below-the-fold `<img>`.
 - `IntersectionObserver` for reveals and counters instead of scroll math.
 - One `requestAnimationFrame` per frame behind a `tick` flag, `{passive:true}` on scroll.
 - `transform` and `opacity` only; `translate3d` for anything that moves.

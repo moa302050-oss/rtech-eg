@@ -265,7 +265,7 @@ These are product rules, not style. A design change never overrides them.
 6. Sample data is labelled `نموذج تجريبي` wherever it appears.
 7. No claim the product cannot support today.
 8. No emoji.
-9. `index.html` at the repo root is the old site and is never touched. Work lands in `v2/`.
+9. `index.html` at the repo root is the old site and is never touched. Work lands in `v5/`.
 
 ## 14. Where things live
 

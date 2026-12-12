@@ -50,7 +50,7 @@ The review is internal (documents, ownership, a call with the client). Never des
 - «½ شهر» — «على المستأجر» — «عمولة تعادل نصف شهر إيجار، تُحصّل مرة واحدة بعد إتمام التعاقد.»
 - The closing line stays: «كل الرسوم بتتحصّل بعد إتمام التعاقد بس، ومفيش أي دفع قبله.»
 
-Never write a fee as payable up front, at viewing, at booking, or "for contact details". The fee figures must match `v2/terms.html` word for word in meaning.
+Never write a fee as payable up front, at viewing, at booking, or "for contact details". The fee figures must match the terms page (`v2/terms.html`, the only one in the repo) word for word in meaning.
 
 ## Contact
 
