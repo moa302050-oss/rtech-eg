@@ -147,6 +147,27 @@ else fail('whatsapp', 'WhatsApp number missing');
 if (bytes <= SIZE_BUDGET) pass('size', `${bytes.toLocaleString('en-US')} bytes`);
 else fail('size', `${bytes.toLocaleString('en-US')} bytes, budget ${SIZE_BUDGET.toLocaleString('en-US')}`);
 
+/* 15 — motion craft: name the properties, never enter from nothing */
+const allTransitions = [...css.matchAll(/transition\s*:\s*all\b/gi)];
+if (allTransitions.length === 0) pass('transition-all', 'no rule transitions every property');
+else fail('transition-all', `${allTransitions.length} rule(s) use transition:all — name the properties (rtech-motion-craft)`);
+
+const zeroScale = [...css.matchAll(/scale\(\s*0\s*\)/g)];
+if (zeroScale.length === 0) pass('scale-zero', 'nothing enters from scale(0)');
+else fail('scale-zero', `${zeroScale.length} rule(s) animate from scale(0) — start at .95 with opacity:0 (rtech-motion-craft)`);
+
+/* 16 — hover rules that move a transform need a pointer guard */
+const ruleChunks = css.split('}').map(c => c.trim()).filter(Boolean);
+const hoverTransform = ruleChunks.filter(c => {
+  const i = c.indexOf('{');
+  if (i < 0) return false;
+  return c.slice(0, i).includes(':hover') && /transform\s*:/.test(c.slice(i + 1));
+});
+const guarded = /@media\s*\(\s*hover\s*:\s*hover\s*\)/.test(css);
+if (hoverTransform.length === 0) pass('hover-guard', 'no hover rule moves a transform');
+else if (guarded) note('hover-guard', `${hoverTransform.length} hover rules move a transform; a pointer guard exists — confirm each one is inside it`);
+else note('hover-guard', `${hoverTransform.length} hover rules move a transform with no @media (hover:hover) guard — a tap fires them on a phone (rtech-motion-craft)`);
+
 /* report */
 const order = { FAIL: 0, OPEN: 1, NOTE: 2, PASS: 3 };
 results.sort((a, b) => order[a.level] - order[b.level]);

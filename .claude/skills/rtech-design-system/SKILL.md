@@ -281,4 +281,6 @@ These are product rules, not style. A design change never overrides them.
 - `.claude/skills/rtech-copy-rules/SKILL.md`: the Arabic voice, banned phrases, and the exact wording for commission and review.
 - `.claude/skills/rtech-page-structure/SKILL.md`: section order, anchors, nav.
 - `.claude/skills/rtech-motion/SKILL.md`: the motion timeline in detail. If it disagrees with section 5 or 9 here, this file wins and that one gets corrected.
+- `.claude/skills/rtech-motion-craft/SKILL.md`: the judgement over the motion timeline — whether a thing should move, how long it takes, how a group moves together, and how to review it.
+- `.claude/skills/rtech-taste/SKILL.md`: the art-direction bar — one system, every visual renders, composition taken from a stated reason, and the copy shapes that read as model-written.
 - `.claude/skills/rtech-audit/scripts/audit.mjs`: the automated check. Its palette table mirrors section 3.
