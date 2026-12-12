@@ -24,9 +24,11 @@ description: The owner's path through R-TECH end to end: first message, phone ch
 | 10 | Close | operator, with the owner | Sold or rented, at what price, on what date | "we closed it" | close type, close price, date |
 | 11 | After | operator | The unit is marked sold or rented, the code keeps working, the fee is recorded on the other side | the unit marked, or nothing | state change, fee record |
 
-## The you-do / we-do block (decided 12 December 2026)
+## The you-do / we-do block (proposed, not approved)
 
-Every owner surface carries three lines saying who does what. It answers "so what do I get for nothing" before he asks it, and it is the one block the market study made obvious: OpenRent sells its whole service on that split.
+Every owner surface should carry three lines saying who does what. It answers "so what do I get for nothing" before he asks it, and it is the one block the market study made obvious: OpenRent sells its whole service on that split.
+
+This is a proposal. He has not seen it and has not agreed to it; the draft waits for his word before it goes near the page.
 
 Draft, to be shown to him before it ships, in his voice:
 

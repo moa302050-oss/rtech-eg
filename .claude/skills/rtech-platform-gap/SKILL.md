@@ -22,13 +22,13 @@ The page is a surface with no product behind it. This file describes the gap, in
 | Finishing jobs | R-TECH sells finishing in instalments under a written contract, and nothing records a job, a schedule or a payment | nothing | a finishing-job table plus one row per instalment, and the signed contract in the private bucket (`rtech-domain-model`) |
 | Real search | the filters work on a sample array | client-side filter | a read API or a server query, with paging |
 | Notifications | nobody is told anything automatically | the team reads WhatsApp | WhatsApp templates through the API, or manual until then |
-| A way to check our number (decided 12 December 2026) | a buyer has no way to confirm that a number calling them is R-TECH's, and imitators appear as soon as the name is known | nothing | a public page that checks a phone number against the team's numbers; Nawy does exactly this (`rtech-competitive-reference`). It needs only a list of the team's numbers, so it is the cheapest of the decided items |
+| A way to check our number (proposed, not approved) | a buyer has no way to confirm that a number calling them is R-TECH's, and imitators appear as soon as the name is known | nothing | a public page that checks a phone number against the team's numbers; Nawy does exactly this (`rtech-competitive-reference`). It needs only a list of the team's numbers, so it is the cheapest of the proposals |
 
 ## Order of work
 
 Each step is shippable on its own, and each one is worth shipping before the next.
 
-0. **The number check page.** No database beyond a list of the team's phone numbers, and it answers the impersonation problem the moment the name is known. Ship it first if there is any public push.
+0. **The number check page (proposed).** No database beyond a list of the team's phone numbers, and it answers the impersonation problem the moment the name is known. Cheap enough to ship first once he says yes.
 1. **Schema and seed.** Units, areas, sectors, owners, documents, enquiries, deals, state history. Seed it with the sample units so the page keeps working against real queries.
 2. **Read path.** The public page reads units from the database instead of the array. Same look, same sample labels, same WhatsApp handoff.
 3. **Owner submission.** Phone verification, the unit form, photo upload, the document upload. No login required to submit.

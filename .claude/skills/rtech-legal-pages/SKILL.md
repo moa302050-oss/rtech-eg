@@ -7,6 +7,10 @@ description: Rules for the R-TECH privacy and terms pages (v2/privacy.html and v
 
 Two pages, both live: `v2/privacy.html` and `v2/terms.html`. They are short, in Egyptian Arabic, and they must stay true to what the site actually does. They are the only legal pages in the repo, and the current build (`v5/index.html`) links neither: a visitor on `/v5/` cannot reach the terms or the privacy page. That is an open item, and it gets worse the moment the platform stores a phone number.
 
+## The launch gate
+
+**Before any public lead capture, `v5/` must link both pages.** No form, no WhatsApp handoff that collects a name and a number, and no ad campaign pointing at the site until the terms and the privacy page are one tap away from the page that collects the data. The privacy page must also describe what is now collected, which today is only a phone number and a unit description arriving on WhatsApp, and nothing stored by the site.
+
 ## terms.html must state
 
 - **طبيعة المنصة** — R-TECH lists units and connects the interested party to the owner directly. R-TECH is not a party to the sale or the rent; the contract is between the owner and the other side.

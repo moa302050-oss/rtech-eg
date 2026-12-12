@@ -31,18 +31,22 @@ Force `prefers-reduced-motion: reduce` in devtools and reload: everything must b
 
 Click every nav item, the brand, both hero buttons, the fee link, the footer links, and one unit card. Every one of them must land on the page, in the right section. `v5/` has no local `.html` links at all today, so the audit reports zero `OPEN`. The moment you add a link to a file, that file has to exist in the same commit.
 
-## 6. Console
+## 6. Terms and privacy
+
+Before any public lead capture, `v5/` must link the terms and the privacy page, and both must describe what the page now collects (`rtech-legal-pages`, "The launch gate"). Today it links neither, so no campaign and no paid traffic may point at it until they exist.
+
+## 7. Console
 
 No errors, no 404s for fonts or images. A failing image that is silently removed by the handler is still a 404 in the network tab — check it.
 
-## 7. Copy
+## 8. Copy
 
 Read the changed text out loud. Egyptian Arabic, no banned phrase, no claim the product cannot do, sample label still attached to anything sample.
 
-## 8. Publish and verify
+## 9. Publish and verify
 
 Only after 1–7: publish per `rtech-deploy`, then compare byte size and MD5 of the live file against the local one. Record the new values in `rtech-deploy`.
 
-## 9. Report
+## 10. Report
 
 Tell the owner in Arabic what changed, in five lines or fewer, per `rtech-change-report`. If any step above was skipped, say which one.
