@@ -13,32 +13,7 @@ var SECTORS=[
   ["medical","طبي","Medical"],["hotel","فندقي","Hotel"],["coastal","ساحلي","Coastal"],
   ["industrial","صناعي ومخازن","Industrial"],["land","أراضي","Land"]
 ];
-var UNITS=[
-  {code:"RT-101",area:"newcairo",sector:"residential",deal:"sale",size:220,beds:3,img:"u1",price:11900000,floor:3,year:2023},
-  {code:"RT-102",area:"newcairo",sector:"residential",deal:"sale",size:600,beds:5,img:"u1",price:29100000,floor:1,year:2024},
-  {code:"RT-103",area:"newcairo",sector:"residential",deal:"rent",size:140,beds:3,img:"u2",price:29000,floor:5,year:2022},
-  {code:"RT-104",area:"coast",sector:"residential",deal:"sale",size:95,beds:3,img:"u3",price:5400000,floor:2,year:2024},
-  {code:"RT-105",area:"newcairo",sector:"commercial",deal:"sale",size:60,img:"u5",price:4600000,floor:0,year:2021},
-  {code:"RT-106",area:"capital",sector:"admin",deal:"rent",size:220,beds:3,img:"u2",price:82000,floor:7,year:2024},
-  {code:"RT-107",area:"capital",sector:"admin",deal:"sale",size:350,beds:4,img:"u3",price:22900000,floor:9,year:2025},
-  {code:"RT-108",area:"coast",sector:"hotel",deal:"rent",size:200,beds:2,img:"u4",price:77000,floor:4,year:2023},
-  {code:"RT-109",area:"coast",sector:"hotel",deal:"sale",size:160,beds:2,img:"u4",price:17400000,floor:6,year:2024},
-  {code:"RT-110",area:"october",sector:"industrial",deal:"sale",size:1200,img:"u6",price:13700000,floor:0,year:2022},
-  {code:"RT-111",area:"capital",sector:"land",deal:"sale",size:600,img:"u7",price:16500000,floor:0,year:2025},
-  {code:"RT-114",area:"sokhna",sector:"residential",deal:"sale",size:120,beds:3,img:"u8",price:4300000,floor:2,year:2023},
-  {code:"RT-120",area:"october",sector:"industrial",deal:"rent",size:2400,img:"u6",price:109000,floor:0,year:2021},
-  {code:"RT-122",area:"mostakbal",sector:"residential",deal:"sale",size:200,beds:3,img:"u1",price:9600000,floor:3,year:2024},
-  {code:"RT-123",area:"mostakbal",sector:"residential",deal:"rent",size:600,beds:5,img:"u2",price:122500,floor:1,year:2025},
-  {code:"RT-125",area:"mostakbal",sector:"admin",deal:"sale",size:220,beds:3,img:"u3",price:12300000,floor:4,year:2023},
-  {code:"RT-130",area:"zayed",sector:"residential",deal:"sale",size:180,beds:3,img:"u2",price:10800000,floor:2,year:2024},
-  {code:"RT-131",area:"zayed",sector:"residential",deal:"rent",size:150,beds:3,img:"u1",price:34000,floor:4,year:2023},
-  {code:"RT-132",area:"obour",sector:"residential",deal:"sale",size:130,beds:3,img:"u3",price:3900000,floor:1,year:2022},
-  {code:"RT-133",area:"obour",sector:"residential",deal:"rent",size:110,beds:2,img:"u8",price:16000,floor:3,year:2021},
-  {code:"RT-134",area:"shorouk",sector:"residential",deal:"sale",size:165,beds:3,img:"u2",price:7200000,floor:2,year:2024},
-  {code:"RT-135",area:"shorouk",sector:"residential",deal:"rent",size:145,beds:3,img:"u1",price:24000,floor:5,year:2023},
-  {code:"RT-136",area:"sokhna",sector:"coastal",deal:"rent",size:90,beds:2,img:"u4",price:21000,floor:1,year:2024},
-  {code:"RT-137",area:"coast",sector:"coastal",deal:"sale",size:110,beds:2,img:"u4",price:6900000,floor:1,year:2025}
-];
+var UNITS=(window.RT_UNITS||[]);
 UNITS.forEach(function(u){u.publisher="owner";});
 var BASE=/\/areas\//.test(location.pathname)?"../":"";
 var WA="https://wa.me/201092694195";
@@ -46,8 +21,11 @@ function wa(t){return WA+"?text="+encodeURIComponent(t);}
 function area(k){for(var i=0;i<AREAS.length;i++)if(AREAS[i][0]===k)return AREAS[i];return null;}
 function sector(k){for(var i=0;i<SECTORS.length;i++)if(SECTORS[i][0]===k)return SECTORS[i];return null;}
 function n(x){return x.toLocaleString("en-US");}
-function pm2(u){return Math.round(u.price/u.size);}
-function money(u){return n(u.price)+" ج.م"+(u.deal==="rent"?" / شهر":"");}
+function pm2(u){return u.size?Math.round(u.price/u.size):0;}
+function seasonal(u){return u.deal==="rent"&&(u.area==="coast"||u.area==="sokhna");}
+function money(u){return n(u.price)+" ج.م"+(u.deal==="rent"?" / شهر":"")+(seasonal(u)?" · موسمي":"");}
+function typeOf(u){return u.typeAr||sector(u.sector)[1];}
+function place(u){return u.compound||u.district||"";}
 function unitById(c){for(var i=0;i<UNITS.length;i++)if(UNITS[i].code===c)return UNITS[i];return null;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 
@@ -65,20 +43,21 @@ var I={
 
 /* ---- verification: what the page will show after review ---- */
 function completeness(u){
-  var f=0,t=0;["img","size","beds","price","floor","year"].forEach(function(k){t++;if(u[k]!==undefined&&u[k]!==null)f++;});
-  if(u.sector!=="land")t++; else f++;
-  return Math.round(f/t*100);
+  var checks=[!!(u.imgs&&u.imgs.length),!!u.size,!!u.price,!!u.typeAr,!!u.district];
+  if(u.sector==="residential"||u.sector==="coastal")checks.push(u.beds!=null);
+  var f=checks.filter(Boolean).length;
+  return Math.round(f/checks.length*100);
 }
 function verifyHTML(u){
   return '<div class="verify">'
     +'<div class="vh"><b>ما تحققنا منه</b><span class="en">VERIFIED</span></div>'
     +'<div class="bar" role="img" aria-label="اكتمال البيانات '+completeness(u)+'%"><i style="width:'+completeness(u)+'%"></i></div>'
     +'<ul>'
-    +'<li>'+I.check+'رقم المالك موثّق</li>'
-    +'<li>'+I.check+'مراجعة ملكية قبل النشر</li>'
-    +'<li>'+I.check+'بيانات الوحدة مكتملة</li>'
+    +'<li>'+I.check+'جاهزة للاستلام</li>'
+    +'<li>'+I.check+'السعر ظاهر على الوحدة</li>'
+    +'<li>'+I.check+'البيانات من إعلان السوق</li>'
     +'</ul>'
-    +'<p class="note">المستندات بتفضل خاصة، والتقييم مش حكم على الوحدة. الوحدة دي في النموذج، فالعلامات دي شكلها بعد المراجعة.</p>'
+    +'<p class="note">المستندات بتفضل خاصة، والشريط ده بيقيس اكتمال البيانات مش حكم على الوحدة. السعر سعر طلب من السوق، مش سعر تعاقد.</p>'
     +'</div>';
 }
 
@@ -86,32 +65,31 @@ function verifyHTML(u){
 function cardHTML(u){
   var a=area(u.area),s=sector(u.sector);
   return '<article class="card">'
-    +'<div class="shot"><a href="'+BASE+'unit.html?id='+u.code+'" aria-label="'+esc(s[1]+" "+u.size+" م² في "+a[1])+'">'
-    +'<img src="'+BASE+'img/'+u.img+'.webp" alt="صورة توضيحية للوحدة '+u.code+'" width="460" height="345" loading="lazy" decoding="async"></a>'
-    +'<span class="badge gold">'+(u.deal==="sale"?"بيع":"إيجار")+'</span>'
-    +'<button class="fav" type="button" data-fav="'+u.code+'" aria-pressed="false" aria-label="حفظ الوحدة '+u.code+'">'+I.heart+'</button>'
-    +'<span class="badge sample">بيانات تجريبية</span></div>'
+    +'<div class="shot"><a href="'+BASE+'unit.html?id='+u.code+'" aria-label="'+esc(typeOf(u)+" "+u.size+" م² في "+a[1])+'">'
+    +'<img src="'+BASE+u.imgs[0]+'" alt="'+esc(typeOf(u)+" "+u.size+" م² في "+a[1]+" — "+u.code)+'" width="460" height="345" loading="lazy" decoding="async"></a>'
+    +'<span class="badge gold">'+(u.deal==="sale"?"بيع":"إيجار"+(seasonal(u)?" موسمي":""))+'</span>'
+    +'<button class="fav" type="button" data-fav="'+u.code+'" aria-pressed="false" aria-label="حفظ الوحدة '+u.code+'">'+I.heart+'</button></div>'
     +'<div class="body">'
     +'<div class="top"><span class="code">'+u.code+'</span><span class="en">'+esc(a[2])+'</span></div>'
-    +'<h3><a href="'+BASE+'unit.html?id='+u.code+'">'+esc(s[1]+" "+u.size+" م² في "+a[1])+'</a></h3>'
+    +'<h3><a href="'+BASE+'unit.html?id='+u.code+'">'+esc(typeOf(u)+" "+u.size+" م² في "+a[1])+'</a></h3>'
     +'<div class="spec">'
     +'<i>'+I.size+u.size+' م²</i>'+(u.beds?'<i>'+I.bed+u.beds+' غرف</i>':'')
-    +'<i>'+I.pin+esc(a[1])+'</i></div>'
+    +(place(u)?'<i>'+I.pin+esc(place(u))+'</i>':'<i>'+I.pin+esc(a[1])+'</i>')+'</div>'
     +'<div class="price"><b>'+money(u)+'</b><span class="pm">'+n(pm2(u))+' ج.م/م²</span></div>'
     +'</div></article>';
 }
 function rowHTML(u){
   var a=area(u.area),s=sector(u.sector);
   return '<article class="row">'
-    +'<a class="shot" href="'+BASE+'unit.html?id='+u.code+'"><img src="'+BASE+'img/'+u.img+'.webp" alt="صورة توضيحية للوحدة '+u.code+'" width="460" height="345" loading="lazy" decoding="async">'
+    +'<a class="shot" href="'+BASE+'unit.html?id='+u.code+'"><img src="'+BASE+u.imgs[0]+'" alt="'+esc(typeOf(u)+" "+u.size+" م² في "+a[1]+" — "+u.code)+'" width="460" height="345" loading="lazy" decoding="async">'
     +'<span class="badge '+(u.deal==="sale"?"gold":"")+'">'+(u.deal==="sale"?"بيع":"إيجار")+'</span></a>'
     +'<div class="in">'
     +'<div class="top" style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
     +'<span class="code" style="font-size:9px;letter-spacing:.16em;color:var(--bronze);direction:ltr">'+u.code+'</span>'
     +'<button class="fav" type="button" data-fav="'+u.code+'" aria-pressed="false" aria-label="حفظ الوحدة '+u.code+'" style="position:static">'+I.heart+'</button></div>'
-    +'<h3><a href="'+BASE+'unit.html?id='+u.code+'">'+esc(s[1]+" "+u.size+" م² في "+a[1])+'</a></h3>'
+    +'<h3><a href="'+BASE+'unit.html?id='+u.code+'">'+esc(typeOf(u)+" "+u.size+" م² في "+a[1])+'</a></h3>'
     +'<div class="meta"><i>'+I.size+u.size+' م²</i>'+(u.beds?'<i>'+I.bed+u.beds+' غرف</i>':'')
-    +'<i>'+I.pin+esc(a[1])+'</i><i>'+esc(s[1])+'</i></div>'
+    +'<i>'+I.pin+esc(a[1])+'</i>'+(place(u)?'<i>'+esc(place(u))+'</i>':'<i>'+esc(s[1])+'</i>')+'</div>'
     +'<div class="p"><b>'+money(u)+'</b><span>'+n(pm2(u))+' ج.م/م²</span></div>'
     +'<div class="acts"><a class="btn sm" href="'+BASE+'unit.html?id='+u.code+'">تفاصيل الوحدة</a>'
     +'<a class="btn sm ghost" href="'+wa("أستفسر عن الوحدة "+u.code+" — "+a[1])+'" target="_blank" rel="noopener">'+I.wa+'كلّمنا</a></div>'
@@ -174,7 +152,11 @@ function toast(m){
 /* ---- page: home ---- */
 var feat=d.getElementById("featured");
 if(feat){
-  var sale=UNITS.filter(function(u){return u.deal==="sale";}).slice(0,6);
+  var seen={},pick=[];
+  UNITS.filter(function(u){return u.deal==="sale"&&(u.sector==="residential"||u.sector==="coastal");}).forEach(function(u){
+    if(seen[u.area])return;seen[u.area]=1;pick.push(u);
+  });
+  var sale=pick.slice(0,6);
   feat.innerHTML=sale.map(cardHTML).join("");
   paintFavs();
 }
@@ -204,7 +186,7 @@ if(res){
     if(st.sort==="price-desc")list.sort(function(a,b){return (b.price/b.size)-(a.price/a.size);});
     if(st.sort==="size")list.sort(function(a,b){return b.size-a.size;});
     res.innerHTML=list.length?list.map(rowHTML).join(""):'<p class="sub" style="padding:28px 0">مفيش وحدات في الاختيار ده دلوقتي. جرّب منطقة تانية أو كلّمنا على واتساب.</p>';
-    var c=d.getElementById("rcount");if(c)c.textContent=list.length+" وحدة في النموذج";
+    var c=d.getElementById("rcount");if(c)c.textContent=list.length+" وحدة";
     var h=d.getElementById("rhead");
     if(h){h.textContent=(st.sector==="all"?"وحدات":sector(st.sector)[1])+" "+(st.deal==="sale"?"للبيع":"للإيجار")+" في "+(st.area==="all"?"كل المناطق":area(st.area)[1]);}
     paintFavs();paintMap();
@@ -255,41 +237,46 @@ if(res){
 /* ---- page: unit ---- */
 var uroot=d.getElementById("unit");
 if(uroot){
-  var id=new URLSearchParams(location.search).get("id")||"RT-101";
+  var id=new URLSearchParams(location.search).get("id")||(UNITS[0]||{}).code;
   var u=unitById(id)||UNITS[0];
   var a=area(u.area),s=sector(u.sector);
-  var imgs=[u.img,"u1","u2","u3"].filter(function(v,i,arr){return arr.indexOf(v)===i;});
-  d.getElementById("uCrumb").innerHTML='<a href="index.html">الرئيسية</a>'+I.arrow
-    +'<a href="areas.html">المناطق</a>'+I.arrow
-    +'<a href="areas/'+a[0]+'-'+u.deal+'.html">'+a[1]+'</a>'+I.arrow+'<span>'+u.code+'</span>';
-  d.getElementById("uTitle").textContent=s[1]+" "+u.size+" م² في "+a[1];
-  d.getElementById("uSub").textContent=u.code+" · "+(u.deal==="sale"?"بيع":"إيجار")+" · "+a[2];
-  d.getElementById("uGal").innerHTML='<div class="main"><img id="uMain" src="'+BASE+'img/'+u.img+'.webp" alt="الوحدة '+u.code+'" width="920" height="575"><span class="badge sample">صورة توضيحية · بيانات تجريبية</span></div>'
+  var imgs=u.imgs||[];
+  d.getElementById("uCrumb").innerHTML='<a href="'+BASE+'index.html">الرئيسية</a>'+I.arrow
+    +'<a href="'+BASE+'areas.html">المناطق</a>'+I.arrow
+    +'<a href="'+BASE+'areas/'+a[0]+'-'+u.deal+'.html">'+a[1]+'</a>'+I.arrow+'<span>'+u.code+'</span>';
+  d.getElementById("uTitle").textContent=typeOf(u)+" "+u.size+" م² في "+a[1];
+  d.getElementById("uSub").textContent=u.code+" · "+(u.deal==="sale"?"بيع":"إيجار"+(seasonal(u)?" موسمي":""))+" · "+a[2];
+  d.getElementById("uGal").innerHTML='<div class="main"><img id="uMain" src="'+BASE+imgs[0]+'" alt="'+esc(typeOf(u)+" "+u.size+" م² في "+a[1]+" — "+u.code)+'" width="920" height="575"></div>'
     +'<div class="thumbs">'+imgs.map(function(k,i){
-        return '<button type="button" data-img="'+k+'" aria-pressed="'+(i===0)+'"><img src="'+BASE+'img/'+k+'.webp" alt="" width="230" height="172" loading="lazy"></button>';
+        return '<button type="button" data-img="'+k+'" aria-pressed="'+(i===0)+'"><img src="'+BASE+k+'" alt="صورة '+(i+1)+' للوحدة '+u.code+'" width="230" height="172" loading="lazy"></button>';
       }).join("")+'</div>';
   [].forEach.call(d.querySelectorAll("#uGal .thumbs button"),function(b){
     b.addEventListener("click",function(){
-      d.getElementById("uMain").src=BASE+"img/"+b.getAttribute("data-img")+".webp";
+      d.getElementById("uMain").src=BASE+b.getAttribute("data-img");
       [].forEach.call(d.querySelectorAll("#uGal .thumbs button"),function(x){x.setAttribute("aria-pressed",String(x===b));});
     });
   });
   d.getElementById("uPrice").textContent=money(u);
-  d.getElementById("uPm").textContent=n(pm2(u))+" ج.م للمتر · السعر ظاهر ومش بيتخبى";
-  d.getElementById("uSpecs").innerHTML=
-    '<div><span>المساحة</span><b>'+u.size+' م²</b></div>'
-    +(u.beds?'<div><span>الغرف</span><b>'+u.beds+'</b></div>':'')
-    +'<div><span>النوع</span><b>'+s[1]+'</b></div>'
-    +'<div><span>المنطقة</span><b>'+a[1]+'</b></div>'
-    +'<div><span>الدور</span><b>'+(u.floor===0?"أرضي":u.floor)+'</b></div>'
-    +'<div><span>سنة التسليم</span><b>'+u.year+'</b></div>';
+  d.getElementById("uPm").textContent=n(pm2(u))+" ج.م للمتر · سعر طلب من السوق"+(seasonal(u)?" · إيجار موسمي بالشهر":"");
+  var sp='<div><span>المساحة</span><b>'+u.size+' م²</b></div>';
+  if(u.beds!=null)sp+='<div><span>الغرف</span><b>'+u.beds+'</b></div>';
+  if(u.baths!=null)sp+='<div><span>الحمامات</span><b>'+u.baths+'</b></div>';
+  sp+='<div><span>النوع</span><b>'+typeOf(u)+'</b></div>';
+  sp+='<div><span>المنطقة</span><b>'+a[1]+'</b></div>';
+  if(u.district)sp+='<div><span>الحي</span><b>'+esc(u.district)+'</b></div>';
+  if(u.compound)sp+='<div><span>الكومباوند</span><b>'+esc(u.compound)+'</b></div>';
+  if(u.floor!=null)sp+='<div><span>الدور</span><b>'+(u.floor===0?"أرضي":u.floor)+'</b></div>';
+  if(u.year!=null)sp+='<div><span>سنة التسليم</span><b>'+u.year+'</b></div>';
+  if(u.furnished)sp+='<div><span>مفروشة</span><b>آه</b></div>';
+  d.getElementById("uSpecs").innerHTML=sp;
   d.getElementById("uVerify").innerHTML=verifyHTML(u);
-  d.getElementById("uDl").innerHTML=
-    '<div><dt>كود الوحدة</dt><b>'+u.code+'</b></div>'
-    +'<div><dt>العملية</dt><b>'+(u.deal==="sale"?"بيع":"إيجار")+'</b></div>'
+  var dl='<div><dt>كود الوحدة</dt><b>'+u.code+'</b></div>'
+    +'<div><dt>العملية</dt><b>'+(u.deal==="sale"?"بيع":"إيجار"+(seasonal(u)?" موسمي":" شهري"))+'</b></div>'
     +'<div><dt>القطاع</dt><b>'+s[1]+'</b></div>'
-    +'<div><dt>المنطقة</dt><b>'+a[1]+'</b></div>'
-    +'<div><dt>سعر المتر</dt><b>'+n(pm2(u))+' ج.م</b></div>';
+    +'<div><dt>المنطقة</dt><b>'+a[1]+'</b></div>';
+  if(u.district)dl+='<div><dt>الحي</dt><b>'+esc(u.district)+'</b></div>';
+  dl+='<div><dt>سعر المتر</dt><b>'+n(pm2(u))+' ج.م</b></div>';
+  d.getElementById("uDl").innerHTML=dl;
   var p2=d.getElementById("uPrice2"),pm2b=d.getElementById("uPm2"),ct2=d.getElementById("uCta2");
   if(p2){p2.textContent=money(u);pm2b.textContent=n(pm2(u))+" ج.م/م²";}
   if(ct2)ct2.href=wa("أستفسر عن الوحدة "+u.code+" — "+a[1]);
@@ -301,7 +288,9 @@ if(uroot){
     +'<div><dt>المستأجر</dt><b>نصف شهر بعد التعاقد</b></div>';
   var sim=d.getElementById("uSimilar");
   if(sim){
-    sim.innerHTML=UNITS.filter(function(x){return x.code!==u.code&&x.deal===u.deal;}).slice(0,4).map(cardHTML).join("");
+    var near=UNITS.filter(function(x){return x.code!==u.code&&x.deal===u.deal&&x.area===u.area;});
+    if(near.length<4)near=near.concat(UNITS.filter(function(x){return x.code!==u.code&&x.deal===u.deal&&x.area!==u.area;}));
+    sim.innerHTML=near.slice(0,4).map(cardHTML).join("");
     paintFavs();
   }
 }
@@ -343,9 +332,9 @@ if(alb){
   var ak=alb.getAttribute("data-area"),dk=alb.getAttribute("data-deal");
   var A=area(ak);
   var list=UNITS.filter(function(u){return u.area===ak&&u.deal===dk;});
-  alb.innerHTML=list.length?list.map(cardHTML).join(""):'<p class="sub">مفيش وحدات في النموذج في المنطقة دي دلوقتي. سجّل وحدتك وبتنشر بعد المراجعة، أو كلّمنا على واتساب.</p>';
+  alb.innerHTML=list.length?list.map(cardHTML).join(""):'<p class="sub">مفيش وحدات في المنطقة دي في الاختيار الحالي. سجّل وحدتك وبتنشر بعد المراجعة، أو كلّمنا على واتساب.</p>';
   var cnt=d.getElementById("areaCount");
-  if(cnt)cnt.textContent=list.length+" وحدة في النموذج";
+  if(cnt)cnt.textContent=list.length+" وحدة";
   paintFavs();
 }
 })();
