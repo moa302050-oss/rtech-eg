@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوحدة | ريتيك</title>
+<meta name="description" content="تفاصيل الوحدة على ريتيك: السعر، سعر المتر، المساحة، وما تحققنا منه. التواصل على واتساب ومعاه كود الوحدة.">
+<meta name="theme-color" content="#FAF8F3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238A683A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body id="unit">
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="ريتيك"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+  <nav class="nav" aria-label="التنقل">
+    <a href="search.html">الوحدات</a><a href="areas.html">المناطق</a>
+    <a href="index.html#fees">الرسوم</a><a href="index.html#finish">التشطيب</a>
+  </nav>
+  <div class="act">
+    <a class="ic" href="search.html" aria-label="ابحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></a>
+    <a class="btn" href="add.html">أضف وحدتك</a>
+  </div>
+</div></header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumb" id="uCrumb" aria-label="مسار"></nav>
+    <div class="ulayout">
+      <div>
+        <div class="gal" id="uGal"></div>
+        <div style="margin-block-start:22px">
+          <h1 id="uTitle" style="font-size:clamp(22px,3.4vw,32px)">الوحدة</h1>
+          <p class="sub" id="uSub" style="margin-block-start:6px"></p>
+          <div class="umprice" id="uMprice">
+            <div><b id="uPrice2">—</b><span id="uPm2">—</span></div>
+            <a class="btn" id="uCta2" href="#" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+          </div>
+        </div>
+        <div class="ucard" style="margin-block-start:18px">
+          <h2 style="font-size:16px">عن الوحدة</h2>
+          <div class="specs" id="uSpecs"></div>
+          <p class="sub" style="font-size:12.5px">جاهزة للاستلام من صاحبها. التواصل من خلال ريتيك، ورقم المالك ما بيتعرضش.</p>
+        </div>
+        <div class="ucard" style="margin-block-start:14px" id="finishBlock">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+            <div><h2 style="font-size:16px">تشطيب بالتقسيط</h2>
+              <p class="sub" style="font-size:12.5px;margin-block-start:4px;max-width:52ch">الوحدة توصل جاهزة على ذوقك، والدفع مقسّم على مراحل. التفاصيل مع كل حالة.</p></div>
+            <a class="btn ghost" id="uFinish" href="#" target="_blank" rel="noopener">تفاصيل الخدمة</a>
+          </div>
+        </div>
+        <div style="margin-block-start:clamp(24px,4vw,40px)">
+          <div class="sechead"><div class="k"><span class="en">SIMILAR</span><h2>وحدات قريبة</h2></div></div>
+          <div class="grid g4" id="uSimilar"></div>
+        </div>
+      </div>
+
+      <aside aria-label="ملخص الوحدة">
+        <div class="ucard" style="position:sticky;inset-block-start:82px;display:grid;gap:12px">
+          <div>
+            <div class="price" id="uPrice">—</div>
+            <div class="pm2" id="uPm">—</div>
+          </div>
+          <a class="btn wide" id="uCta" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3.5 20.5l1.6-4.9A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+            كلّمنا على واتساب
+          </a>
+          <p class="sub" style="font-size:11px;line-height:1.65">الرسالة بتوصل لنا ومعاها كود الوحدة. مفيش دفع جوه الموقع.</p>
+          <div id="uVerify"></div>
+          <dl class="dl" id="uDl" style="margin:0"></dl>
+          <div style="border-block-start:1px solid var(--line2);padding-block-start:10px">
+            <p style="font-size:11px;color:var(--mut2);margin-block-end:6px">الرسوم</p>
+            <dl class="dl" id="uFees" style="margin:0"></dl>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="index.html"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+        <p>بيع وإيجار وحدات جاهزة للاستلام، من المالك مباشرة، في تسع مناطق.</p></div>
+      <div><h4>Page</h4><ul><li><a href="search.html">الوحدات</a></li><li><a href="areas.html">المناطق</a></li><li><a href="index.html#fees">الرسوم</a></li><li><a href="index.html#finish">التشطيب</a></li></ul></div>
+      <div><h4>Owners</h4><ul><li><a href="add.html">أضف وحدتك</a></li><li><a href="index.html#how">إزاي بتتنشر</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="https://wa.me/201092694195" target="_blank" rel="noopener">واتساب · 201092694195</a></li></ul></div>
+    </div>
+    <div class="fine"><span class="sample">الوحدات المعروضة في هذا النموذج بيانات تجريبية وليست عروضاً حقيقية. التحصيل بعد التعاقد، وبيد ريتيك، مش جوه الموقع.</span><span>R-TECH · 2026 · نسخة تجريبية</span></div>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

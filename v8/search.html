@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوحدات | ريتيك</title>
+<meta name="description" content="ابحث في وحدات ريتيك الجاهزة للاستلام: بيع وإيجار، تسع مناطق، وكل وحدة بسعرها الظاهر وكودها.">
+<meta name="theme-color" content="#FAF8F3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238A683A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="ريتيك"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+  <nav class="nav" aria-label="التنقل">
+    <a href="search.html" aria-current="page">الوحدات</a>
+    <a href="areas.html">المناطق</a>
+    <a href="index.html#fees">الرسوم</a>
+    <a href="index.html#finish">التشطيب</a>
+  </nav>
+  <div class="act">
+    <a class="ic" href="search.html" aria-label="ابحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></a>
+    <a class="btn" href="add.html">أضف وحدتك</a>
+  </div>
+</div></header>
+
+<main id="main">
+  <div class="wrap">
+    <form class="sbar" data-sbar onsubmit="return false" style="margin-block:18px 0;box-shadow:none;border:1px solid var(--line)">
+      <div class="seg" role="group" aria-label="بيع أو إيجار">
+        <button type="button" data-deal="sale" aria-pressed="true">شراء</button>
+        <button type="button" data-deal="rent" aria-pressed="false">إيجار</button>
+      </div>
+      <div class="fld"><label for="q2">ابحث</label>
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="q2" name="q" type="text" placeholder="ابحث بالمنطقة أو الكود…" autocomplete="off"></div>
+      <div class="fld"><label for="a2">المنطقة</label>
+        <select id="a2" name="area"><option value="all">كل المناطق</option></select>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+      <button class="go" type="submit">ابحث<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+    </form>
+    <nav class="crumb" aria-label="مسار"><a href="index.html">الرئيسية</a><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg><span>الوحدات</span></nav>
+  </div>
+
+  <section class="sec" style="padding-block-start:0">
+    <div class="wrap">
+      <div class="slayout">
+        <div>
+          <div class="sechead" style="margin-block-end:14px">
+            <div class="k"><h1 id="rhead" style="font-size:clamp(22px,3vw,30px)">وحدات للبيع</h1><span class="count" id="rcount">—</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <label for="fsort" style="font-size:11.5px;color:var(--mut)">ترتيب</label>
+              <select id="fsort" class="fsel" style="width:auto;height:36px">
+                <option value="new">الأحدث</option>
+                <option value="price-asc">سعر المتر الأقل</option>
+                <option value="price-desc">سعر المتر الأعلى</option>
+                <option value="size">المساحة الأكبر</option>
+              </select>
+            </div>
+          </div>
+          <div class="rows" id="results"></div>
+          <p class="sub" style="margin-block-start:16px;font-size:11.5px">بيانات تجريبية وليست عروضاً حقيقية. السعر ظاهر على كل وحدة.</p>
+        </div>
+
+        <aside class="frail" aria-label="الفلاتر">
+          <div class="fgroup">
+            <h4>نوع العرض</h4>
+            <div class="chips">
+              <button class="chip" type="button" data-fdeal="sale" aria-pressed="true">بيع</button>
+              <button class="chip" type="button" data-fdeal="rent" aria-pressed="false">إيجار</button>
+            </div>
+          </div>
+          <div class="fgroup">
+            <h4>القطاع</h4>
+            <div class="chips">
+              <button class="chip" type="button" data-fsector="all" aria-pressed="true">الكل</button>
+              <button class="chip" type="button" data-fsector="residential" aria-pressed="false">سكني</button>
+              <button class="chip" type="button" data-fsector="commercial" aria-pressed="false">تجاري</button>
+              <button class="chip" type="button" data-fsector="admin" aria-pressed="false">إداري</button>
+              <button class="chip" type="button" data-fsector="medical" aria-pressed="false">طبي</button>
+              <button class="chip" type="button" data-fsector="hotel" aria-pressed="false">فندقي</button>
+              <button class="chip" type="button" data-fsector="coastal" aria-pressed="false">ساحلي</button>
+              <button class="chip" type="button" data-fsector="industrial" aria-pressed="false">صناعي ومخازن</button>
+              <button class="chip" type="button" data-fsector="land" aria-pressed="false">أراضي</button>
+            </div>
+          </div>
+          <div class="fgroup">
+            <h4>ناشر الإعلان</h4>
+            <div class="chips">
+              <button class="chip" type="button" data-fpub="all" aria-pressed="true">الكل</button>
+              <button class="chip" type="button" data-fpub="owner" aria-pressed="false">مالك</button>
+              <button class="chip" type="button" data-fpub="company" aria-pressed="false">شركة</button>
+              <button class="chip" type="button" data-fpub="developer" aria-pressed="false">مطور</button>
+            </div>
+            <p class="sub" style="font-size:10.5px;margin-block-start:8px;line-height:1.6">النموذج فيه وحدات ملاك بس.</p>
+          </div>
+          <div class="fgroup">
+            <h4>المنطقة</h4>
+            <select id="farea" class="fsel"><option value="all">كل المناطق</option>
+              <option value="capital">العاصمة الإدارية</option><option value="mostakbal">مستقبل سيتي</option>
+              <option value="newcairo">القاهرة الجديدة</option><option value="zayed">الشيخ زايد</option>
+              <option value="october">6 أكتوبر</option><option value="coast">الساحل الشمالي</option>
+              <option value="sokhna">العين السخنة</option><option value="obour">العبور</option><option value="shorouk">الشروق</option>
+            </select>
+          </div>
+          <div class="fgroup mapbox" style="padding:0;border:0">
+            <div class="mh"><b>المناطق</b><span>اضغط على المنطقة</span></div>
+            <svg viewBox="0 0 280 340" role="img" aria-label="خريطة توضيحية للمناطق التسعة">
+              <rect width="280" height="340" fill="#F1EDE3"/>
+              <path d="M0 90 C60 70 120 96 180 84 C220 76 250 92 280 84 L280 0 L0 0 Z" fill="#E8F0EA" opacity=".9"/>
+              <path d="M196 128 C214 168 210 230 232 300 L280 330 L280 128 Z" fill="#E8F0EA" opacity=".55"/>
+              <g stroke="#DCD3C2" stroke-width="1" fill="none" opacity=".8">
+                <path d="M40 200 L120 150 L200 190 L240 260"/><path d="M120 150 L150 60"/><path d="M200 190 L240 120"/>
+              </g>
+              <g class="pin" data-area="coast"><circle cx="120" cy="46" r="11"/><text x="120" y="49">الساحل</text></g>
+              <g class="pin" data-area="zayed"><circle cx="72" cy="152" r="11"/><text x="72" y="155">زايد</text></g>
+              <g class="pin" data-area="october"><circle cx="58" cy="196" r="11"/><text x="58" y="199">أكتوبر</text></g>
+              <g class="pin" data-area="capital"><circle cx="205" cy="132" r="11"/><text x="205" y="135">العاصمة</text></g>
+              <g class="pin" data-area="obour"><circle cx="176" cy="150" r="11"/><text x="176" y="153">العبور</text></g>
+              <g class="pin" data-area="newcairo"><circle cx="198" cy="182" r="11"/><text x="198" y="185">الجديدة</text></g>
+              <g class="pin" data-area="mostakbal"><circle cx="222" cy="200" r="11"/><text x="222" y="203">مستقبل</text></g>
+              <g class="pin" data-area="shorouk"><circle cx="204" cy="218" r="11"/><text x="204" y="221">الشروق</text></g>
+              <g class="pin" data-area="sokhna"><circle cx="222" cy="296" r="11"/><text x="222" y="299">السخنة</text></g>
+              <text x="20" y="330" font-size="7" fill="#9A9385" font-family="IBM Plex Sans Arabic">خريطة توضيحية · مش مقياس</text>
+            </svg>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="index.html"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+        <p>بيع وإيجار وحدات جاهزة للاستلام، من المالك مباشرة، في تسع مناطق.</p></div>
+      <div><h4>Page</h4><ul><li><a href="search.html">الوحدات</a></li><li><a href="areas.html">المناطق</a></li><li><a href="index.html#fees">الرسوم</a></li><li><a href="index.html#finish">التشطيب</a></li></ul></div>
+      <div><h4>Owners</h4><ul><li><a href="add.html">أضف وحدتك</a></li><li><a href="index.html#how">إزاي بتتنشر</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="https://wa.me/201092694195" target="_blank" rel="noopener">واتساب · 201092694195</a></li></ul></div>
+    </div>
+    <div class="fine"><span class="sample">الوحدات المعروضة في هذا النموذج بيانات تجريبية وليست عروضاً حقيقية. التحصيل بعد التعاقد، وبيد ريتيك، مش جوه الموقع.</span><span>R-TECH · 2026 · نسخة تجريبية</span></div>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
