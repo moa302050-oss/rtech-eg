@@ -160,7 +160,7 @@ function toast(m){
     p.set("deal",deal);
     if(ar&&ar.value&&ar.value!=="all")p.set("area",ar.value);
     if(q&&q.value.trim())p.set("q",q.value.trim());
-    location.href="search.html?"+p.toString();
+    location.href=BASE+"units.html?"+p.toString();
   });
 });
 /* area options in every search bar */
@@ -178,6 +178,8 @@ if(feat){
   feat.innerHTML=sale.map(cardHTML).join("");
   paintFavs();
 }
+var uc=d.getElementById("unitCount");
+if(uc)uc.textContent=String(UNITS.length);
 var arStrip=d.getElementById("areasStrip");
 if(arStrip){
   arStrip.innerHTML=AREAS.map(function(a){

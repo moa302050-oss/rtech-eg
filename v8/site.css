@@ -49,6 +49,9 @@ h3{font-size:16px;font-weight:500;line-height:1.45}
 .hdr .act .ic:hover{border-color:var(--bronze);color:var(--bronze)}
 .hdr .act .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
 
+.msearch{display:inline-flex}
+@media(min-width:940px){.msearch{display:none}}
+
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--pill);
   font-family:var(--disp);font-size:13.5px;font-weight:500;background:var(--bronze);color:#fff;border:1px solid var(--bronze);
@@ -259,6 +262,22 @@ h3{font-size:16px;font-weight:500;line-height:1.45}
 .ctabtn{background:#fff;color:var(--bronze-d);border-color:#fff}
 .ctabtn:hover{background:var(--bronze-soft);border-color:#fff;color:var(--bronze-d)}
 
+.tgrid{display:grid;gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+@media(min-width:700px){.tgrid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.tgrid{grid-template-columns:repeat(4,1fr)}}
+.tcell{background:#fff;padding:clamp(16px,2.2vw,22px);display:grid;gap:6px}
+.tcell b{font-family:var(--disp);font-size:14px;font-weight:500}
+.tcell p{font-size:12px;color:var(--mut);line-height:1.7}
+.tcell .n{font-family:var(--disp);font-weight:600;font-size:26px;color:var(--bronze-d);line-height:1;font-variant-numeric:tabular-nums}
+.faq{display:grid;gap:0;border-block-start:1px solid var(--line2)}
+.faq details{border-block-end:1px solid var(--line2)}
+.faq summary{list-style:none;cursor:pointer;padding-block:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  font-family:var(--disp);font-size:14.5px;font-weight:500;color:var(--ink)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--body);font-size:18px;color:var(--bronze);line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{font-size:12.5px;color:var(--mut);line-height:1.8;padding-block-end:14px;max-width:70ch}
+
 /* ---------- footer ---------- */
 .ftr{background:#17140F;color:#E9E3D7;padding-block:clamp(30px,5vw,54px) 22px;margin-block-start:clamp(30px,5vw,60px)}
 .ftr .cols{display:grid;gap:26px}
@@ -285,3 +304,6 @@ h3{font-size:16px;font-weight:500;line-height:1.45}
 .pagehead p{color:var(--mut);font-size:13.5px;margin-block-start:6px}
 .count{font-size:12px;color:var(--mut2);font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* anchor offset under the sticky header */
+#fees,#finish,#trust,#faq,#how,#units,#areas{scroll-margin-top:84px}
