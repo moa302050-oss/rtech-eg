@@ -252,6 +252,13 @@ h3{font-size:16px;font-weight:500;line-height:1.45}
 .areacard .cnts a{font-size:10.5px;color:var(--ink2);border:1px solid var(--line);border-radius:var(--pill);padding:3px 9px;transition:border-color var(--m) var(--e),color var(--m) var(--e)}
 .areacard .cnts a:hover{border-color:var(--bronze);color:var(--bronze)}
 
+.ctaband{background:var(--bronze);border-radius:var(--r);padding:clamp(18px,3vw,28px);
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.ctaband h2{color:#fff;font-size:clamp(19px,2.6vw,26px)}
+.ctaband p{color:rgba(255,255,255,.86);font-size:12.5px;margin-block-start:5px}
+.ctabtn{background:#fff;color:var(--bronze-d);border-color:#fff}
+.ctabtn:hover{background:var(--bronze-soft);border-color:#fff;color:var(--bronze-d)}
+
 /* ---------- footer ---------- */
 .ftr{background:#17140F;color:#E9E3D7;padding-block:clamp(30px,5vw,54px) 22px;margin-block-start:clamp(30px,5vw,60px)}
 .ftr .cols{display:grid;gap:26px}

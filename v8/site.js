@@ -29,7 +29,15 @@ var UNITS=[
   {code:"RT-120",area:"october",sector:"industrial",deal:"rent",size:2400,img:"u6",price:109000,floor:0,year:2021},
   {code:"RT-122",area:"mostakbal",sector:"residential",deal:"sale",size:200,beds:3,img:"u1",price:9600000,floor:3,year:2024},
   {code:"RT-123",area:"mostakbal",sector:"residential",deal:"rent",size:600,beds:5,img:"u2",price:122500,floor:1,year:2025},
-  {code:"RT-125",area:"mostakbal",sector:"admin",deal:"sale",size:220,beds:3,img:"u3",price:12300000,floor:4,year:2023}
+  {code:"RT-125",area:"mostakbal",sector:"admin",deal:"sale",size:220,beds:3,img:"u3",price:12300000,floor:4,year:2023},
+  {code:"RT-130",area:"zayed",sector:"residential",deal:"sale",size:180,beds:3,img:"u2",price:10800000,floor:2,year:2024},
+  {code:"RT-131",area:"zayed",sector:"residential",deal:"rent",size:150,beds:3,img:"u1",price:34000,floor:4,year:2023},
+  {code:"RT-132",area:"obour",sector:"residential",deal:"sale",size:130,beds:3,img:"u3",price:3900000,floor:1,year:2022},
+  {code:"RT-133",area:"obour",sector:"residential",deal:"rent",size:110,beds:2,img:"u8",price:16000,floor:3,year:2021},
+  {code:"RT-134",area:"shorouk",sector:"residential",deal:"sale",size:165,beds:3,img:"u2",price:7200000,floor:2,year:2024},
+  {code:"RT-135",area:"shorouk",sector:"residential",deal:"rent",size:145,beds:3,img:"u1",price:24000,floor:5,year:2023},
+  {code:"RT-136",area:"sokhna",sector:"coastal",deal:"rent",size:90,beds:2,img:"u4",price:21000,floor:1,year:2024},
+  {code:"RT-137",area:"coast",sector:"coastal",deal:"sale",size:110,beds:2,img:"u4",price:6900000,floor:1,year:2025}
 ];
 UNITS.forEach(function(u){u.publisher="owner";});
 var BASE=/\/areas\//.test(location.pathname)?"../":"";
