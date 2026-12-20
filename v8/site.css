@@ -572,3 +572,24 @@ html,body{background:var(--ivory)}
 .ticket .cta .btn:hover,.rform .submitrow .btn:hover,.reqband .btn:hover{background:#0176C8;border-color:#0176C8}
 
 :root{--cream:#F0F0F0}
+
+/* v8.4 — one palette from nawy.com + feinh.com live DOM */
+:root{
+  --ivory:#F2F0E7; --paper:#FFFFFF; --cream:#EAE7DC; --cream2:#E0E1E6;
+  --ink:#212427; --ink2:#313131; --mut:#60646C; --mut2:#8E8E8E;
+  --bronze:#015C9A; --bronze-d:#01466F; --bronze-l:#6FAFD6; --bronze-soft:#E6F0F7;
+  --line:#D0D2D9; --line2:#E1E1E1; --ok:#2E7D4F; --dark:#12161A;
+}
+html,body{background:var(--ivory)}
+.hdr{background:rgba(242,240,231,.94);border-block-end:1px solid var(--line2)}
+.band{background:var(--cream);border-block:1px solid var(--line2)}
+.card,.row,.ucard,.form,.frail,.mapbox,.empty{background:var(--paper);border-color:var(--line2)}
+.card:hover,.row:hover{border-color:var(--line)}
+.field input,.field select,.field textarea,.fsel{background:#fff;border-color:var(--line)}
+.ticket .th .en,.reqband .en,.reqhero .kicker,.rform .fgroup-t,.ticket .stub b.blank{color:#8CC3E2}
+.ticket{border-color:rgba(111,175,214,.28)}
+.receipt,.rform{border-color:rgba(111,175,214,.24)}
+.ticket::before,.receipt::before,.reqband::before{background:linear-gradient(90deg,transparent,#6FAFD6,transparent)}
+.receipt .code{color:#8CC3E2}
+.receipt .ok{background:rgba(111,175,214,.16)}
+.receipt .ok svg{stroke:#8CC3E2}
