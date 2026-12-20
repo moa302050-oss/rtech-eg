@@ -43,15 +43,20 @@ RT.store={
   add:function(kind,data){
     var list=RT.store.all();
     var seq=list.filter(function(x){return x.kind===kind;}).length+1;
-    var rec={id:(kind==="request"?"RT-Q-":"RT-O-")+pad(seq),kind:kind,at:new Date().toISOString(),data:data};
+    var rec={id:(kind==="request"?"RT-Q-":"RT-O-")+pad(seq),kind:kind,at:new Date().toISOString(),read:false,data:data};
     list.push(rec);RT.store.save(list);return rec;
   },
+  unread:function(kind){return RT.store.all().filter(function(x){return (!kind||x.kind===kind)&&!x.read;}).length;},
+  mark:function(id,val){var l=RT.store.all();l.forEach(function(x){if(x.id===id)x.read=(val!==false);});RT.store.save(l);},
   countPhone:function(phone,kind){
     var p=String(phone||"").replace(/\D/g,"").slice(-9);
     if(!p)return 0;
     return RT.store.all().filter(function(x){return x.kind===kind&&String((x.data||{}).phone||"").replace(/\D/g,"").slice(-9)===p;}).length;
   }
 };
+var WHEN={now:"دلوقتي",month:"خلال شهر",quarter:"خلال ٣ شهور",later:"بعد كده"};
+var PAYL={cash:"كاش",install:"تقسيط",unsure:"مش متأكد",monthly:"شهري",quarter:"كل ٣ شهور",year:"سنوي"};
+function payLabel(deal,pay){return PAYL[pay]||"مش محدد";}
 function fmtDate(iso){
   var d=new Date(iso+"T00:00:00");
   var m=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -408,7 +413,7 @@ if(rq){
   var rqBudgetHint=d.getElementById("rBudgetHint");
   var PAY={sale:[["cash","كاش"],["install","تقسيط"],["unsure","مش متأكد"]],
            rent:[["monthly","شهري"],["quarter","كل ٣ شهور"],["year","سنوي"],["unsure","مش متأكد"]]};
-  var WHEN={now:"دلوقتي",month:"خلال شهر",quarter:"خلال ٣ شهور",later:"بعد كده"};
+
   function payOpts(dk){
     rqPay.innerHTML='<option value="">اختار</option>'+PAY[dk].map(function(x){
       return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join("");
@@ -473,6 +478,97 @@ if(rq){
     }
     window.open(wa(msg),"_blank","noopener");
   });
+}
+
+/* ---- page: dashboard (reads the same store the forms write) ---- */
+var db=d.getElementById("dash");
+if(db){
+  var dTab="request";
+  var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  function when(iso){
+    var t=new Date(iso),n=new Date();
+    var d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    var dd=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+    var diff=Math.round((d0-dd)/86400000);
+    var hm=("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2);
+    if(diff===0)return "النهاردة · "+hm;
+    if(diff===1)return "امبارح · "+hm;
+    return t.getDate()+" "+MON[t.getMonth()]+" · "+hm;
+  }
+  function areaName(k){if(k==="any")return "أي منطقة";var a=area(k);return a?a[1]:k||"—";}
+  function reqRow(x){
+    var d=x.data||{};
+    var bud=(d.budgetMin&&d.budgetMax?("من "+n(+d.budgetMin)+" لـ "+n(+d.budgetMax)):(d.budgetMin?("من "+n(+d.budgetMin)):("لحد "+n(+d.budgetMax||0))))+" ج.م"+(d.deal==="rent"?" / شهر":"");
+    var kv='<div><span>الاسم</span><b>'+esc(d.name||"—")+'</b></div>'
+      +'<div><span>الرقم</span><b style="direction:ltr">'+esc(d.phone||"—")+'</b></div>'
+      +'<div><span>طريقة الدفع</span><b>'+esc(payLabel(d.deal,d.pay))+'</b></div>'
+      +'<div><span>الميعاد</span><b>'+esc(WHEN[d.when]||"مش محدد")+'</b></div>'
+      +(d.note?'<div><span>ملاحظة</span><b>'+esc(d.note)+'</b></div>':'');
+    return '<article class="ditem" data-unread="'+(x.read?"0":"1")+'"><details><summary>'
+      +'<span class="l1"><span class="code">'+x.id+'</span><span class="st">'+(x.read?"مقروء":"جديد")+'</span>'
+      +'<span class="t">'+(d.deal==="rent"?"إيجار":"شراء")+' · '+esc(areaName(d.area))+'</span></span>'
+      +'<span class="chev"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>'
+      +'<span class="m"><span>'+esc(bud)+'</span><span>'+when(x.at)+'</span><span>'+(d.sector?sector(d.sector)[1]:"نوع مش محدد")+'</span></span>'
+      +'</summary><div class="body"><div class="kv">'+kv+'</div><div class="acts">'
+      +'<button class="btn sm" type="button" data-mark="'+x.id+'" data-val="'+(x.read?"0":"1")+'">'+(x.read?"علّمه جديد":"علّمه مقروء")+'</button>'
+      +'<a class="btn sm ghost" href="'+wa("بخصوص الطلب "+x.id)+'" target="_blank" rel="noopener">واتساب</a>'
+      +'</div></div></details></article>';
+  }
+  function ownRow(x){
+    var d=x.data||{};
+    var kv='<div><span>الاسم</span><b>'+esc(d.name||"—")+'</b></div>'
+      +'<div><span>الرقم</span><b style="direction:ltr">'+esc(d.phone||"—")+'</b></div>'
+      +'<div><span>المساحة</span><b>'+esc(d.size||"—")+' م²</b></div>'
+      +'<div><span>السعر</span><b>'+esc(d.price?n(+d.price)+" ج.م":"—")+'</b></div>'
+      +(d.note?'<div><span>تفاصيل</span><b>'+esc(d.note)+'</b></div>':'');
+    return '<article class="ditem" data-unread="'+(x.read?"0":"1")+'"><details><summary>'
+      +'<span class="l1"><span class="code">'+x.id+'</span><span class="st">'+(x.read?"مقروء":"جديد")+'</span>'
+      +'<span class="t">'+(d.deal==="rent"?"إيجار":"بيع")+' · '+esc(areaName(d.area))+'</span></span>'
+      +'<span class="chev"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>'
+      +'<span class="m"><span>'+esc(d.sector?sector(d.sector)[1]:"نوع مش محدد")+'</span><span>'+when(x.at)+'</span></span>'
+      +'</summary><div class="body"><div class="kv">'+kv+'</div><div class="acts">'
+      +'<button class="btn sm" type="button" data-mark="'+x.id+'" data-val="'+(x.read?"0":"1")+'">'+(x.read?"علّمه جديد":"علّمه مقروء")+'</button>'
+      +'<a class="btn sm ghost" href="'+wa("بخصوص الوحدة "+x.id)+'" target="_blank" rel="noopener">واتساب</a>'
+      +'</div></div></details></article>';
+  }
+  function render(){
+    var all=RT.store.all().slice().sort(function(a,b){return (b.at||"").localeCompare(a.at||"");});
+    var reqs=all.filter(function(x){return x.kind==="request";});
+    var owns=all.filter(function(x){return x.kind==="owner";});
+    var un=RT.store.unread();
+    var bell=d.getElementById("bell");
+    if(bell){bell.setAttribute("data-zero",un?"0":"1");d.getElementById("bellN").textContent=String(un);}
+    var s1=d.getElementById("sReq"),s2=d.getElementById("sOwn"),s3=d.getElementById("sNew");
+    if(s1)s1.textContent=String(reqs.length);
+    if(s2)s2.textContent=String(owns.length);
+    if(s3)s3.textContent=String(un);
+    var t1=d.getElementById("tReq"),t2=d.getElementById("tOwn");
+    if(t1)t1.textContent=String(reqs.length);
+    if(t2)t2.textContent=String(owns.length);
+    [].forEach.call(d.querySelectorAll("[data-dtab]"),function(b){b.setAttribute("aria-selected",String(b.getAttribute("data-dtab")===dTab));});
+    var list=dTab==="request"?reqs:owns;
+    var box=d.getElementById("dlist");
+    if(box){
+      box.innerHTML=list.length?list.map(dTab==="request"?reqRow:ownRow).join("")
+        :'<div class="dash-empty"><b>مفيش '+(dTab==="request"?"طلبات":"وحدات")+' لسه</b>'
+        +'<p>'+(dTab==="request"?"الطلبات اللي بتتسجل من صفحة «انشر طلبك» بتظهر هنا.":"الوحدات اللي بتتسجل من صفحة «أضف وحدتك» بتظهر هنا.")+'</p>'
+        +'<a class="btn sm" href="'+(dTab==="request"?"request.html":"add.html")+'">'+(dTab==="request"?"انشر طلبك":"أضف وحدتك")+'</a></div>';
+    }
+    var last=d.getElementById("dLast");
+    if(last)last.textContent=all.length?when(all[0].at):"—";
+  }
+  [].forEach.call(d.querySelectorAll("[data-dtab]"),function(b){
+    b.addEventListener("click",function(){dTab=b.getAttribute("data-dtab");render();});
+  });
+  db.addEventListener("click",function(e){
+    var m=e.target.closest("[data-mark]");
+    if(!m)return;
+    e.preventDefault();
+    RT.store.mark(m.getAttribute("data-mark"),m.getAttribute("data-val")==="1");
+    render();
+  });
+  window.addEventListener("storage",function(e){if(e.key===RT.STORE_KEY)render();});
+  render();
 }
 revealAll();
 })();
