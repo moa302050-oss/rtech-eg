@@ -28,6 +28,56 @@ function typeOf(u){return u.typeAr||sector(u.sector)[1];}
 function place(u){return u.compound||u.district||"";}
 function unitById(c){for(var i=0;i<UNITS.length;i++)if(UNITS[i].code===c)return UNITS[i];return null;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+/* ---- shared record store (owner listings + buyer/tenant requests) ----
+   One shape for both intakes. Device-side record + a coded WhatsApp handoff;
+   the durable copy is the WhatsApp thread until a server database is connected. */
+var RT=(window.RT=window.RT||{});
+RT.DATA_DATE="2026-12-15";
+RT.DATA_LABEL="بيانات السوق · 15 ديسمبر 2026";
+RT.VALID_DAYS=30;
+RT.STORE_KEY="rtech_requests_v1";
+function pad(n){n=String(n);while(n.length<4)n="0"+n;return n;}
+RT.store={
+  all:function(){try{var v=JSON.parse(localStorage.getItem(RT.STORE_KEY)||"[]");return Array.isArray(v)?v:[];}catch(e){return [];}},
+  save:function(list){try{localStorage.setItem(RT.STORE_KEY,JSON.stringify(list.slice(-300)));}catch(e){}},
+  add:function(kind,data){
+    var list=RT.store.all();
+    var seq=list.filter(function(x){return x.kind===kind;}).length+1;
+    var rec={id:(kind==="request"?"RT-Q-":"RT-O-")+pad(seq),kind:kind,at:new Date().toISOString(),data:data};
+    list.push(rec);RT.store.save(list);return rec;
+  },
+  countPhone:function(phone,kind){
+    var p=String(phone||"").replace(/\D/g,"").slice(-9);
+    if(!p)return 0;
+    return RT.store.all().filter(function(x){return x.kind===kind&&String((x.data||{}).phone||"").replace(/\D/g,"").slice(-9)===p;}).length;
+  }
+};
+function fmtDate(iso){
+  var d=new Date(iso+"T00:00:00");
+  var m=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();
+}
+function expiryDate(){
+  var d=new Date(RT.DATA_DATE+"T00:00:00");d.setDate(d.getDate()+RT.VALID_DAYS);
+  var m=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();
+}
+/* ---- reveal on scroll + stagger for rendered lists ---- */
+function revealAll(){
+  var els=[].slice.call(d.querySelectorAll("[data-reveal]"));
+  if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("rv-in");});return;}
+  var io=new IntersectionObserver(function(en){
+    en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("rv-in");io.unobserve(x.target);}});
+  },{rootMargin:"0px 0px -6% 0px",threshold:0.04});
+  els.forEach(function(e){io.observe(e);});
+}
+function stagger(root){
+  if(!root)return;
+  [].slice.call(root.children).forEach(function(el,i){
+    el.classList.add("rv");el.style.transitionDelay=Math.min(i,8)*45+"ms";
+    requestAnimationFrame(function(){el.classList.add("rv-in");});
+  });
+}
 
 /* ---- icons ---- */
 var I={
@@ -49,15 +99,17 @@ function completeness(u){
   return Math.round(f/checks.length*100);
 }
 function verifyHTML(u){
+  var c=completeness(u);
   return '<div class="verify">'
-    +'<div class="vh"><b>ما تحققنا منه</b><span class="en">VERIFIED</span></div>'
-    +'<div class="bar" role="img" aria-label="اكتمال البيانات '+completeness(u)+'%"><i style="width:'+completeness(u)+'%"></i></div>'
+    +'<div class="vh"><b>البيانات اللي عندنا</b><span class="en">MARKET DATA</span></div>'
+    +'<div class="bar" role="img" aria-label="اكتمال البيانات '+c+'%"><i style="width:'+c+'%"></i></div>'
     +'<ul>'
-    +'<li>'+I.check+'جاهزة للاستلام</li>'
-    +'<li>'+I.check+'السعر ظاهر على الوحدة</li>'
-    +'<li>'+I.check+'البيانات من إعلان السوق</li>'
+    +'<li>'+I.check+'جاهزة للاستلام حسب الإعلان</li>'
+    +'<li>'+I.check+'السعر ظاهر، ومعاه سعر المتر</li>'
+    +'<li>'+I.check+'الصور من الإعلان نفسه</li>'
     +'</ul>'
-    +'<p class="note">المستندات بتفضل خاصة، والشريط ده بيقيس اكتمال البيانات مش حكم على الوحدة. السعر سعر طلب من السوق، مش سعر تعاقد.</p>'
+    +'<p class="note">الوحدة دي متجمّعة من إعلان في السوق، مش معروضة من صاحبها على ريتيك. آخر تحديث '+fmtDate(RT.DATA_DATE)+'، والصلاحية '+RT.VALID_DAYS+' يوم. أوراق الملكية بتفضل مع المالك.</p>'
+    +'<a class="link-more" href="'+BASE+'verify.html" style="font-size:10.5px">بنفحص إيه وإيه اللي مش بنفحصه<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>'
     +'</div>';
 }
 
@@ -76,6 +128,7 @@ function cardHTML(u){
     +'<i>'+I.size+u.size+' م²</i>'+(u.beds?'<i>'+I.bed+u.beds+' غرف</i>':'')
     +(place(u)?'<i>'+I.pin+esc(place(u))+'</i>':'<i>'+I.pin+esc(a[1])+'</i>')+'</div>'
     +'<div class="price"><b>'+money(u)+'</b><span class="pm">'+n(pm2(u))+' ج.م/م²</span></div>'
+    +'<div class="dlrow"><span class="dlabel" title="الصلاحية 30 يوم، لحد '+expiryDate()+'"><i></i>'+RT.DATA_LABEL+'</span></div>'
     +'</div></article>';
 }
 function rowHTML(u){
@@ -90,9 +143,10 @@ function rowHTML(u){
     +'<h3><a href="'+BASE+'unit.html?id='+u.code+'">'+esc(typeOf(u)+" "+u.size+" م² في "+a[1])+'</a></h3>'
     +'<div class="meta"><i>'+I.size+u.size+' م²</i>'+(u.beds?'<i>'+I.bed+u.beds+' غرف</i>':'')
     +'<i>'+I.pin+esc(a[1])+'</i>'+(place(u)?'<i>'+esc(place(u))+'</i>':'<i>'+esc(s[1])+'</i>')+'</div>'
-    +'<div class="p"><b>'+money(u)+'</b><span>'+n(pm2(u))+' ج.م/م²</span></div>'
+    +'<div class="prow"><div class="p"><b>'+money(u)+'</b><span>'+n(pm2(u))+' ج.م/م²</span></div>'
     +'<div class="acts"><a class="btn sm" href="'+BASE+'unit.html?id='+u.code+'">تفاصيل الوحدة</a>'
-    +'<a class="btn sm ghost" href="'+wa("أستفسر عن الوحدة "+u.code+" — "+a[1])+'" target="_blank" rel="noopener">'+I.wa+'كلّمنا</a></div>'
+    +'<a class="btn sm ghost" href="'+wa("أستفسر عن الوحدة "+u.code+" — "+a[1])+'" target="_blank" rel="noopener">'+I.wa+'كلّمنا</a></div></div>'
+    +'<div class="dlabel" title="الصلاحية 30 يوم، لحد '+expiryDate()+'"><i></i>'+RT.DATA_LABEL+'</div>'
     +'</div></article>';
 }
 
@@ -158,10 +212,12 @@ if(feat){
   });
   var sale=pick.slice(0,6);
   feat.innerHTML=sale.map(cardHTML).join("");
-  paintFavs();
+  paintFavs();stagger(feat);
 }
 var uc=d.getElementById("unitCount");
 if(uc)uc.textContent=String(UNITS.length);
+var hu=d.getElementById("hUnits");
+if(hu)hu.textContent=String(UNITS.length);
 var arStrip=d.getElementById("areasStrip");
 if(arStrip){
   arStrip.innerHTML=AREAS.map(function(a){
@@ -185,11 +241,11 @@ if(res){
     if(st.sort==="price-asc")list.sort(function(a,b){return (a.price/a.size)-(b.price/b.size);});
     if(st.sort==="price-desc")list.sort(function(a,b){return (b.price/b.size)-(a.price/a.size);});
     if(st.sort==="size")list.sort(function(a,b){return b.size-a.size;});
-    res.innerHTML=list.length?list.map(rowHTML).join(""):'<p class="sub" style="padding:28px 0">مفيش وحدات في الاختيار ده دلوقتي. جرّب منطقة تانية أو كلّمنا على واتساب.</p>';
+    res.innerHTML=list.length?list.map(rowHTML).join(""):'<div class="empty"><div class="ic">'+I.search+'</div><b>مفيش وحدات بالشكل ده دلوقتي</b><p>جرّب منطقة تانية، أو قولنا بتدور على إيه وبنبعتلك اللي يطابق طلبك.</p><div class="acts"><a class="btn sm" href="'+BASE+'request.html">انشر طلبك</a><a class="btn sm ghost" href="'+wa("عايز أعرف المتاح دلوقتي")+'" target="_blank" rel="noopener">كلّمنا على واتساب</a></div></div>';
     var c=d.getElementById("rcount");if(c)c.textContent=list.length+" وحدة";
     var h=d.getElementById("rhead");
     if(h){h.textContent=(st.sector==="all"?"وحدات":sector(st.sector)[1])+" "+(st.deal==="sale"?"للبيع":"للإيجار")+" في "+(st.area==="all"?"كل المناطق":area(st.area)[1]);}
-    paintFavs();paintMap();
+    paintFavs();paintMap();stagger(res);
   }
   function paintMap(){
     [].forEach.call(d.querySelectorAll(".pin"),function(p){
@@ -291,7 +347,7 @@ if(uroot){
     var near=UNITS.filter(function(x){return x.code!==u.code&&x.deal===u.deal&&x.area===u.area;});
     if(near.length<4)near=near.concat(UNITS.filter(function(x){return x.code!==u.code&&x.deal===u.deal&&x.area!==u.area;}));
     sim.innerHTML=near.slice(0,4).map(cardHTML).join("");
-    paintFavs();
+    paintFavs();stagger(sim);
   }
 }
 
@@ -312,7 +368,10 @@ if(add){
     e.preventDefault();
     var v=function(id){var el=d.getElementById(id);return el?el.value.trim():"";};
     if(!v("f1")||!v("f2")){toast("اكتب اسمك ورقمك الأول");d.getElementById("f1").focus();return;}
+    if(RT.store.countPhone(v("f2"),"owner")>=5){toast("الحد ٥ وحدات لكل رقم. كلّمنا على واتساب لو عندك أكتر.");return;}
+    var rec=RT.store.add("owner",{name:v("f1"),phone:v("f2"),area:v("f3"),deal:v("f4"),sector:v("f5"),size:v("f6"),price:v("f7"),note:v("f8")});
     var msg="وحدة جديدة على ريتيك\n"
+      +"الكود: "+rec.id+"\n"
       +"الاسم: "+v("f1")+"\n"
       +"الرقم: "+v("f2")+"\n"
       +"المنطقة: "+(v("f3")?area(v("f3"))[1]:v("f3"))+"\n"
@@ -333,8 +392,87 @@ if(alb){
   var A=area(ak);
   var list=UNITS.filter(function(u){return u.area===ak&&u.deal===dk;});
   alb.innerHTML=list.length?list.map(cardHTML).join(""):'<p class="sub">مفيش وحدات في المنطقة دي في الاختيار الحالي. سجّل وحدتك وبتنشر بعد المراجعة، أو كلّمنا على واتساب.</p>';
+  stagger(alb);
   var cnt=d.getElementById("areaCount");
   if(cnt)cnt.textContent=list.length+" وحدة";
   paintFavs();
 }
+
+/* ---- page: request (buyer / tenant demand intake) ---- */
+var rq=d.getElementById("reqForm");
+if(rq){
+  var rqDeal="sale";
+  var rqSeg=[].slice.call(rq.querySelectorAll("[data-rdeal]"));
+  var rqPay=d.getElementById("rPay");
+  var rqBudgetLbl=d.getElementById("rBudgetLbl");
+  var rqBudgetHint=d.getElementById("rBudgetHint");
+  var PAY={sale:[["cash","كاش"],["install","تقسيط"],["unsure","مش متأكد"]],
+           rent:[["monthly","شهري"],["quarter","كل ٣ شهور"],["year","سنوي"],["unsure","مش متأكد"]]};
+  var WHEN={now:"دلوقتي",month:"خلال شهر",quarter:"خلال ٣ شهور",later:"بعد كده"};
+  function payOpts(dk){
+    rqPay.innerHTML='<option value="">اختار</option>'+PAY[dk].map(function(x){
+      return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join("");
+  }
+  function setDeal(dk){
+    rqDeal=dk;
+    rqSeg.forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-rdeal")===dk));});
+    if(rqBudgetLbl)rqBudgetLbl.textContent=dk==="rent"?"الإيجار الشهري":"الميزانية";
+    if(rqBudgetHint)rqBudgetHint.textContent=dk==="rent"?"بالشهر، بالجنيه":"إجمالي السعر، بالجنيه";
+    payOpts(dk);
+  }
+  rqSeg.forEach(function(b){b.addEventListener("click",function(){setDeal(b.getAttribute("data-rdeal"));});});
+  setDeal("sale");
+  var rqErr=d.getElementById("rqErr");
+  rq.addEventListener("submit",function(e){
+    e.preventDefault();
+    var g=function(id){var el=d.getElementById(id);return el?el.value.trim():"";};
+    var name=g("rName"),phone=g("rPhone"),areaK=g("rArea"),sectorK=g("rSector"),
+        bmin=g("rMin"),bmax=g("rMax"),pay=g("rPay"),when=g("rWhen"),beds=g("rBeds"),note=g("rNote");
+    if(!areaK){if(rqErr)rqErr.textContent="اختار المنطقة أو «أي منطقة».";d.getElementById("rArea").focus();return;}
+    if(!bmin&&!bmax){if(rqErr)rqErr.textContent="اكتب الميزانية، ولو تقديري.";d.getElementById("rMin").focus();return;}
+    if(!name){if(rqErr)rqErr.textContent="اكتب اسمك.";d.getElementById("rName").focus();return;}
+    if(!/^01[0-9]{9}$/.test(phone.replace(/\D/g,""))){if(rqErr)rqErr.textContent="اكتب رقم واتساب مصري صحيح، زي 01012345678.";d.getElementById("rPhone").focus();return;}
+    if(rqErr)rqErr.textContent="";
+    var aObj=area(areaK),sObj=sector(sectorK);
+    var payTxt=(PAY[rqDeal].filter(function(x){return x[0]===pay;})[0]||["","—"])[1];
+    var data={name:name,phone:phone,area:areaK,deal:rqDeal,sector:sectorK,budgetMin:bmin,budgetMax:bmax,pay:pay,when:when,beds:beds};
+    var rec=RT.store.add("request",data);
+    var bud=(bmin&&bmax?("من "+n(+bmin)+" لـ "+n(+bmax)):(bmin?("من "+n(+bmin)):("لحد "+n(+bmax))))+" ج.م"+(rqDeal==="rent"?" في الشهر":"");
+    var whenTxt=WHEN[when]||"مش محدد";
+    var msg="طلب جديد على ريتيك\n"
+      +"الكود: "+rec.id+"\n"
+      +"العملية: "+(rqDeal==="rent"?"إيجار":"شراء")+"\n"
+      +"المنطقة: "+(areaK==="any"?"أي منطقة":aObj[1])+"\n"
+      +"الميزانية: "+bud+"\n"
+      +"طريقة الدفع: "+payTxt+"\n"
+      +"النوع: "+(sectorK?sObj[1]:"مش محدد")+(beds?" · "+beds+" غرف":"")+"\n"
+      +"الميعاد: "+whenTxt+"\n"
+      +(note?"ملاحظة: "+note+"\n":"")
+      +"الاسم: "+name+"\n"
+      +"الرقم: "+phone;
+    var kv='<div><span>العملية</span><b>'+(rqDeal==="rent"?"إيجار":"شراء")+'</b></div>'
+      +'<div><span>المنطقة</span><b>'+(areaK==="any"?"أي منطقة":aObj[1])+'</b></div>'
+      +'<div><span>الميزانية</span><b>'+bud+'</b></div>'
+      +'<div><span>الدفع</span><b>'+payTxt+'</b></div>'
+      +'<div><span>النوع</span><b>'+(sectorK?sObj[1]:"مش محدد")+(beds?" · "+beds+" غرف":"")+'</b></div>'
+      +'<div><span>الميعاد</span><b>'+whenTxt+'</b></div>'
+      +(note?'<div><span>ملاحظة</span><b>'+esc(note)+'</b></div>':'')
+      +'<div><span>الرقم</span><b style="direction:ltr">'+esc(phone)+'</b></div>';
+    var wrap=d.getElementById("reqWrap");
+    if(wrap){
+      wrap.innerHTML='<div class="receipt"><div class="ok">'+I.check+'</div>'
+        +'<h2>طلبك اتسجل</h2>'
+        +'<div class="code">'+rec.id+'</div>'
+        +'<div class="kv">'+kv+'</div>'
+        +'<p>احتفظ بالكود. بنبعتلك الوحدات اللي تطابق طلبك، وبنكلمك على الرقم اللي كتبته. رقمك ما بيتعرضش على أي حد، والطلب ما بيتبعتش لوسطاء.</p>'
+        +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+        +'<a class="btn" href="'+wa(msg)+'" target="_blank" rel="noopener">ابعت الطلب على واتساب</a>'
+        +'<a class="btn ghost rghost" href="units.html">شوف الوحدات المتاحة</a></div>'
+        +'<p style="font-size:10.5px;color:rgba(239,232,218,.4)">لو الواتساب ما فتحش لوحده، اضغط الزرار اللي فوق.</p></div>';
+      wrap.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    window.open(wa(msg),"_blank","noopener");
+  });
+}
+revealAll();
 })();
