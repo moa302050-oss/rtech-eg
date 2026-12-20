@@ -108,7 +108,7 @@ function verifyHTML(u){
     +'<li>'+I.check+'السعر ظاهر، ومعاه سعر المتر</li>'
     +'<li>'+I.check+'الصور من الإعلان نفسه</li>'
     +'</ul>'
-    +'<p class="note">الوحدة دي متجمّعة من إعلان في السوق، مش معروضة من صاحبها على ريتيك. آخر تحديث '+fmtDate(RT.DATA_DATE)+'، والصلاحية '+RT.VALID_DAYS+' يوم. أوراق الملكية بتفضل مع المالك.</p>'
+    +'<p class="note">الوحدة دي من إعلان في السوق، مش معروضة من صاحبها على ريتيك. آخر تحديث '+fmtDate(RT.DATA_DATE)+'. الصلاحية '+RT.VALID_DAYS+' يوم. أوراق الملكية مع المالك.</p>'
     +'<a class="link-more" href="'+BASE+'verify.html" style="font-size:10.5px">بنفحص إيه وإيه اللي مش بنفحصه<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>'
     +'</div>';
 }
@@ -241,7 +241,7 @@ if(res){
     if(st.sort==="price-asc")list.sort(function(a,b){return (a.price/a.size)-(b.price/b.size);});
     if(st.sort==="price-desc")list.sort(function(a,b){return (b.price/b.size)-(a.price/a.size);});
     if(st.sort==="size")list.sort(function(a,b){return b.size-a.size;});
-    res.innerHTML=list.length?list.map(rowHTML).join(""):'<div class="empty"><div class="ic">'+I.search+'</div><b>مفيش وحدات بالشكل ده دلوقتي</b><p>جرّب منطقة تانية، أو قولنا بتدور على إيه وبنبعتلك اللي يطابق طلبك.</p><div class="acts"><a class="btn sm" href="'+BASE+'request.html">انشر طلبك</a><a class="btn sm ghost" href="'+wa("عايز أعرف المتاح دلوقتي")+'" target="_blank" rel="noopener">كلّمنا على واتساب</a></div></div>';
+    res.innerHTML=list.length?list.map(rowHTML).join(""):'<div class="empty"><div class="ic">'+I.search+'</div><b>مفيش وحدات بالشكل ده دلوقتي</b><p>جرّب منطقة تانية، أو قولنا بتدور على إيه.</p><div class="acts"><a class="btn sm" href="'+BASE+'request.html">انشر طلبك</a><a class="btn sm ghost" href="'+wa("عايز أعرف المتاح دلوقتي")+'" target="_blank" rel="noopener">كلّمنا على واتساب</a></div></div>';
     var c=d.getElementById("rcount");if(c)c.textContent=list.length+" وحدة";
     var h=d.getElementById("rhead");
     if(h){h.textContent=(st.sector==="all"?"وحدات":sector(st.sector)[1])+" "+(st.deal==="sale"?"للبيع":"للإيجار")+" في "+(st.area==="all"?"كل المناطق":area(st.area)[1]);}
@@ -340,7 +340,7 @@ if(uroot){
   d.getElementById("uFinish").href=wa("عايز أعرف تفاصيل خدمة التشطيب بالتقسيط للوحدة "+u.code);
   d.getElementById("uFees").innerHTML=
     '<div><dt>عمولة المالك</dt><b>0%</b></div>'
-    +'<div><dt>مشتري إعادة البيع</dt><b>1% بعد إتمام الصفقة</b></div>'
+    +'<div><dt>مشتري إعادة البيع</dt><b>1% بعد ما الصفقة تخلص</b></div>'
     +'<div><dt>المستأجر</dt><b>نصف شهر بعد التعاقد</b></div>';
   var sim=d.getElementById("uSimilar");
   if(sim){
@@ -461,10 +461,10 @@ if(rq){
     var wrap=d.getElementById("reqWrap");
     if(wrap){
       wrap.innerHTML='<div class="receipt"><div class="ok">'+I.check+'</div>'
-        +'<h2>طلبك اتسجل</h2>'
+        +'<h2>طلبك جاهز</h2>'
         +'<div class="code">'+rec.id+'</div>'
         +'<div class="kv">'+kv+'</div>'
-        +'<p>احتفظ بالكود. بنبعتلك الوحدات اللي تطابق طلبك، وبنكلمك على الرقم اللي كتبته. رقمك ما بيتعرضش على أي حد، والطلب ما بيتبعتش لوسطاء.</p>'
+        +'<p>احتفظ بالكود. بنبعتلك الوحدات اللي تطابق طلبك، وبنكلمك على رقمك. رقمك ما بيتعرضش، والطلب ما بيتبعتش لوسطاء.</p>'
         +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
         +'<a class="btn" href="'+wa(msg)+'" target="_blank" rel="noopener">ابعت الطلب على واتساب</a>'
         +'<a class="btn ghost rghost" href="units.html">شوف الوحدات المتاحة</a></div>'
