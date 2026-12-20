@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>انشر طلبك | ريتيك</title>
+<meta name="description" content="قولنا بتدور على إيه: منطقة، ميزانية، طريقة دفع، وميعاد. طلبك يوصل لصاحب الوحدة، ورقمك ما بيتعرضش.">
+<meta name="theme-color" content="#16130F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238A683A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="ريتيك"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+  <nav class="nav" aria-label="التنقل">
+    <a href="units.html">الوحدات</a>
+    <a href="areas.html">المناطق</a>
+    <a href="request.html" aria-current="page">انشر طلبك</a>
+    <a href="verify.html">طريقة الفحص</a>
+    <a href="dashboard.html">لوحة الطلبات</a>
+  </nav>
+  <div class="act">
+    <a class="btn ghost sm msearch" href="units.html">بحث</a>
+    <a class="btn" href="add.html">أضف وحدتك</a>
+  </div>
+</div></header>
+
+<main id="main">
+  <section class="reqhero">
+    <div class="wrap"><div class="in">
+      <nav class="crumb" aria-label="مسار"><a href="index.html">الرئيسية</a><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg><span>انشر طلبك</span></nav>
+      <div class="rqsplit">
+        <div>
+          <p class="kicker"><i></i><span>REQUEST · انشر طلبك</span></p>
+          <h1>قولنا بتدور على إيه ونجيبلك اللي يناسب احتياجاتك بالظبط</h1>
+          <p class="lead">اكتب المنطقة والميزانية وطريقة الدفع. طلبك يوصل لصاحب الوحدة، مش لوسطاء. ورقمك ما بيتعرضش.</p>
+        </div>
+        <div class="ex" aria-hidden="true">
+          <div class="exh"><span class="tag">مثال للشكل</span><span class="no">RT-Q-0001</span></div>
+          <div class="exrows">
+            <div><span>العملية</span><b>إيجار</b></div>
+            <div><span>المنطقة</span><b>القاهرة الجديدة</b></div>
+            <div><span>الميزانية</span><b>من 25,000 لـ 35,000 ج.م/شهر</b></div>
+            <div><span>الدفع</span><b>شهري</b></div>
+            <div><span>الميعاد</span><b>خلال شهر</b></div>
+          </div>
+          <p class="exfoot">ده شكل الطلب. معاه كود بتمشي بيه.</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="sec" style="padding-block-start:clamp(22px,3.5vw,34px)">
+    <div class="wrap">
+      <div class="slayout">
+        <div id="reqWrap">
+          <form class="rform" id="reqForm" novalidate>
+            <div class="fgroup-t">اللي بتدور عليه<i></i></div>
+            <div class="seg" role="group" aria-label="شراء أو إيجار">
+              <button type="button" data-rdeal="sale" aria-pressed="true">شراء</button>
+              <button type="button" data-rdeal="rent" aria-pressed="false">إيجار</button>
+            </div>
+            <div class="fset two">
+              <div class="field"><label for="rArea">المنطقة</label>
+                <select id="rArea" name="area">
+                  <option value="">اختار المنطقة</option>
+                  <option value="any">أي منطقة</option>
+                  <option value="capital">العاصمة الإدارية</option><option value="mostakbal">مستقبل سيتي</option>
+                  <option value="newcairo">القاهرة الجديدة</option><option value="zayed">الشيخ زايد</option>
+                  <option value="october">6 أكتوبر</option><option value="coast">الساحل الشمالي</option>
+                  <option value="sokhna">العين السخنة</option><option value="obour">العبور</option><option value="shorouk">الشروق</option>
+                </select></div>
+              <div class="field"><label for="rSector">نوع الوحدة</label>
+                <select id="rSector" name="sector">
+                  <option value="">مش محدد</option>
+                  <option value="residential">سكني</option><option value="commercial">تجاري</option>
+                  <option value="admin">إداري</option><option value="medical">طبي</option>
+                  <option value="hotel">فندقي</option><option value="coastal">ساحلي</option>
+                  <option value="industrial">صناعي ومخازن</option><option value="land">أراضي</option>
+                </select></div>
+            </div>
+            <div class="fset two">
+              <div class="field"><label for="rMin" id="rBudgetLbl">الميزانية</label>
+                <input id="rMin" name="bmin" type="number" min="1" inputmode="numeric" placeholder="من">
+                <span class="hint" id="rBudgetHint">إجمالي السعر، بالجنيه</span></div>
+              <div class="field"><label for="rMax">لحد كام</label>
+                <input id="rMax" name="bmax" type="number" min="1" inputmode="numeric" placeholder="لحد"></div>
+            </div>
+            <div class="fset two">
+              <div class="field"><label for="rPay">طريقة الدفع</label>
+                <select id="rPay" name="pay"><option value="">اختار</option></select></div>
+              <div class="field"><label for="rWhen">بتدور إمتى</label>
+                <select id="rWhen" name="when">
+                  <option value="">مش محدد</option>
+                  <option value="now">دلوقتي</option>
+                  <option value="month">خلال شهر</option>
+                  <option value="quarter">خلال ٣ شهور</option>
+                  <option value="later">بعد كده</option>
+                </select></div>
+            </div>
+            <div class="fset two">
+              <div class="field"><label for="rBeds">الغرف</label>
+                <select id="rBeds" name="beds">
+                  <option value="">مش محدد</option>
+                  <option value="1">1</option><option value="2">2</option>
+                  <option value="3">3</option><option value="4">4 أو أكتر</option>
+                </select></div>
+              <div class="field"><label for="rNote">حاجة مهمة في طلبك</label>
+                <input id="rNote" name="note" type="text" placeholder="تشطيب، دور، جاهزة للاستلام…"></div>
+            </div>
+            <div class="fgroup-t">عشان نوصلك<i></i></div>
+            <div class="fset two">
+              <div class="field"><label for="rName">الاسم</label>
+                <input id="rName" name="name" type="text" autocomplete="name" placeholder="اسمك"></div>
+              <div class="field"><label for="rPhone">رقم الواتساب</label>
+                <input id="rPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+                <span class="hint">بنكلمك على الرقم ده. ما بيتعرضش على أي حد.</span></div>
+            </div>
+            <p class="err" id="rqErr" role="alert"></p>
+            <div class="submitrow">
+              <button class="btn" type="submit">سجّل طلبك</button>
+              <span class="sub">بياخد كود، وبيتبعت على واتساب. مفيش دفع على الموقع.</span>
+            </div>
+          </form>
+        </div>
+
+        <aside class="frail reqaside" aria-label="بعد ما تسجل">
+          <div class="fgroup"><h4>بعد ما تسجل</h4>
+            <ul class="notlist" style="gap:12px">
+              <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><b style="font-weight:500">كود طلب</b> زي RT-Q-0001، بيمشي معاك في أي كلام بعد كده.</span></li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><b style="font-weight:500">بنطابق طلبك</b> مع الوحدات والمالكين.</span></li>
+              <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span><b style="font-weight:500">بنكلمك</b> على واتساب، ونرتّب المعاينة مع صاحب الوحدة.</span></li>
+            </ul>
+          </div>
+          <div class="fgroup"><h4>اللي مش بنعمله</h4>
+            <ul class="notlist">
+              <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>مش بنبيع رقمك ولا بنشاركه.</li>
+              <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>طلبك ما بيتبعتش لوسطاء.</li>
+              <li><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>مفيش دفع جوه الموقع.</li>
+            </ul>
+          </div>
+          <div class="fgroup"><h4>الرسوم</h4>
+            <p class="sub" style="font-size:11.5px;line-height:1.8">المالك 0%. المشتري 1% بعد ما الصفقة تخلص، والمستأجر نص شهر بعد التعاقد.</p>
+          </div>
+          <div class="fgroup"><h4>بتدور على وحدة معينة؟</h4>
+            <a class="link-more" href="units.html">شوف الوحدات المتاحة<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="index.html"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+        <p>بيع وإيجار وحدات استلام فوري، من المالك مباشرة، في تسع مناطق.</p></div>
+      <div><h4>Page</h4><ul><li><a href="units.html">الوحدات</a></li><li><a href="areas.html">المناطق</a></li><li><a href="request.html">انشر طلبك</a></li><li><a href="verify.html">طريقة الفحص</a></li><li><a href="index.html#fees">الرسوم</a></li><li><a href="index.html#finish">التشطيب</a></li></ul></div>
+      <div><h4>Owners</h4><ul><li><a href="add.html">أضف وحدتك</a></li><li><a href="dashboard.html">لوحة الطلبات</a></li><li><a href="index.html#how">إزاي بتتنشر</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="https://wa.me/201092694195" target="_blank" rel="noopener">واتساب · +20 109 269 4195</a></li></ul></div>
+    </div>
+    <div class="fine"><span class="sample">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</span><span>R-TECH · 2026 · نسخة تجريبية</span></div>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

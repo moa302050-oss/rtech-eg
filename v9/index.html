@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ريتيك | وحدات استلام فوري من المالك مباشرة</title>
+<meta name="description" content="ريتيك: بيع وإيجار وحدات استلام فوري في تسع مناطق، من المالك مباشرة. بدون عمولة على المالك، والسعر ظاهر على كل وحدة.">
+<meta name="theme-color" content="#0A1526">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E0B44A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%230A1526' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="ريتيك"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+  <nav class="nav" aria-label="التنقل">
+    <a href="units.html">الوحدات</a>
+    <a href="areas.html">المناطق</a>
+    <a href="request.html">انشر طلبك</a>
+    <a href="verify.html">طريقة الفحص</a>
+    <a href="dashboard.html">لوحة الطلبات</a>
+  </nav>
+  <div class="act">
+    <a class="btn ghost sm msearch" href="units.html">بحث</a>
+    <a class="btn" href="add.html">أضف وحدتك</a>
+  </div>
+</div></header>
+
+<main id="main">
+  <section class="hero">
+    <img class="bg" src="img/contact.webp" alt="" width="760" height="570" fetchpriority="high" decoding="async">
+    <div class="scrim"></div>
+    <div class="in"><div class="wrap">
+      <p class="kicker"><i></i><span>R-TECH · REAL ESTATE · SMARTER</span></p>
+      <div class="htop">
+        <div>
+          <h1>وحدات استلام فوري من المالك مباشرة</h1>
+          <p class="lead">بيع وإيجار في تسع مناطق. صفر عمولة على المالك، والسعر ظاهر على كل وحدة.</p>
+        </div>
+        <div class="tagline" aria-label="Find. Connect. Own.">
+          <b>Find. Connect. Own.</b>
+          <span>The next generation real estate platform in Egypt</span>
+        </div>
+      </div>
+
+      <form class="sbar" data-sbar onsubmit="return false">
+        <div class="seg" role="group" aria-label="بيع أو إيجار">
+          <button type="button" data-deal="sale" aria-pressed="true">شراء</button>
+          <button type="button" data-deal="rent" aria-pressed="false">إيجار</button>
+        </div>
+        <div class="fld"><label for="q">ابحث</label>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="q" name="q" type="text" placeholder="ابحث بالمنطقة أو الكود…" autocomplete="off"></div>
+        <div class="fld"><label for="a1">المنطقة</label>
+          <select id="a1" name="area"><option value="all">كل المناطق</option></select>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+        <button class="go" type="submit">ابحث<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+      </form>
+
+      <div class="cats" id="catTiles" aria-label="القطاعات"></div>
+    </div></div>
+  </section>
+
+  <section class="sec" id="units">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">FEATURED PROPERTIES</span><h2>وحدات مختارة</h2></div>
+        <a class="link-more" href="units.html?deal=sale">شوف كل الوحدات<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+      <div class="grid g4" id="featured"></div>
+      <p class="sub" style="margin-block-start:14px;font-size:11.5px">الأسعار دي طلب من السوق، مش أسعار تعاقد.</p>
+    </div>
+  </section>
+
+  <section class="sec tight">
+    <div class="wrap">
+      <div class="fees" data-reveal>
+        <div><b>0%</b><span>على المالك، في البيع والإيجار</span><p>مفيش عمولة ولا رسوم نشر، ولا على المعاينة.</p></div>
+        <div><b>1%</b><span>على مشتري إعادة البيع</span><p>من قيمة البيع، مرة واحدة بعد ما الصفقة تخلص.</p></div>
+        <div><b>½ شهر</b><span>على المستأجر</span><p>نص شهر إيجار، مرة واحدة بعد التعاقد.</p></div>
+      </div>
+      <p class="sub" style="margin-block-start:12px;font-size:12px">مفيش دفع على الموقع. العمولة بعد التعاقد.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="request">
+    <div class="wrap">
+      <div class="reqband" data-reveal>
+        <div>
+          <span class="en">DEMAND · انشر طلبك</span>
+          <h2>سوق من الناحيتين. الوحدة اللي بتدور عليها ممكن تكون لسه مش منشورة.</h2>
+          <p>قولنا بتدور على إيه ونجيبلك اللي يناسب احتياجاتك بالظبط</p>
+          <a class="btn" href="request.html">انشر طلبك</a>
+        </div>
+        <ul class="reqmini">
+          <li><b>01</b> بتكتب طلبك في دقيقة</li>
+          <li><b>02</b> بنطابقه مع الوحدات والمالكين</li>
+          <li><b>03</b> بنكلمك ونرتّب المعاينة</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="app">
+    <div class="wrap">
+      <div class="duo">
+        <div>
+          <span class="en">MOBILE</span>
+          <h2>الموقع على موبايلك، من غير تطبيق</h2>
+          <p class="sub">كل حاجة بتشتغل من المتصفح: البحث، الوحدة، والطلب. التطبيق لسه مش منشور، ومش هنقول إنه موجود قبل ما يبقى.</p>
+          <div class="mini-steps">
+            <div><b>01</b><span>افتح الموقع من المتصفح</span></div>
+            <div><b>02</b><span>اعمله إضافة للشاشة الرئيسية</span></div>
+            <div><b>03</b><span>هيفتح زي التطبيق</span></div>
+          </div>
+          <a class="btn ghost" href="units.html">افتح الوحدات</a>
+        </div>
+        <div class="phone" id="phoneCard" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="owner">
+    <div class="wrap">
+      <div class="duo">
+        <div class="dashpreview" id="dashPreview" aria-hidden="true"></div>
+        <div>
+          <span class="en">OWNER DASHBOARD</span>
+          <h2>لوحة الطلبات</h2>
+          <p class="sub">طلبات المشترين والمستأجرين، ووحدات المالكين، في مكان واحد. كل طلب بكود، وحالة جديد أو مقروء، وزرار واتساب بالكود.</p>
+          <p class="sub" style="font-size:11.5px;margin-block-start:8px">بتقرا اللي اتسجل على الجهاز اللي اتسجل منه، لحد ما نخلي المخزن داتابيز.</p>
+          <a class="btn ghost" href="dashboard.html">افتح اللوحة</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="assistant">
+    <div class="wrap">
+      <div class="assist">
+        <div class="ahead">
+          <span class="en">R-TECH ASSISTANT</span>
+          <h2>اكتب طلبك، وإحنا نقراه</h2>
+          <p class="sub">مش روبوت بيكلمك. بتكتب اللي بتدور عليه، والطلب بياخد كود وبيوصلنا.</p>
+        </div>
+        <div class="abody">
+          <div class="achips">
+            <a class="achip" href="request.html?deal=rent&amp;area=newcairo">عايز إيجار في القاهرة الجديدة</a>
+            <a class="achip" href="request.html?deal=sale&amp;area=zayed">شراء في الشيخ زايد</a>
+            <a class="achip" href="request.html?deal=sale&amp;sector=commercial">محل تجاري</a>
+            <a class="achip" href="request.html?deal=rent&amp;area=coast">إيجار في الساحل</a>
+          </div>
+          <a class="abox" href="request.html">
+            <span>اكتب اللي بتدور عليه…</span>
+            <i>انشر طلبك<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></i>
+          </a>
+          <p class="sub" style="font-size:10.5px;margin-block-start:10px">الأسئلة الحرة لسه مش متوصلة بمساعد. الطلب بيوصلنا على واتساب بكود.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="trust">
+    <div class="wrap">
+      <div class="sechead"><div class="k"><span class="en">WHY TRUST IT</span><h2>بنشتغل إزاي</h2></div>
+        <a class="link-more" href="verify.html">بنفحص إيه وإيه اللي مش بنفحصه<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a></div>
+      <div class="tgrid" data-reveal>
+        <div class="tcell"><span class="n" id="unitCount">157</span><b>وحدة استلام فوري</b><p>في تسع مناطق، بيع وإيجار.</p></div>
+        <div class="tcell"><b>صور حقيقية</b><p>صور كل وحدة من إعلانها، مش صور عامة.</p></div>
+        <div class="tcell"><b>أسعار طلب</b><p>الأسعار المعلنة في السوق، مش أسعار تعاقد.</p></div>
+        <div class="tcell"><b>تواصل من خلالنا</b><p>رقم المالك ما بيتعرضش. بتتكلم معانا.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec band" id="faq">
+    <div class="wrap">
+      <div class="sechead"><div class="k"><span class="en">FAQ</span><h2>أسئلة بتتكرر</h2></div></div>
+      <div class="faq" data-reveal>
+        <details><summary>العمولة على مين؟</summary><p>المالك 0%. المشتري 1% بعد ما الصفقة تخلص، والمستأجر نص شهر بعد التعاقد.</p></details>
+        <details><summary>بدفع إزاي؟</summary><p>مفيش دفع على الموقع. العمولة بعد التعاقد.</p></details>
+        <details><summary>الوحدة بتتنشر إمتى؟</summary><p>بعد ما نتأكد من الملكية والبيانات.</p></details>
+        <details><summary>بتعرضوا رقم المالك؟</summary><p>لأ. بتتكلم معانا على واتساب ومعاك كود الوحدة.</p></details>
+        <details><summary>السعر ظاهر؟</summary><p>آه، السعر على كل وحدة، ومعاه سعر المتر.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="ctaband">
+        <div class="ctatext">
+          <h2>عندك وحدة استلام فوري؟</h2>
+          <p>مجانًا، وصفر عمولة على المالك.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn ctabtn" href="add.html">أضف وحدتك</a>
+          <a class="btn ghost" href="request.html" style="border-color:rgba(255,255,255,.3);color:#fff">أو انشر طلبك</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="index.html"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+        <p>بيع وإيجار وحدات استلام فوري، من المالك مباشرة، في تسع مناطق.</p></div>
+      <div><h4>Page</h4><ul><li><a href="units.html">الوحدات</a></li><li><a href="areas.html">المناطق</a></li><li><a href="request.html">انشر طلبك</a></li><li><a href="verify.html">طريقة الفحص</a></li><li><a href="index.html#fees">الرسوم</a></li><li><a href="index.html#app">الموبايل</a></li></ul></div>
+      <div><h4>Owners</h4><ul><li><a href="add.html">أضف وحدتك</a></li><li><a href="dashboard.html">لوحة الطلبات</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="https://wa.me/201092694195" target="_blank" rel="noopener">واتساب · +20 109 269 4195</a></li></ul></div>
+    </div>
+    <div class="fine"><span class="sample">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</span><span>R-TECH · 2026 · نسخة تجريبية</span></div>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

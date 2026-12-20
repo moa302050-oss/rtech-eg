@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أضف وحدتك | ريتيك</title>
+<meta name="description" content="أضف وحدتك على ريتيك: بدون عمولة على المالك، وبنراجع الملكية قبل النشر.">
+<meta name="theme-color" content="#FAF8F3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238A683A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="index.html" aria-label="ريتيك"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+  <nav class="nav" aria-label="التنقل">
+    <a href="units.html">الوحدات</a>
+    <a href="areas.html">المناطق</a>
+    <a href="request.html">انشر طلبك</a>
+    <a href="verify.html">طريقة الفحص</a>
+    <a href="dashboard.html">لوحة الطلبات</a>
+  </nav>
+  <div class="act"><a class="btn ghost sm msearch" href="units.html">بحث</a></div>
+</div></header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumb" aria-label="مسار"><a href="index.html">الرئيسية</a><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg><span>أضف وحدتك</span></nav>
+    <div class="pagehead" style="padding-block-end:18px">
+      <h1>أضف وحدتك</h1>
+      <p>صفر عمولة على المالك. املا اللي تعرفه، والزرار بيفتح واتساب ومعاه الطلب.</p>
+    </div>
+
+    <div class="slayout">
+      <form class="form" id="addForm" novalidate>
+        <div class="fsteps" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+        <div class="fset two">
+          <div class="field"><label for="f1">الاسم</label><input id="f1" name="name" type="text" autocomplete="name" placeholder="اسم صاحب الوحدة"></div>
+          <div class="field"><label for="f2">رقم الواتساب</label><input id="f2" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"><span class="hint">بنكلم الرقم ده للتحقق من الملكية. الحد ٥ وحدات لكل رقم موثّق.</span></div>
+        </div>
+        <div class="fset two" style="margin-block-start:12px">
+          <div class="field"><label for="f3">المنطقة</label>
+            <select id="f3" name="area">
+              <option value="">اختار المنطقة</option>
+              <option value="capital">العاصمة الإدارية</option><option value="mostakbal">مستقبل سيتي</option>
+              <option value="newcairo">القاهرة الجديدة</option><option value="zayed">الشيخ زايد</option>
+              <option value="october">6 أكتوبر</option><option value="coast">الساحل الشمالي</option>
+              <option value="sokhna">العين السخنة</option><option value="obour">العبور</option><option value="shorouk">الشروق</option>
+            </select></div>
+          <div class="field"><label for="f4">العملية</label>
+            <select id="f4" name="deal"><option value="sale">بيع</option><option value="rent">إيجار</option></select></div>
+        </div>
+        <div class="fset two" style="margin-block-start:12px">
+          <div class="field"><label for="f5">نوع الوحدة</label>
+            <select id="f5" name="sector">
+              <option value="">اختار النوع</option>
+              <option value="residential">سكني</option><option value="commercial">تجاري</option>
+              <option value="admin">إداري</option><option value="medical">طبي</option>
+              <option value="hotel">فندقي</option><option value="coastal">ساحلي</option>
+              <option value="industrial">صناعي ومخازن</option><option value="land">أراضي</option>
+            </select></div>
+          <div class="field"><label for="f6">المساحة (م²)</label><input id="f6" name="size" type="number" min="20" inputmode="numeric" placeholder="220"></div>
+        </div>
+        <div class="fset two" style="margin-block-start:12px">
+          <div class="field"><label for="f7">السعر</label><input id="f7" name="price" type="number" min="1" inputmode="numeric" placeholder="11,900,000"><span class="hint">السعر بيظهر على الوحدة، والوحدة ما تتنشرش من غيره.</span></div>
+          <div class="field"><label for="f8">تفاصيل مختصرة</label><input id="f8" name="note" type="text" placeholder="الدور، التشطيب، الاستلام"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block-start:18px">
+          <button class="btn" type="submit">ابعت الطلب على واتساب</button>
+          <span class="sub" style="font-size:11px">الطلب بياخد كود، والزرار بيفتح واتساب ومعاه البيانات.</span>
+        </div>
+        <p class="formnote">بنكلمك وبنراجع الأوراق قبل النشر. <a class="link-more" href="verify.html" style="font-size:11.5px">إيه اللي بنفحصه<svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a></p>
+      </form>
+
+      <aside class="frail reqaside" aria-label="ليه ريتيك">
+        <div class="fgroup"><h4>الرسوم</h4>
+          <div class="fees" style="grid-template-columns:1fr">
+            <div><b>0%</b><span>على المالك</span><p>مفيش عمولة ولا رسوم نشر.</p></div>
+            <div><b>1%</b><span>على مشتري إعادة البيع</span><p>بعد ما الصفقة تخلص.</p></div>
+            <div><b>½ شهر</b><span>على المستأجر</span><p>بعد التعاقد.</p></div>
+          </div>
+        </div>
+        <div class="fgroup"><h4>الحد لكل رقم</h4>
+          <p class="sub" style="font-size:11.5px;line-height:1.75">٥ وحدات كحد أقصى لكل رقم موثّق. عندك أكتر؟ كلّمنا.</p>
+        </div>
+        <div class="fgroup"><h4>بيانات المالك</h4>
+          <p class="sub" style="font-size:11.5px;line-height:1.75">بياناتك بتتسجل للمراجعة. رقمك ما بيتعرضش.</p>
+        </div>
+        <div class="fgroup"><h4>تشطيب بالتقسيط</h4>
+          <p class="sub" style="font-size:11.5px;line-height:1.75">تشطيب بالتقسيط مع الوحدات. التفاصيل مع كل حالة.</p></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="index.html"><span class="mk">ر</span><span><b>ريتيك</b><span class="en">R-TECH</span></span></a>
+        <p>بيع وإيجار وحدات استلام فوري، من المالك مباشرة، في تسع مناطق.</p></div>
+      <div><h4>Page</h4><ul><li><a href="units.html">الوحدات</a></li><li><a href="areas.html">المناطق</a></li><li><a href="request.html">انشر طلبك</a></li><li><a href="verify.html">طريقة الفحص</a></li><li><a href="index.html#fees">الرسوم</a></li><li><a href="index.html#finish">التشطيب</a></li></ul></div>
+      <div><h4>Owners</h4><ul><li><a href="add.html">أضف وحدتك</a></li><li><a href="dashboard.html">لوحة الطلبات</a></li><li><a href="index.html#how">إزاي بتتنشر</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="https://wa.me/201092694195" target="_blank" rel="noopener">واتساب · +20 109 269 4195</a></li></ul></div>
+    </div>
+    <div class="fine"><span class="sample">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</span><span>R-TECH · 2026 · نسخة تجريبية</span></div>
+  </div>
+</footer>
+<script src="data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
