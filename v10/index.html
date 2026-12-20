@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ريتيك | وحدات استلام فوري من المالك مباشرة</title>
+<meta name="description" content="ريتيك: بيع وإيجار وحدات استلام فوري في تسع مناطق، من المالك مباشرة. بدون عمولة على المالك، والسعر ظاهر على كل وحدة.">
+<meta name="theme-color" content="#0A1526">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E0B44A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%230A1526' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v10.css">
+</head>
+<body data-page="home">
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header id="hdr"></header>
+
+<main id="main">
+  <section class="hero">
+    <img class="hero-img" src="img/contact.webp" alt="" width="760" height="570" fetchpriority="high" decoding="async">
+    <div class="hero-scrim"></div>
+    <div class="wrap hero-in">
+      <div>
+        <p class="kicker"><i></i><span>R-TECH · REAL ESTATE · SMARTER</span></p>
+        <h1>وحدات استلام فوري من المالك مباشرة</h1>
+        <p class="lead">بيع وإيجار في تسع مناطق. صفر عمولة على المالك، والسعر ظاهر على كل وحدة.</p>
+      </div>
+      <div class="tagline" aria-label="Find. Connect. Own.">
+        <b>Find. Connect. Own.</b>
+        <span>The next generation real estate platform in Egypt</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap searchwrap">
+    <form class="sbox" action="units.html" method="get" id="hsearch">
+      <div class="tabs" role="tablist" aria-label="نوع البحث" id="htabs">
+        <button type="button" role="tab" data-htab="sale" aria-selected="true">بيع</button>
+        <button type="button" role="tab" data-htab="rent" aria-selected="false">إيجار</button>
+        <button type="button" role="tab" data-htab="projects" aria-selected="false">مشاريع</button>
+      </div>
+      <input type="hidden" name="deal" id="dealInput" value="sale">
+      <div class="srow">
+        <div class="sf"><label for="hArea">المنطقة</label>
+          <select id="hArea" name="area"><option value="all">كل المناطق</option>
+            <option value="capital">العاصمة الإدارية</option><option value="mostakbal">مستقبل سيتي</option>
+            <option value="newcairo">القاهرة الجديدة</option><option value="zayed">الشيخ زايد</option>
+            <option value="october">6 أكتوبر</option><option value="coast">الساحل الشمالي</option>
+            <option value="sokhna">العين السخنة</option><option value="obour">العبور</option><option value="shorouk">الشروق</option>
+          </select></div>
+        <div class="sf"><label for="hSector">نوع العقار</label>
+          <select id="hSector" name="sector"><option value="all">الكل</option>
+            <option value="residential">سكني</option><option value="commercial">تجاري</option><option value="admin">إداري</option>
+            <option value="medical">طبي</option><option value="hotel">فندقي</option><option value="coastal">ساحلي</option>
+            <option value="industrial">صناعي ومخازن</option><option value="land">أراضي</option>
+          </select></div>
+        <div class="sf"><label for="hBudget">الميزانية</label>
+          <select id="hBudget" name="pmax"><option value="">مفتوحة</option>
+            <option value="3000000">لحد 3 مليون</option><option value="6000000">لحد 6 مليون</option>
+            <option value="10000000">لحد 10 مليون</option><option value="20000000">لحد 20 مليون</option>
+          </select></div>
+        <div class="sf"><label for="hBeds">الغرف</label>
+          <select id="hBeds" name="beds"><option value="">مش مهم</option>
+            <option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option>
+          </select></div>
+        <button class="btn go" type="submit">ابحث</button>
+      </div>
+      <div class="slinks">
+        <a href="units.html">كل الوحدات</a>
+        <a href="units.html?deal=rent">الإيجارات</a>
+        <a href="units.html?sector=land">الأراضي</a>
+        <span class="soon"><b>قريباً</b> بحث بالصوت</span>
+        <span class="soon"><b>قريباً</b> بحث بالصور</span>
+      </div>
+      <p class="hint2" id="projNote" style="display:none;font-size:11.5px;color:var(--mut);margin-block-start:8px">
+        المشاريع الجديدة لسه مش على ريتيك. قولنا بتدور على إيه وإحنا ندور معاك: <a href="request.html" style="color:var(--cyan-d)">انشر طلبك</a>.
+      </p>
+    </form>
+  </div>
+
+  <section class="sec" id="cats-sec">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">BROWSE</span><h2>بتدور على إيه؟</h2></div>
+        <a class="link-more" href="units.html">كل الوحدات <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+      <div class="cats" id="cats" data-reveal></div>
+    </div>
+  </section>
+
+  <section class="sec light" id="latest-sec">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">ON R-TECH NOW</span><h2>وحدات مختارة من السوق</h2>
+          <p class="sub" style="font-size:12.5px">كل وحدة عليها تاريخ آخر تحديث ومصدرها. مفيش أرقام من عندنا.</p></div>
+        <a class="link-more" href="units.html">شوف الكل <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+      <div class="grid g4" id="latest" data-reveal></div>
+    </div>
+  </section>
+
+  <section class="sec" id="featured-sec">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">ONE RULE, NO FAVOURITES</span><h2>أقل سعر للمتر في كل منطقة</h2>
+          <p class="sub" style="font-size:12.5px">القاعدة مكتوبة: أقل سعر للمتر في المنطقة، من الوحدات المتاحة. مش اختيار مدفوع.</p></div>
+      </div>
+      <div class="grid g4" id="featured" data-reveal></div>
+    </div>
+  </section>
+
+  <section class="sec deep" id="map-sec">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">THE NINE AREAS</span><h2>تسع مناطق، وأرقامها الحقيقية</h2>
+          <p class="sub" style="font-size:12.5px">الأرقام دي عدد الوحدات المتاحة على ريتيك في كل منطقة، مش تقديرات.</p></div>
+        <a class="link-more" href="areas.html" style="color:var(--gold)">صفحة المناطق <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+      <div class="g2 grid" style="align-items:start">
+        <div class="mappanel"><div data-mapwrap id="areamap"></div>
+          <p class="mapnote">خريطة توضيحية للمناطق التسعة، مش مقياس جغرافي.</p></div>
+        <div id="arealist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec cream" id="fees-sec">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">THE FEE MODEL</span><h2>الرسوم مكتوبة قبل أي كلام</h2>
+          <p class="sub" style="font-size:12.5px">مفيش دفع على الموقع. الرسوم بتتقال قبل فتح التواصل، وبتتسجل موافقتك عليها.</p></div>
+        <a class="link-more" href="policies.html#fees">سياسة الرسوم <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+      <div class="grid g3">
+        <div class="tcell" data-reveal><span class="en">OWNER</span><b style="font-size:26px;color:var(--gold-d);font-family:var(--disp)">0%</b>
+          <p>على المالك، في البيع والإيجار. مفيش عمولة على نشر وحدتك.</p></div>
+        <div class="tcell" data-reveal data-d="1"><span class="en">RESALE BUYER</span><b style="font-size:26px;color:var(--gold-d);font-family:var(--disp)">1%</b>
+          <p>على المشتري، مرة واحدة، بعد ما الصفقة تخلص. مش قبل كده ومش على الوعد.</p></div>
+        <div class="tcell" data-reveal data-d="2"><span class="en">TENANT</span><b style="font-size:26px;color:var(--gold-d);font-family:var(--disp)">نص شهر</b>
+          <p>على المستأجر، مرة واحدة، بعد التعاقد. مش على المعاينة ولا على الكلام.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="assistant-sec">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">ASK, DON'T GUESS</span><h2>قولنا بتدور على إيه</h2>
+          <p class="sub" style="font-size:12.5px">المساعد بيرشّح ويجاوب من بيانات الوحدات اللي على الموقع بس. مش بيخترع وحدة ولا سعر، ومش بيبعت رسالة من غير موافقتك.</p></div>
+      </div>
+      <div class="chips" style="gap:8px">
+        <a class="chip" href="units.html?deal=sale&amp;pmax=6000000">شقة للبيع تحت 6 مليون</a>
+        <a class="chip" href="units.html?deal=rent&amp;area=newcairo">إيجار في القاهرة الجديدة</a>
+        <a class="chip" href="units.html?sector=commercial">محل تجاري</a>
+        <a class="chip" href="units.html?sector=land">أرض</a>
+        <a class="chip" href="request.html">عايز حاجة معينة</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec light" id="trust-sec">
+    <div class="wrap">
+      <div class="sechead">
+        <div class="k"><span class="en">THREE SEPARATE THINGS</span><h2>التحقق من الحساب ≠ التحقق من ملكية العقار ≠ صحة كل معلومة</h2></div>
+        <a class="link-more" href="verify.html">طريقة الفحص <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+      <div class="grid g3">
+        <div class="tcell" data-reveal><b>الحساب</b><p>إن اللي بيكلمنا شخص حقيقي ورقمه شغال. دي خطوة لوحدها.</p></div>
+        <div class="tcell" data-reveal data-d="1"><b>ملكية العقار</b><p>إن اللي بيعرض الوحدة صاحبها أو مفوض عنها. دي خطوة تانية، وبنقولها لوحدها.</p></div>
+        <div class="tcell" data-reveal data-d="2"><b>كل معلومة</b><p>السعر والمساحة والتشطيب: كل واحدة بتتأكد لوحدها، واللي مش متأكدين منه بنكتب جنبه إنه من الإعلان.</p></div>
+      </div>
+      <p class="sub" style="font-size:12px;margin-block-start:16px">الوحدات اللي على الموقع دلوقتي من إعلانات السوق، ومكتوب على كل واحدة <b>MARKET DATA</b> وتاريخ آخر تحديث.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="ctaband">
+        <div><h2>عندك وحدة وعايز تنشرها؟</h2>
+          <p>صفر عمولة على المالك. بنراجع صفتك والوحدة قبل النشر، وبنسألك قبل أي تعديل.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" href="add.html">أضف عقارك</a>
+          <a class="btn line-light" href="https://wa.me/201092694195" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="ftr"></footer>
+<nav id="tabbar" aria-label="تنقل سريع"></nav>
+<script src="data.js"></script>
+<script src="v10.js"></script>
+<script>
+(function(){
+  var tabs=document.getElementById("htabs"),inp=document.getElementById("dealInput"),note=document.getElementById("projNote");
+  if(!tabs)return;
+  tabs.addEventListener("click",function(e){
+    var b=e.target.closest("[data-htab]");if(!b)return;
+    var k=b.getAttribute("data-htab");
+    [].forEach.call(tabs.querySelectorAll("[data-htab]"),function(x){x.setAttribute("aria-selected",String(x===b));});
+    inp.value=(k==="projects")?"sale":k;
+    note.style.display=(k==="projects")?"block":"none";
+  });
+})();
+</script>
+</body>
+</html>
