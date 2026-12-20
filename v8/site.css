@@ -486,3 +486,89 @@ h3{font-size:16px;font-weight:500;line-height:1.45}
 @media(max-width:1039px){.frail.reqaside{order:0}}
 @media(min-width:1000px){.hsplit{align-items:center}}
 .hero{min-height:clamp(470px,64vh,620px)}
+
+/* ============================================================
+   v8.2 — palette: deeper ground, stronger text, no washed labels
+   ============================================================ */
+:root{
+  --ivory:#F5F1E7; --paper:#FFFFFF; --cream:#EFE9DA; --cream2:#E7DECB;
+  --ink:#15120E; --ink2:#3A3329; --mut:#5F5749; --mut2:#827967;
+  --bronze:#7A5A2E; --bronze-d:#553C1A; --bronze-l:#C49C5D; --bronze-soft:#EEE1C7;
+  --line:#DCD2BE; --line2:#EAE2D2; --ok:#26603F;
+}
+html,body{background:var(--ivory)}
+.hdr{background:rgba(245,241,231,.94);border-block-end:1px solid var(--line)}
+.en{color:var(--mut2);font-weight:600}
+.sub{color:var(--mut)}
+.card .price .pm,.row .p span,.card .spec,.row .meta{color:var(--mut)}
+.card .spec svg,.row .meta svg{stroke:var(--mut2)}
+.dlabel{color:var(--mut2)}
+.field .hint,.formnote{color:var(--mut2)}
+.ftr{background:#141109;color:#F3EDE0}
+.ftr p{color:rgba(243,237,224,.7)}
+.ftr ul a{color:rgba(243,237,224,.84)}
+.ftr h4{color:rgba(243,237,224,.58)}
+.ftr .fine{color:rgba(243,237,224,.62);border-block-start-color:rgba(243,237,224,.18)}
+.ftr .fine .sample{color:rgba(243,237,224,.82)}
+.band{background:var(--cream);border-block:1px solid var(--line)}
+.fees div,.tcell,.areacard,.proc .chk,.specs div{background:var(--paper)}
+.badge{background:rgba(21,18,14,.8)}
+.btn{background:var(--bronze);border-color:var(--bronze)}
+.btn:hover{background:var(--bronze-d);border-color:var(--bronze-d)}
+.link-more{color:var(--bronze-d)}
+.chip[aria-pressed="true"]{background:var(--bronze-soft);border-color:var(--bronze);color:var(--bronze-d)}
+.ticket,.rform,.receipt,.reqband,.reqhero,.ex{background:#141109}
+.ticket .stub,.receipt .kv div,.ex .exrows div,.reqmini li{background:#141109}
+.reqhero::after{background:radial-gradient(circle,rgba(196,156,93,.16),transparent 70%)}
+.ctaband{background:var(--bronze-d)}
+
+/* v8.3 — nawy.com palette applied */
+:root{
+  --ivory:#F7F7F7; --paper:#FFFFFF; --cream:#F2F2F2; --cream2:#E8E8E8;
+  --ink:#212427; --ink2:#313131; --mut:#5B6573; --mut2:#8E8E8E;
+  --bronze:#015C9A; --bronze-d:#01466F; --bronze-l:#4E9BC9; --bronze-soft:#E6F0F7;
+  --line:#E1E1E1; --line2:#EDEDED; --ok:#2E7D4F; --dark:#12161A;
+}
+html,body{background:var(--ivory)}
+.hdr{background:rgba(255,255,255,.94);border-block-end:1px solid var(--line)}
+.brand .mk{background:var(--bronze)}
+.band{background:var(--cream);border-block:1px solid var(--line)}
+.field input,.field select,.field textarea,.fsel{background:#F7F9FD;border-color:#D3DBE6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--bronze)}
+.ticket,.rform,.receipt,.reqband,.reqhero,.ex{background:var(--dark)}
+.ticket .stub,.receipt .kv div,.ex .exrows div,.reqmini li{background:var(--dark)}
+.ticket::after,.reqhero::after{display:none}
+.ticket{border-color:rgba(78,155,201,.3)}
+.receipt,.rform{border-color:rgba(78,155,201,.26)}
+.ticket::before,.receipt::before,.reqband::before{background:linear-gradient(90deg,transparent,var(--bronze-l),transparent)}
+.ticket .th .en,.reqband .en,.reqhero .kicker,.rform .fgroup-t{color:rgba(126,183,219,.95)}
+.ticket .stub b.blank{color:rgba(126,183,219,.95)}
+.ticket .cta .btn,.rform .submitrow .btn,.reqband .btn{background:var(--bronze-l);border-color:var(--bronze-l);color:#08131B}
+.ticket .cta .btn:hover,.rform .submitrow .btn:hover,.reqband .btn:hover{background:#7FB6D9;border-color:#7FB6D9}
+.receipt .code{color:var(--bronze-l)}
+.receipt .ok{background:rgba(78,155,201,.16)}
+.receipt .ok svg{stroke:var(--bronze-l)}
+.ctaband{background:#FFEFE6;border:1px solid #F6DCCB}
+.ctaband h2{color:var(--ink)}
+.ctaband p{color:var(--mut)}
+.ctabtn{background:var(--bronze);color:#fff;border-color:var(--bronze)}
+.ctabtn:hover{background:var(--bronze-d);border-color:var(--bronze-d);color:#fff}
+.ftr{background:var(--dark);color:#EEF1F3}
+.ftr p{color:rgba(238,241,243,.7)}
+.ftr ul a{color:rgba(238,241,243,.85)}
+.ftr h4{color:rgba(238,241,243,.55)}
+.ftr .fine{color:rgba(238,241,243,.6);border-block-start-color:rgba(238,241,243,.16)}
+.ftr .fine .sample{color:rgba(238,241,243,.82)}
+.hero .scrim{background:linear-gradient(105deg,rgba(10,16,22,.94) 0%,rgba(10,16,22,.78) 42%,rgba(10,16,22,.44) 100%),linear-gradient(to top,rgba(10,16,22,.94) 0%,rgba(10,16,22,0) 55%)}
+.hero{background:#0D1216}
+.badge{background:rgba(18,22,26,.78)}
+.fees b,.tcell .n,.proc .chk .n{color:var(--bronze)}
+.claimbox{border-inline-start-color:var(--bronze)}
+.areacard .cnts a:hover,.crumb a:hover{color:var(--bronze)}
+.chip[aria-pressed="true"]{background:var(--bronze-soft);border-color:var(--bronze);color:var(--bronze-d)}
+.empty .ic{background:var(--bronze-soft)}
+.empty .ic svg{stroke:var(--bronze)}
+.ticket .cta .btn,.rform .submitrow .btn,.reqband .btn{background:#015C9A;border-color:#015C9A;color:#fff}
+.ticket .cta .btn:hover,.rform .submitrow .btn:hover,.reqband .btn:hover{background:#0176C8;border-color:#0176C8}
+
+:root{--cream:#F0F0F0}
