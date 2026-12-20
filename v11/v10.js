@@ -273,28 +273,37 @@ function tray(){
 
 /* ---------- map ---------- */
 function mapSVG(active,counts){
-  var P={coast:[120,44],zayed:[74,150],october:[56,196],capital:[206,130],obour:[176,148],
-    newcairo:[198,182],mostakbal:[224,202],shorouk:[202,220],sokhna:[224,300]};
-  var L={coast:[0,-17,"middle"],zayed:[-16,3,"end"],october:[-16,3,"end"],capital:[16,3,"start"],
-    obour:[0,-17,"middle"],newcairo:[16,4,"start"],mostakbal:[0,-17,"middle"],
-    shorouk:[-16,4,"end"],sokhna:[16,3,"start"]};
+  var P={coast:[110,80],zayed:[88,160],october:[60,236],obour:[244,132],
+    shorouk:[300,168],capital:[268,214],newcairo:[186,214],mostakbal:[280,266],sokhna:[230,300]};
+  var L={coast:[0,-21],zayed:[0,-21],october:[0,-21],obour:[0,-21],shorouk:[0,-21],
+    capital:[0,-21],newcairo:[0,-21],mostakbal:[0,-21],sokhna:[0,-21]};
+  var S={coast:"الساحل",zayed:"زايد",october:"أكتوبر",obour:"العبور",shorouk:"الشروق",
+    capital:"العاصمة",newcairo:"الجديدة",mostakbal:"مستقبل",sokhna:"السخنة"};
+  var N={coast:"الساحل الشمالي",zayed:"الشيخ زايد",october:"6 أكتوبر",obour:"العبور",
+    shorouk:"الشروق",capital:"العاصمة الإدارية",newcairo:"القاهرة الجديدة",
+    mostakbal:"مستقبل سيتي",sokhna:"العين السخنة"};
   var pins=AREAS.map(function(a){
     var k=a[0],p=P[k],c=(counts&&counts[k])||0;
-    var lbl=(a[1]||"").split(" ")[0];
-    var lp=L[k]||[16,3,"start"], lx=p[0]+lp[0], ly=p[1]+lp[1];
+    var lp=L[k]||[0,-21], lx=p[0]+lp[0], ly=p[1]+lp[1];
     return '<g class="pin'+(c?"":" zero")+(active===k?" on":"")+'" data-pin="'+k+'">'
-      +'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="12"></circle>'
-      +'<text x="'+p[0]+'" y="'+(p[1]+3.4)+'">'+(c||"0")+'</text>'
-      +'<text class="plbl" x="'+lx+'" y="'+ly+'" text-anchor="'+lp[2]+'">'+lbl+'</text></g>';
+      +'<title>'+(N[k]||a[1]||"")+'</title>'
+      +'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="13"></circle>'
+      +'<text x="'+p[0]+'" y="'+(p[1]+3.6)+'">'+(c||"0")+'</text>'
+      +'<text class="plbl" x="'+lx+'" y="'+ly+'" text-anchor="middle">'+(N[k]||(a[1]||""))+'</text>'
+      +'<text class="pshort" x="'+lx+'" y="'+ly+'" text-anchor="middle">'+(S[k]||(a[1]||""))+'</text></g>';
   }).join("");
-  return '<svg class="mapsvg" viewBox="0 0 280 340" role="img" aria-label="خريطة توضيحية للمناطق التسعة">'
-    +'<rect width="280" height="340" fill="#EAF0F4"></rect>'
-    +'<path class="land" d="M0 88 C60 68 120 94 180 82 C220 74 250 90 280 82 L280 0 L0 0 Z"></path>'
-    +'<path class="water" d="M196 126 C214 166 210 228 232 300 L280 330 L280 126 Z"></path>'
-    +'<g class="road"><path d="M40 200 L120 150 L200 190 L240 260"></path><path d="M120 150 L150 60"></path>'
-    +'<path d="M200 190 L240 120"></path><path d="M60 250 L160 240"></path></g>'
-    +pins
-    +'<text x="14" y="330" font-size="7.5" fill="#8C8878" font-family="Alexandria">خريطة توضيحية · مش مقياس</text></svg>';
+  return '<svg class="mapsvg" viewBox="0 0 360 330" role="img" aria-label="خريطة توضيحية للمناطق التسعة">'
+    +'<rect width="360" height="330" fill="#CFE3F1"></rect>'
+    +'<path class="land" d="M6 56 C74 36 132 62 196 50 C250 40 300 58 344 46 L344 320 L6 320 Z"></path>'
+    +'<path class="water" d="M306 152 L344 128 L344 320 L298 320 Z"></path>'
+    +'<g class="blob"><ellipse cx="82" cy="190" rx="50" ry="62"></ellipse><ellipse cx="248" cy="212" rx="72" ry="62"></ellipse>'
+    +'<ellipse cx="110" cy="78" rx="56" ry="24"></ellipse></g>'
+    +'<g class="nile"><path d="M170 50 C158 100 176 152 158 208 C148 252 156 288 152 320"></path>'
+    +'<path d="M170 50 C160 70 146 78 138 84"></path><path d="M170 50 C182 72 196 80 204 86"></path></g>'
+    +'<g class="road"><path d="M110 80 L88 160 L60 236"></path>'
+    +'<path d="M244 132 L300 168 L268 214"></path><path d="M186 214 L268 214"></path>'
+    +'<path d="M186 214 L280 266 L230 300"></path><path d="M186 214 L150 208"></path></g>'
+    +pins+'</svg>';
 }
 
 /* ---------- home ---------- */

@@ -31,6 +31,32 @@ body{color:var(--ink)}
 .sbox .fld .lbl{color:var(--mut2)}
 .sbox .fld .val{color:var(--ink)}
 
+/* ---------- section heads: Arabic gets its own width ---------- */
+.sechead{align-items:flex-start!important;gap:14px}
+.sechead .k{display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:6px;flex:1 1 auto;min-width:0;max-width:none}
+.sechead .k .en{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sechead .k .sub{max-width:64ch;font-size:12.5px;line-height:1.85}
+@media(max-width:999px){
+  .sechead{flex-direction:column!important;align-items:stretch!important;gap:10px}
+  .sechead .k{width:100%}
+  .sechead .link-more{align-self:flex-start}
+}
+
+/* ---------- category tiles: compact strip, not empty cards ---------- */
+.cats{grid-auto-columns:max-content;gap:8px}
+@media(min-width:900px){.cats{display:grid!important;grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  overflow:visible;gap:8px}
+  .cat{justify-content:center;padding:11px 10px!important;gap:10px}
+  .cat b{font-size:13px}
+  .cat span:last-child{font-size:11px}}
+.cat{display:flex!important;align-items:center;gap:8px;padding:9px 11px!important;
+  border-radius:999px!important;justify-items:start!important;white-space:nowrap}
+.cat .ci{width:30px!important;height:30px!important;border-radius:9px!important;flex:none}
+.cat .ci svg{width:17px!important;height:17px!important}
+.cat b{font-size:12.5px}
+.cat span:last-child{font-size:11px;color:var(--mut2)}
+
 /* ---------- cards ---------- */
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;
   box-shadow:0 12px 30px -26px rgba(10,21,38,.35);overflow:hidden}
@@ -75,13 +101,34 @@ body{color:var(--ink)}
 .maplist button{border-block-end:1px solid var(--line2)}
 
 /* ---------- map: cool light ground like the blueprint ---------- */
-.mapsvg{background:#EDF2F7}
-.mapsvg .land{fill:#F7FAFC}
-.mapsvg .water{fill:#CFE6F0}
-.mapsvg .road{stroke:#DCE6EF}
-.mapsvg .pin.zero circle{fill:#E8EEF6;stroke:#C6D2E0}
+.mapsvg{background:#DCE8F2;direction:ltr}
+.mapsvg rect{fill:#DCE8F2}
+.mapsvg .land{fill:#F7FBFE}
+.mapsvg .blob ellipse{fill:#E6F0F8}
+.mapsvg .water{fill:#B9D9EC}
+.mapsvg .road{stroke:#CBD9E6;stroke-width:2.4;fill:none;opacity:.95}
+.mapsvg .nile path{stroke:#9EC9E4;stroke-width:9;fill:none;stroke-linecap:round}
+.mapsvg .nile path:nth-child(2),.mapsvg .nile path:nth-child(3){stroke-width:5}
+.mapsvg .pin{cursor:pointer}
+.mapsvg .plbl{font-size:8.8px}
+.mapsvg .pshort{display:none;font-size:10.5px;fill:#0A1526;font-weight:600;
+  paint-order:stroke;stroke:#fff;stroke-width:2.6;stroke-linejoin:round}
+@media(max-width:899px){
+  .mapsvg .plbl{display:none}
+  .mapsvg .pshort{display:block}
+  .mapsvg .pin text:not(.pshort){font-size:12px}
+  /* at phone width the illustrated map stops being readable: the nine-area list carries it instead */
+  #map-sec .mappanel{display:none}
+  #map-sec .g2{grid-template-columns:1fr}
+}
+.mapsvg .pin circle{fill:var(--gold);stroke:#fff;stroke-width:2.4}
+.mapsvg .pin text{fill:var(--navy);font-weight:700}
+.mapsvg .pin.zero circle{fill:#fff;stroke:#C6D2E0}
+.mapsvg .pin.zero text{fill:#8494A8}
+.mapsvg .plbl{fill:#0A1526;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:2.6;stroke-linejoin:round}
+.mapsvg text[fill="#8C8878"]{display:none}
 .mapnote{background:#F7FAFC}
-.mapsvg text{fill:#4A5A70}
+.mapsvg text{fill:#4A5A70;font-family:var(--disp)}
 .mapsvg .pin text{fill:var(--navy);font-weight:600}
 .mapsvg .pin.zero text{fill:#8494A8}
 .mappanel{border-radius:16px;overflow:hidden}
@@ -186,7 +233,7 @@ body{color:var(--ink)}
   .sechead{display:grid;gap:10px}
   .sechead .k{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
   .sechead .k h1{font-size:22px}
-  .sechead>div:last-child{display:grid!important;grid-template-columns:auto auto 1fr;
+  .sechead>div:last-child:not(.k){display:grid!important;grid-template-columns:auto auto 1fr;
     gap:8px;align-items:center;flex-wrap:nowrap!important}
   .sechead>div:last-child>label[for="fsort"]{display:none}
   #fsort{width:auto!important;height:36px!important;font-size:12.5px}
