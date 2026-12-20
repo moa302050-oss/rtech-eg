@@ -484,3 +484,5 @@ h3{font-size:16px;font-weight:500;line-height:1.45}
 .ex .exfoot{font-size:10px;color:rgba(239,232,218,.4)}
 .receipt{scroll-margin-top:88px}
 @media(max-width:1039px){.frail.reqaside{order:0}}
+@media(min-width:1000px){.hsplit{align-items:center}}
+.hero{min-height:clamp(470px,64vh,620px)}
