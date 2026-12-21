@@ -70,3 +70,16 @@
   .dtabs{flex-wrap:nowrap;overflow-x:auto}
   .dtabs .btn{white-space:nowrap;font-size:12px;padding:0 11px;flex:none}
 }
+
+#activeFilters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-block:10px 4px}
+.fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);border-radius:999px;padding:6px 10px;font:600 11.5px var(--disp);cursor:pointer}
+.fchip:hover{border-color:var(--gold)}
+.fchip svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;opacity:.6}
+.fchip.all{background:#F2F5F9;color:var(--mut);border-style:dashed}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media(max-width:520px){
+  #activeFilters .hint2{display:none}
+  #activeFilters{margin-block:8px 2px}
+}

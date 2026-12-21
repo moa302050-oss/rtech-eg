@@ -408,15 +408,21 @@ function initUnits(){
     var el=d.getElementById("activeFilters");
     if(!el)return;
     var bits=[];
-    if(st.area!=="all")bits.push(areaName(st.area));
-    if(st.sector!=="all")bits.push(sector(st.sector)[1]);
-    if(st.pmin||st.pmax)bits.push("سعر "+(st.pmin?n(st.pmin):"0")+"–"+(st.pmax?n(st.pmax):"∞"));
-    if(st.smin||st.smax)bits.push("مساحة "+(st.smin||"0")+"–"+(st.smax||"∞")+" م²");
-    if(st.beds)bits.push("+ "+st.beds+" غرف");
-    if(st.baths)bits.push("+ "+st.baths+" حمام");
-    if(st.furn)bits.push(st.furn==="yes"?"مفروش":"مش مفروش");
-    if(st.q)bits.push('"'+st.q+'"');
-    el.innerHTML=bits.length?('<span class="hint2">الفلتر الحالي: '+bits.join(" · ")+'</span>'):'<span class="hint2">مفيش فلاتر. النتائج كلها.</span>';
+    if(st.area!=="all")bits.push(["area",areaName(st.area)]);
+    if(st.sector!=="all")bits.push(["sector",sector(st.sector)[1]]);
+    if(st.pmin||st.pmax)bits.push(["price","سعر "+(st.pmin?n(st.pmin):"0")+"–"+(st.pmax?n(st.pmax):"∞")]);
+    if(st.smin||st.smax)bits.push(["size","مساحة "+(st.smin||"0")+"–"+(st.smax||"∞")+" م²"]);
+    if(st.beds)bits.push(["beds","+ "+st.beds+" غرف"]);
+    if(st.baths)bits.push(["baths","+ "+st.baths+" حمام"]);
+    if(st.furn)bits.push(["furn",st.furn==="yes"?"مفروش":"مش مفروش"]);
+    if(st.q)bits.push(["q",'"'+st.q+'"']);
+    el.innerHTML=bits.length
+      ? ('<span class="hint2">الفلتر الحالي:</span>'+bits.map(function(b){
+          return '<button class="fchip" type="button" data-clear="'+b[0]+'">'+b[1]
+            +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+            +'<span class="sr">امسح الفلتر</span></button>';}).join("")
+         +'<button class="fchip all" type="button" data-clear="all">امسح الكل</button>')
+      : '<span class="hint2">مفيش فلاتر. النتائج كلها.</span>';
   }
   function apply(){
     var l=list();
@@ -430,6 +436,20 @@ function initUnits(){
     var b=d.getElementById("fcount");if(b)b.innerHTML="<b>"+l.length+"</b> نتيجة";
   }
   d.addEventListener("click",function(e){
+    var cl=e.target.closest?e.target.closest("[data-clear]"):null;
+    if(cl){
+      var k=cl.getAttribute("data-clear");
+      if(k==="all"){st.area="all";st.sector="all";st.pmin="";st.pmax="";st.smin="";st.smax="";st.beds="";st.baths="";st.furn="";st.q="";}
+      if(k==="area")st.area="all";
+      if(k==="sector")st.sector="all";
+      if(k==="price"){st.pmin="";st.pmax="";}
+      if(k==="size"){st.smin="";st.smax="";}
+      if(k==="beds")st.beds="";
+      if(k==="baths")st.baths="";
+      if(k==="furn")st.furn="";
+      if(k==="q")st.q="";
+      apply();return;
+    }
     var t=e.target.closest?e.target.closest("[data-deal],[data-sector],[data-beds],[data-baths],[data-furn],[data-maplist],[data-pin]"):null;
     if(!t)return;
     if(t.hasAttribute("data-deal")){st.deal=t.getAttribute("data-deal");}
