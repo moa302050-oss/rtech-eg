@@ -46,19 +46,14 @@ A skill is either a directory bundle `<name>/SKILL.md` or a flat `<name>.md` fil
 
 | Path | What it is |
 | --- | --- |
-| `.agents/skills/<name>` | One symlink per skill, pointing at `../../.claude/skills/<name>`. This is what makes dsh see the same 32 skills Claude Code sees. |
+| `.agents/skills/<name>` | One symlink per skill, pointing at `../../.claude/skills/<name>`. This is what makes dsh see the same skills Claude Code sees (35 today). It is generated, never hand-edited. |
 | `AGENTS.md` (repo root) | The instruction entry point dsh reads on the first request. It points at `MASTER-PROMPT.md` and `DESIGN.md` rather than restating them. |
 
 Both harnesses read the **same** `SKILL.md` files. Editing a skill in `.claude/skills/` changes it for both.
 
-Adding a skill later:
+**The sync is automatic:** `.githooks/pre-commit` runs `scripts/sync-skills.mjs` and stages the result on every commit, so adding or removing a skill can no longer leave `.agents/skills` behind. Install the hook once per clone with `npm run prepare` (it runs `git config core.hooksPath .githooks`); if hooks are disabled in your environment, `npm run sync-skills` does the same job by hand.
 
-```sh
-cd /tmp/rtech
-for d in .claude/skills/*/; do n=$(basename "$d"); ln -sfn "../../.claude/skills/$n" ".agents/skills/$n"; done
-```
-
-(That loop is idempotent; run it after adding or removing a skill.)
+Adding a skill later needs nothing from you: write `.claude/skills/<name>/SKILL.md` and commit. The hook links it, repairs broken links, and removes links whose skill is gone. It never touches a real directory it did not create.
 
 ## 4. Instruction files
 
@@ -66,7 +61,7 @@ dsh loads a workspace instruction chain per request: `AGENTS.md` and `CLAUDE.md`
 
 ## 5. What works
 
-- All 32 skills: `find-skills` plus the 31 `rtech-*` ones. They appear in the session skill catalog and load on demand.
+- All 35 skills: the 31 `rtech-*` ones, `find-skills`, `agent-reach`, `ponytail`, `skill-inspector`. They appear in the session skill catalog and load on demand.
 - Project skills outrank user-level skills, so `rtech-*` wins over anything installed globally with the same name.
 - `AGENTS.md` guidance, including the read order and the "before you call work done" checks.
 - The repo's own commands (`python3 -m http.server`, the audit script under `.claude/skills/rtech-audit/scripts/`) — they are plain shell/node, not harness features.
@@ -83,7 +78,7 @@ dsh loads a workspace instruction chain per request: `AGENTS.md` and `CLAUDE.md`
 
 1. Filesystem check (works anywhere):
    ```sh
-   ls .agents/skills | wc -l          # expect 32
+   ls .agents/skills | wc -l          # expect 35
    test -f .agents/skills/rtech-design-system/SKILL.md && echo ok
    ```
 2. Harness check: start a session and ask it to list its skills, or

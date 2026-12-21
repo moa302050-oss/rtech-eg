@@ -10,7 +10,7 @@ Arabic-first Egyptian real-estate platform. The build that ships is the demo in 
 
 ## Skills
 
-All skills live in **`.claude/skills/<name>/SKILL.md`** — one copy, no duplicates. The same set is exposed to DeepSeek Harness through `.agents/skills/`, which holds one symlink per skill back into `.claude/skills/`. Never edit a skill through the `.agents` side; never create a second copy of a skill.
+All skills live in **`.claude/skills/<name>/SKILL.md`** — one copy, no duplicates. The same set is exposed to DeepSeek Harness through `.agents/skills/`, which holds one symlink per skill back into `.claude/skills/`. **It syncs automatically on every commit** (`.githooks/pre-commit` runs `scripts/sync-skills.mjs` and stages the result); run `npm run sync-skills` only if you ever need it by hand. Never edit a skill through the `.agents` side; never create a second copy of a skill.
 
 `rtech-*` skills are authoritative for this repo. An installed third-party skill (for example `find-skills`) may search for and install other skills, but it must not modify, rename or remove an `rtech-*` skill, and it must not replace one without asking.
 

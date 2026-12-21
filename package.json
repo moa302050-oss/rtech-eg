@@ -1,0 +1,10 @@
+{
+  "name": "rtech-eg",
+  "version": "1.0.0",
+  "private": true,
+  "description": "R-TECH — Arabic-first real-estate platform. Demo build plus the agent skills that drive it.",
+  "scripts": {
+    "sync-skills": "node scripts/sync-skills.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
+  }
+}
