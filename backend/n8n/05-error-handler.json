@@ -1,0 +1,86 @@
+{
+  "name": "R-TECH 05 — معالج الأخطاء (إعادة محاولة + سجل أخطاء)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "x1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into audit_logs (actor_role, actor_label, action, entity, entity_ref, detail)\nvalues ('system','n8n','integration_error','workflow','{{$json[\"workflow\"][\"name\"]}}',\n        jsonb_build_object('node','{{$json[\"execution\"][\"lastNodeExecuted\"]}}','message',left('{{$json[\"execution\"][\"error\"][\"message\"].replace(/'/g,\"''\")}}',400),'execution_id','{{$json[\"execution\"][\"id\"]}}'))",
+        "options": {}
+      },
+      "id": "x2",
+      "name": "Supabase — سجل الخطأ",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.WHATSAPP_API_URL}}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"messaging_product\":\"whatsapp\",\"to\":\"{{$env.INTAKE_TEAM_NUMBER}}\",\"type\":\"text\",\"text\":{\"body\":\"خطأ تكامل في {{$json[\"workflow\"][\"name\"]}} — العقدة {{$json[\"execution\"][\"lastNodeExecuted\"]}}. اتسجل في سجل الأخطاء.\"}}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "x3",
+      "name": "إشعار الفريق بخطأ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        440,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Supabase — سجل الخطأ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — سجل الخطأ": {
+      "main": [
+        [
+          {
+            "node": "إشعار الفريق بخطأ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "description": "القسم ١٢: إعادة المحاولة عند فشل التكامل مع سجل أخطاء. اربطه من Settings → Error Workflow في التدفقات 01 و03 و04، وفعّل Retry On Fail على عُقد Supabase وواتساب."
+  }
+}

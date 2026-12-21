@@ -1,0 +1,254 @@
+{
+  "name": "R-TECH 01 — استلام طلب (ويب هوك آمن → تحقق → سجل → رقم متابعة)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "rtech/requests",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "id": "n1",
+      "name": "Webhook — طلب جديد",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "rtech-requests"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// 1) idempotency: a repeated webhook (same key) must never create a second record\nconst body = $json.body ?? $json;\nconst key = (body.idempotency_key || '').toString().trim();\nif (!key) return [{ json: { ok:false, code:'missing_idempotency_key', message:'idempotency_key مطلوب' } }];\n\n// 2) field validation (server side, never trust the browser)\nconst req = (v) => (v === undefined || v === null || String(v).trim() === '');\nconst errs = [];\nconst phone = String(body.phone || '').replace(/[^\\d+]/g,'');\nif (!/^\\+?20\\d{9,10}$/.test(phone)) errs.push('phone');\nif (req(body.name)) errs.push('name');\nif (!['sale','rent'].includes(body.deal)) errs.push('deal');\nif (req(body.area_key)) errs.push('area_key');\nif (req(body.budget_min) && req(body.budget_max)) errs.push('budget');\nif (body.consent_accepted !== true) errs.push('consent');\nconst note = String(body.note || '').slice(0, 1200);\nif (errs.length) return [{ json: { ok:false, code:'validation_failed', fields:errs } }];\n\nreturn [{ json: {\n  ok:true,\n  idempotency_key: key,\n  phone, name: String(body.name).slice(0,120),\n  deal: body.deal, area_key: body.area_key, sector_key: body.sector_key || null,\n  budget_min: body.budget_min || null, budget_max: body.budget_max || null,\n  note, consent_accepted: true,\n  consent_policy_version: String(body.consent_policy_version || 'v1'),\n  source: 'web_form'\n} }];\n"
+      },
+      "id": "n2",
+      "name": "تحقق الحقول + مفتاح منع التكرار",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"ok\"]}}",
+              "value2": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n3",
+      "name": "IF — البيانات سليمة؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with existing as (\n  select reference, status from search_requests where idempotency_key = '{{$json[\"idempotency_key\"]}}'\n), ins as (\n  insert into search_requests (reference, name, phone, deal, area_key, sector_key,\n    budget_min, budget_max, note, status, idempotency_key, source)\n  select next_search_reference(), '{{$json[\"name\"].replace(/'/g,\"''\")}}', '{{$json[\"phone\"]}}',\n         '{{$json[\"deal\"]}}', '{{$json[\"area_key\"]}}', {{$json[\"sector_key\"] ? \"'\"+$json[\"sector_key\"]+\"'\" : \"null\"}},\n         {{$json[\"budget_min\"] || \"null\"}}, {{$json[\"budget_max\"] || \"null\"}},\n         '{{$json[\"note\"].replace(/'/g,\"''\")}}', 'new', '{{$json[\"idempotency_key\"]}}', 'web_form'\n  where not exists (select 1 from existing)\n  returning reference, status\n)\nselect * from ins union all select * from existing limit 1",
+        "options": {}
+      },
+      "id": "n4",
+      "name": "Supabase — إنشاء search_request",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [
+        660,
+        180
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into contact_consents (search_request_code, phone, scope, policy_version, accepted_at, source)\nselect r.reference, r.phone, 'search_request_contact', '{{$json[\"consent_policy_version\"]}}', now(), 'web_form'\nfrom search_requests r\nwhere r.idempotency_key = '{{$json[\"idempotency_key\"]}}'\n  and not exists (select 1 from contact_consents c where c.search_request_code = r.reference)",
+        "options": {}
+      },
+      "id": "n5",
+      "name": "Supabase — صف الموافقة",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [
+        880,
+        180
+      ],
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.WHATSAPP_API_URL}}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"messaging_product\":\"whatsapp\",\"to\":\"{{$env.INTAKE_TEAM_NUMBER}}\",\"type\":\"text\",\"text\":{\"body\":\"طلب جديد {{$json[\"reference\"]}} — {{$json[\"deal\"]}} — {{$json[\"area_key\"]}}. افتح شاشة التشغيل للمراجعة.\"}}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "n6",
+      "name": "إشعار فريق الاستقبال",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst r = $json;\nif (!r.ok) {\n  return [{ json: { status: r.code === 'validation_failed' ? 422 : 400, body: r } }];\n}\nconst row = r.rows && r.rows[0] ? r.rows[0] : r;\nreturn [{ json: {\n  status: 201,\n  body: {\n    ok: true,\n    reference: row.reference,\n    state: row.status,\n    note: 'ده استلام للطلب، مش موافقة على النشر. فريق الاستقبال بيراجعه وبيرد عليك.'\n  }\n} }];\n"
+      },
+      "id": "n7",
+      "name": "رد على النموذج بالرقم",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json[\"body\"]}}",
+        "options": {
+          "responseCode": "={{$json[\"status\"]}}"
+        }
+      },
+      "id": "n8",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$json}}",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "n9",
+      "name": "رد بالرفض (تحقق فاشل)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        660,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — طلب جديد": {
+      "main": [
+        [
+          {
+            "node": "تحقق الحقول + مفتاح منع التكرار",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تحقق الحقول + مفتاح منع التكرار": {
+      "main": [
+        [
+          {
+            "node": "IF — البيانات سليمة؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — البيانات سليمة؟": {
+      "main": [
+        [
+          {
+            "node": "Supabase — إنشاء search_request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رد بالرفض (تحقق فاشل)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — إنشاء search_request": {
+      "main": [
+        [
+          {
+            "node": "Supabase — صف الموافقة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — صف الموافقة": {
+      "main": [
+        [
+          {
+            "node": "إشعار فريق الاستقبال",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "إشعار فريق الاستقبال": {
+      "main": [
+        [
+          {
+            "node": "رد على النموذج بالرقم",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "رد على النموذج بالرقم": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "description": "القسم ١٢: ويب هوك آمن → تحقق الحقول + إنشاء سجل الطلب → إشعار فريق الاستقبال + رقم متابعة. مفتاح idempotency_key فريد على الجدول، فالطلب المكرر بيرجع نفس الرقم مش سجل جديد. الموافقة بتتسجل كصف في contact_consents، ورد النموذج بيقول صريح إنه استلام مش موافقة على النشر."
+  }
+}
