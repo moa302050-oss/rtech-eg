@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فريق التشغيل | ريتيك</title>
+<meta name="description" content="لوحة داخلية لفريق تشغيل ريتيك: طلبات المالكين، قائمة مراجعة النشر، وسجل الصفقات المقيد.">
+<meta name="theme-color" content="#0A1526">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E0B44A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%230A1526' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v10.css">
+<link rel="stylesheet" href="v11.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body data-page="ops">
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header id="hdr"></header>
+<main id="main">
+  <section class="dstrip">
+    <div class="wrap">
+      <div>
+        <h1>فريق التشغيل والجودة</h1>
+        <p class="sub">لوحة داخلية للفريق، مش للمالك. كل طلب بيتحرك من هنا بحالة وفاعل ووقت.</p>
+      </div>
+      <div class="dstats">
+        <div><b id="opsOpen">5</b><span>طلب مفتوح</span></div>
+        <div><b id="opsPub">2</b><span>منشور</span></div>
+        <div><b>0</b><span>صفقات مقيدة</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap" style="padding-block-start:clamp(16px,3vw,26px)">
+    <p class="opsnote"><b>ديمو:</b> الطلبات والأسماء هنا تجريبية عشان تشوف الشاشة شغالة. الأرقام الحقيقية مش موجودة، ومفيش أي بيانات عملاء على الصفحة دي.</p>
+
+    <div class="opsbar" role="group" aria-label="دور التشغيل">
+      <button class="role" type="button" data-role="admin" aria-pressed="true">مشرف النظام</button>
+      <button class="role" type="button" data-role="intake" aria-pressed="false">موظف استقبال</button>
+      <button class="role" type="button" data-role="contact" aria-pressed="false">موظف تواصل</button>
+      <button class="role" type="button" data-role="quality" aria-pressed="false">مراجع جودة</button>
+      <button class="role" type="button" data-role="content" aria-pressed="false">مدير محتوى</button>
+      <span style="font-size:11.5px;color:var(--mut2);margin-inline-start:auto" id="roleHint">صلاحيات كاملة</span>
+    </div>
+
+    <div class="opsgrid">
+      <div>
+        <div style="overflow-x:auto">
+          <table class="opstable" aria-label="طلبات المالكين">
+            <thead>
+              <tr>
+                <th>الطلب</th><th>المنطقة</th><th>الوحدة</th><th>الحالة</th><th>المسؤول</th><th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="opsRows"></tbody>
+          </table>
+        </div>
+        <p class="sub" style="font-size:11px;margin-block-start:12px">كل تغيير حالة بيتسجل: مين عمله، إمتى، وليه. المالك بيشوف الحالة والسبب، ومش بيشوف أي بيانات عن المشترين.</p>
+      </div>
+
+      <div style="display:grid;gap:14px">
+        <div>
+          <h2 style="font-family:var(--disp);font-size:15px;margin-block-end:10px">قائمة مراجعة النشر</h2>
+          <div class="checklist" id="opsCheck">
+            <label><input type="checkbox" checked> رقم هاتف المالك مؤكد</label>
+            <label><input type="checkbox" checked> المالك يقر بصفته وصحة البيانات</label>
+            <label><input type="checkbox"> السعر والمساحة والمنطقة متسقة</label>
+            <label><input type="checkbox"> الصور تخص الوحدة وما فيهاش تضليل</label>
+            <label><input type="checkbox"> مفيش تكرار نشط لنفس الوحدة</label>
+            <label><input type="checkbox"> تم تسجيل الموافقة على النشر</label>
+          </div>
+          <p class="sub" style="font-size:11px;margin-block-start:8px" id="checkHint">٣ من ٦ اتظبطوا. النشر بيتفتح لما الستة يخلصوا.</p>
+        </div>
+
+        <div class="locked">
+          <b>سجل الصفقات والعمولات</b>
+          <p>مقيد ومش ظاهر لأي حد برّه الفريق. كل قراءة أو تعديل فيه بتتسجل في سجل التدقيق.</p>
+          <button class="btn sm" type="button" id="opsDeals">اطلب صلاحية الوصول</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer id="ftr"></footer>
+<nav id="tabbar" aria-label="تنقل سريع"></nav>
+<script src="data.js"></script>
+<script src="v10.js"></script>
+<script src="v11.js"></script>
+<script src="ops.js"></script>
+</body>
+</html>
