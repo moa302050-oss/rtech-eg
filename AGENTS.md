@@ -1,0 +1,32 @@
+# R-TECH — agent instructions
+
+Arabic-first Egyptian real-estate platform. The build that ships is the demo in `/demo` (eleven screens, mobile-first, v11 visual language). This file is the entry point for any coding agent working in this repo; it points at the real documents instead of restating them.
+
+## Read in this order
+
+1. `MASTER-PROMPT.md` — how the work is run, the order of the skills, the delivery rules.
+2. `DESIGN.md` — the design system as it actually ships: tokens, components, motion, RTL rules, copy voice, and the seven hard rules. Canonical.
+3. The skills in `.claude/skills/` (see below). Start with `rtech-project-brief`, then the product layer, then whatever the task needs.
+
+## Skills
+
+All skills live in **`.claude/skills/<name>/SKILL.md`** — one copy, no duplicates. The same set is exposed to DeepSeek Harness through `.agents/skills/`, which holds one symlink per skill back into `.claude/skills/`. Never edit a skill through the `.agents` side; never create a second copy of a skill.
+
+`rtech-*` skills are authoritative for this repo. An installed third-party skill (for example `find-skills`) may search for and install other skills, but it must not modify, rename or remove an `rtech-*` skill, and it must not replace one without asking.
+
+Three skills touch how a page looks, and they are not interchangeable: `rtech-design-system` owns the tokens and the hard rules; `rtech-taste` owns the bar and the composition; `rtech-motion-craft` owns whether and how something moves. Values always come from `DESIGN.md`.
+
+## Before you call work done
+
+- Check the page at 390px first, then 1356px: no horizontal scroll, one `h1`, no dead links, every icon visible.
+- The Arabic must read correctly (no bidi scrambling in prices, codes or mixed lines), and the copy stays short Egyptian عامية.
+- Anything that is not real is labelled in place, in Arabic. No invented price, statistic or badge.
+- Screenshot what you changed and look at the actual pixels.
+
+## Local build
+
+```sh
+cd /tmp/rtech && python3 -m http.server 8099   # then open http://127.0.0.1:8099/demo/
+```
+
+Live: https://moa302050-oss.github.io/rtech-eg/demo/ (GitHub Pages serves the repo root, so `/demo/` is the site).
