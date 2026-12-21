@@ -36,3 +36,22 @@
 .locked .btn{background:var(--gold);color:var(--navy);font-weight:700}
 .opsgrid{display:grid;gap:14px}
 @media(min-width:900px){.opsgrid{grid-template-columns:1.5fr 1fr;align-items:start}}
+
+.opsgrid>div{min-width:0}
+.opstable{min-width:600px}
+@media(max-width:899px){.opsgrid{grid-template-columns:1fr}}
+
+@media(max-width:899px){
+  .opstable{min-width:0;border:0;background:transparent}
+  .opstable thead{display:none}
+  .opstable,.opstable tbody,.opstable tr,.opstable td{display:block;width:100%}
+  .opstable tr{border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:10px 12px;margin-block-end:10px}
+  .opstable td{border:0;padding:3px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .opstable td::before{content:attr(data-l);color:var(--mut2);font-size:10.5px;font-weight:600}
+  .opstable td[data-l="إجراء"]{display:block;padding-block-start:8px;margin-block-start:6px;
+    border-block-start:1px solid var(--line2)}
+  .opstable td[data-l="إجراء"]::before{display:none}
+  .opsact{width:100%}
+  .opsact button{flex:1 1 auto;padding:7px 6px;font-size:11px}
+}

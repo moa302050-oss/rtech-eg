@@ -37,9 +37,11 @@ function paint(){
     } else {
       acts.push('<span style="font-size:11px;color:var(--mut2)">مقفول</span>');
     }
-    return '<tr><td class="code">'+r.code+'</td><td>'+r.area+'</td><td>'+r.unit+'</td>'
-      +'<td><span class="st '+s[1]+'">'+s[0]+'</span></td><td>'+r.who+'</td>'
-      +'<td><div class="opsact">'+acts.join("")+'</div></td></tr>';
+    return '<tr><td class="code" data-l="الطلب">'+r.code+'</td>'
+      +'<td data-l="المنطقة">'+r.area+'</td><td data-l="الوحدة">'+r.unit+'</td>'
+      +'<td data-l="الحالة"><span class="st '+s[1]+'">'+s[0]+'</span></td>'
+      +'<td data-l="المسؤول">'+r.who+'</td>'
+      +'<td data-l="إجراء"><div class="opsact">'+acts.join("")+'</div></td></tr>';
   }).join("");
   var open=ROWS.filter(function(r){return r.st!=="published"&&r.st!=="rejected";}).length;
   var pub=ROWS.filter(function(r){return r.st==="published";}).length;
