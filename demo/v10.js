@@ -769,7 +769,8 @@ function initAdd(){
     stepsEl.innerHTML=STEPS.map(function(s,i){
       return '<button type="button" data-step="'+i+'"'+(i===D.step?' aria-current="step"':'')+(i<D.step?' class="done"':'')
         +'><span class="n">'+(i<D.step?"✓":(i+1))+'</span><span>'+s+'</span></button>';
-    }).join("");
+    }).join("")+'<span class="wprog">'+(D.step+1)+' من '+STEPS.length+'</span>';
+    stepsEl.setAttribute("data-prog",(D.step+1)+" / "+STEPS.length);
     var dn=d.getElementById("draftNote");
     if(dn)dn.innerHTML=I.check+"<span>مسودة محفوظة على جهازك. تقدر تقفل وترجع تكمل.</span>";
   }

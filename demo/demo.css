@@ -83,3 +83,24 @@
   #activeFilters .hint2{display:none}
   #activeFilters{margin-block:8px 2px}
 }
+
+/* consent gate: visibly locked action until the box is ticked */
+#consentOk[disabled]{
+  background:linear-gradient(180deg,#3A4A5E,#2A3646)!important;
+  color:#9FB0C4!important;box-shadow:none!important;border-color:#3A4A5E!important;
+  cursor:not-allowed;filter:none;opacity:1
+}
+#consentOk[disabled]::before{content:"🔒\00a0";font-size:.9em}
+#consentTick:not(:checked) ~ .lockhint{color:#B3452F}
+.lockhint{font-size:.78rem;line-height:1.6;margin-top:.5rem;color:#6B7C90}
+
+/* add wizard: on phones the step list collapses to the current step + counter */
+.wsteps .wprog{display:none}
+@media (max-width:760px){
+  .wsteps{grid-auto-flow:row;gap:0;padding:9px 12px;position:relative}
+  .wsteps button{display:none}
+  .wsteps button[aria-current="step"]{display:flex;background:transparent;color:#0A1526;padding:0;font-weight:700;font-size:13px}
+  .wsteps button[aria-current="step"] .n{background:#E0B44A;border-color:#E0B44A;color:#0A1526;font-weight:700}
+  .wsteps .wprog{display:block;position:absolute;inset-inline-end:12px;inset-block-start:50%;transform:translateY(-50%);
+    font-size:11.5px;color:#6B7C90;font-variant-numeric:tabular-nums}
+}
