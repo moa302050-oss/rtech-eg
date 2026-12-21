@@ -909,7 +909,18 @@ function initAdd(){
         +"\nالمساحة: "+D.size+" م² · غرف "+D.beds+" · حمامات "+D.baths
         +"\nصور: "+D.photos.length;
       S.clearDraft();
-      location.href=wa(msg);
+      var st1="تم الاستلام", st2="جاري التواصل", st3="مراجعة الجودة", st4="النشر";
+      body.innerHTML='<div class="wdone">'
+        +'<div class="wdoneic">✓</div>'
+        +'<h2>وصلنا طلبك</h2>'
+        +'<p class="sub">رقم الطلب <b>'+rec.id+'</b>. ده استلام، مش نشر. فريق <span dir="ltr">R-TECH</span> بيراجع البيانات ويكلمك على واتساب، والنشر بيحتاج موافقتك.</p>'
+        +'<ol class="wdsteps"><li class="on">'+st1+'</li><li>'+st2+'</li><li>'+st3+'</li><li>'+st4+'</li></ol>'
+        +'<div class="acts" style="display:flex;gap:10px;flex-wrap:wrap">'
+        +'<a class="btn gold" href="dashboard.html">تابع في لوحة المالك</a>'
+        +'<a class="btn ghost" href="'+wa(msg)+'">افتح واتساب</a></div>'
+        +'<p class="sub" style="font-size:11px;margin-block-start:12px">الطلب اتسجل على الجهاز ده لأن الديمو مالوش سيرفر لسه. في النسخة الحقيقية بيتسجل في قاعدة البيانات بنفس الرقم.</p>'
+        +'</div>';
+      if(stepsEl)stepsEl.innerHTML='';
     }
   });
   render();
