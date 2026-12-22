@@ -1,75 +1,36 @@
 ---
 name: rtech-copy-rules
-description: R-TECH wording rules: Egyptian Arabic voice, banned phrases, claims the product cannot support yet, ownership-review and fee wording that must match the shipped page. Use whenever writing, editing or reviewing any text on the site.
+description: Where R-TECH's wording rules live and when to apply them. The rules themselves are in COPY.md at the repo root — read it before writing, editing or reviewing any text on the site, in a WhatsApp message, or in a form.
 ---
 
 # R-TECH copy rules
 
-## Voice
+**`COPY.md` at the repo root is canonical.** This skill does not repeat it — it says when to read it and what to check afterwards. If the two ever disagree, the live build wins, then `COPY.md`, then this file.
 
-Egyptian Arabic (masri), spoken not formal. Short. Classy. Two to five words per heading. No superlatives, no "فلاحي" wording, no marketing padding.
+Read `COPY.md` in full before you write a headline, a card, a button, a form line, an empty state, an error, or a WhatsApp message.
 
-Every label carries English beside the Arabic — the owner wants the mix on purpose, because some Egyptian users read English. Format: Arabic first, English underneath in `.en` (`direction:ltr`, uppercase, letter-spaced). Never remove the English line, never remove the Arabic.
+## What it owns
 
-## The one hard rule
+- The voice: Egyptian عامية, short, polite, Arabic with the English label underneath.
+- The fee wording, exactly as it ships, and the rule that "zero commission" is always paired with «من المالك».
+- The price rule: always visible, never behind a login or a call.
+- The claims that are banned: «أول منصة», guarantees, 24/7 support, «معتمد», «أفضل», scarcity.
+- The rule that the ownership review is never promised in marketing copy.
+- The rejected-phrasing table: his own corrections, with what to write instead.
+- The honesty labels: the demo notice, «ده استلام، مش نشر», and the sample-data footer line.
 
-No claim may appear that the product cannot do today. Today the site is a static preview: no backend, no accounts, no real listings, no AI matching, no payment, no search that reaches a database.
+## What it does not own
 
-So every capability sentence is either true on the page as it stands, or visibly marked with the wording already shipped:
+- **Composition and the bar**: `rtech-taste` — whether a heading names a thing, whether a page reads as a template.
+- **The design tokens**: `rtech-design-system` and `DESIGN.md` — colours, type, spacing, motion. Copy never invents a value.
+- **The data rules**: `rtech-data-rules` — which numbers may exist at all. If a number is not in the data, no amount of good copy makes it allowed.
 
-- «دي واجهة تجريبية» — on the description-search block.
-- «بيانات تجريبية» / «بيانات تجريبية لحد ما المالك يوثّق الوحدة» — on any unit or price.
-- «نسخة تجريبية» — in the description-search badge «بحث بالوصف (نسخة تجريبية)».
-- «مفيش حساب ولا سيرفر لسه» — on the likes/saves note.
+## Before you call it done
 
-When you add a feature-shaped block, add its own label in the same voice. Do not remove an existing label because it "looks like a caveat".
+Read every line aloud as the client paying 1%, and answer three questions:
 
-## Banned phrases
+1. Is the price there?
+2. Is the fee paired with «من المالك» everywhere it appears?
+3. Is every claim something the product can do today?
 
-- Any promise of AI matching. «ذكاء اصطناعي» may appear only inside the sentence that says there is no AI engine running: «مفيش محرك ذكاء اصطناعي شغال وراها».
-- «ضمان» / «مضمون» in any form — guarantee.
-- «أول منصة» / «الأولى في مصر» unless the exact sentence is tied to zero commission on the owner and nothing else. If in doubt, drop it.
-- «موثّق» as a badge on a unit. Units are «قيد المراجعة» until the review is complete.
-- «معتمد», «أفضل», «رقم ١», «حصري», «فرصة لا تعوض», countdown or scarcity language.
-- «اتصل لمعرفة السعر»، «السعر عند الطلب»، or any wording that withholds a price until a call, a login or an enquiry.
-- Any claim of government or legal verification, escrow, insurance, or "safe payment".
-
-## Ownership review — describe it the way the page does
-
-Approved sentences, use these or a shorter form of them, nothing stronger:
-
-- «كل وحدة بتتراجع ملكيتها قبل ما تتنشر»
-- «كل وحدة بتتراجع قبل النشر»
-- «الوحدة ما تتنشرش قبل مراجعة البيانات والتحقق من صفة مقدم الطلب وملكيته أو تفويضه القانوني»
-
-The review is internal (documents, ownership, a call with the client). Never describe it as a government check, a licence, or a guarantee of title.
-
-## Fees — exact wording
-
-- «0%» — «عمولة المالك» — «لا عمولة ولا رسوم نشر على المالك.»
-- «1%» — «مشتري إعادة البيع» — «من قيمة البيع، مرة واحدة بعد إتمام الصفقة بنجاح.»
-- «½ شهر» — «على المستأجر» — «عمولة تعادل نصف شهر إيجار، تُحصّل مرة واحدة بعد إتمام التعاقد.»
-- The closing line stays: «كل الرسوم بتتحصّل بعد إتمام التعاقد بس، ومفيش أي دفع قبله.»
-
-Never write a fee as payable up front, at viewing, at booking, or "for contact details". The fee figures must match the terms page (`v2/terms.html`, the only one in the repo) word for word in meaning.
-
-## The price is always visible (his decision, 12 December 2026)
-
-Every unit shows its price: the total for a sale, the monthly figure for a rent. On the card, in the unit view, in the share preview, in the WhatsApp message if the code is quoted.
-
-- No "call for price", no "price on request", no price behind a login, no price that appears only after an enquiry.
-- A missing price is a bug, not a tactic. If the owner has not given one, the unit is not published.
-- The same rule for rent, including commercial and hotel units.
-- Never a "starting from", never a range invented from the sample set (`rtech-data-rules`).
-
-This is the opposite of the market's default, where a price is the reward for registering. It is one of the few things a visitor can check in the first second, so it has to be true on every unit.
-
-## Contact
-
-WhatsApp is the only contact path: `wa.me/201092694195`, with the unit code in the prefilled message (`أستفسر عن الوحدة RT-101`). Forms never "submit" — they open WhatsApp with a ready message. Write form buttons that say so: «ابعت الطلب على واتساب».
-
-## Sample data label
-
-The footer sentence is mandatory and stays exactly: «الوحدات المعروضة في هذا النموذج بيانات تجريبية وليست عروضاً حقيقية.»
-
-Never let a sample price read as an offer, never derive a "market average" claim from the sample units, and never publish a real owner's price without their written confirmation.
+Any "no" means the page is not done. Then check the words against the table in `COPY.md` §2 — if the line you wrote looks like the left column, rewrite it as the right column.

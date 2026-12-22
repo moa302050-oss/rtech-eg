@@ -5,8 +5,9 @@ Arabic-first Egyptian real-estate platform. The build that ships is the demo in 
 ## Read in this order
 
 1. `MASTER-PROMPT.md` — how the work is run, the order of the skills, the delivery rules.
-2. `DESIGN.md` — the design system as it actually ships: tokens, components, motion, RTL rules, copy voice, and the seven hard rules. Canonical.
-3. The skills in `.claude/skills/` (see below). Start with `rtech-project-brief`, then the product layer, then whatever the task needs.
+2. `DESIGN.md` — the design system as it actually ships: tokens, components, motion, RTL rules, and the seven hard rules. Canonical.
+3. `COPY.md` — the voice as it actually ships: the numbered rules, the rejected-phrasing table, the exact fee and price wording, and the one-line check. Canonical for every word on the site.
+4. The skills in `.claude/skills/` (see below). Start with `rtech-project-brief`, then the product layer, then whatever the task needs.
 
 ## Skills
 

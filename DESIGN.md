@@ -213,7 +213,7 @@ The two easing curves are the only ones: `cubic-bezier(.22,.61,.36,1)` for anyth
 
 **The Arabic/Latin pairing.** English micro-labels sit above Arabic headings; the brand is «ريتك» with `R-TECH` beneath it; the tagline is English on purpose. Never translate the English away and never drop the Arabic in favour of it.
 
-**The copy voice.** Short Egyptian عامية, polite, second person, no marketing adjectives. It states the fee, the limit and the next step and then stops: «صفر عمولة على المالك», «ده استلام، مش نشر», «الزر بيفتح لما تعلّم على المربع فوق», «مفيش وحدات في المقارنة». It never promises what the system cannot do, and it never uses a competitor's phrasing (Emlikk's «بدون سمسار» is banned outright).
+**The copy voice.** `COPY.md` is canonical for every word; this is the summary. Short Egyptian عامية, polite, second person, no marketing adjectives. It states the fee, the limit and the next step and then stops: «صفر عمولة على المالك», «ده استلام، مش نشر», «الزر بيفتح لما تعلّم على المربع فوق», «مفيش وحدات في المقارنة». It never promises what the system cannot do, and it never uses a competitor's phrasing (Emlikk's «بدون سمسار» is banned outright).
 
 **The honesty rule.** Every number on a card is market data and labelled as such; every screen that is a demo says it is a demo; every limit is written where the limit is, not in a footnote.
 
