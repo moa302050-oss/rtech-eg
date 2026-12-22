@@ -34,12 +34,13 @@ The first run asks you to sign in. Config lives in `~/.codex/config.toml`; guida
 
 ### What it costs (this is the honest part)
 
-**Codex is not free.** Unlike Antigravity's free tier, it needs one of:
+**Codex is included across ChatGPT plans, including Free and Go.** Usage limits vary by plan. Sign in with the ChatGPT account and the CLI works.
 
-- **A ChatGPT plan.** Codex is included in ChatGPT **Plus ($20/month)** and **Pro (from $100/month, tiers at $100/$200/$500)**. The usage allowance is shared between ChatGPT and Codex — on Pro and Business already, rolling out to Plus — so heavy Codex work eats into the same budget as chat, and you top up with credits or wait for the reset.
-- **An API key**, billed per token, with no subscription. Cheaper for occasional use, and it does not touch the ChatGPT allowance.
+- **Codex Cloud is the separate feature** that is not included on Free or Go. It is available to eligible Plus, all Pro tiers, Business, Enterprise, Healthcare and Education accounts, subject to rollout and workspace settings. The local CLI is not affected by that.
+- **API-key use is billed separately** — per token, with no subscription, and it does not touch the ChatGPT allowance.
+- Higher-usage options for individuals and Codex credit plans for business users are on chatgpt.com/pricing.
 
-There is no free tier for the CLI itself. If the goal is "build from the phone without paying", Antigravity's Free plan is the one that does that; Codex is the paid, strongest-model option.
+So the free path exists: a ChatGPT Free account gets the Codex CLI with plan-dependent limits, and Codex Cloud is what a paid plan adds.
 
 ### Gotchas that will bite
 
@@ -61,6 +62,7 @@ There is no free tier for the CLI itself. If the goal is "build from the phone w
 - `AGENTS.md` discovery and the 32 KiB cap: https://learn.chatgpt.com/docs/agent-configuration/agents-md
 - Customization layers: https://learn.chatgpt.com/docs/customization/overview
 - CLI install and sign-in: https://learn.chatgpt.com/docs/codex/cli
+- Plans, Free/Go inclusion, and Codex Cloud availability: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
 - Plans and shared usage: https://openai.com/codex/ and https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits
 
 ---
