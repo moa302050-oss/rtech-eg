@@ -1,5 +1,7 @@
 # Running this repo on DeepSeek Harness (dsh)
 
+> Index of every harness and which file each one reads: [HARNESSES.md](HARNESSES.md).
+
 DeepSeek Harness is DeepSeek's open-source agent harness (`dsh`), built on Cordis with an everything-is-a-plugin architecture. Public preview, MIT licensed. This repo is set up so the **same** skills serve both Claude Code and dsh — there is no second copy to drift.
 
 Verified against the upstream docs on **2026-12-21**. dsh is in developer preview and states there will be compatibility-breaking changes; re-check the two package READMEs below before relying on the paths.

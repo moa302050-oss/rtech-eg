@@ -1,5 +1,7 @@
 # Running this repo on Google Antigravity
 
+> Index of every harness and which file each one reads: [HARNESSES.md](HARNESSES.md).
+
 Antigravity is Google's agentic IDE plus app, CLI, web and mobile. What matters for Mohamed: **Remote Agents run on Google's servers**, so he can work from the Android app with the laptop closed. This repo already fits it — nothing was added to make it work. This file records what it reads, how to open the repo from the phone, and what does not work.
 
 Checked against the official docs on **2026-12-22**.
