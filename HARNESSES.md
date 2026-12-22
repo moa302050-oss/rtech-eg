@@ -4,7 +4,7 @@ One set of skills, four coding agents. This is the index: if you only read one f
 
 | Harness | Instruction file it reads | Skills it reads | Detail |
 | --- | --- | --- | --- |
-| **Claude Code** | `CLAUDE.md` (not present — see the note at the end) | `.claude/skills/<name>/SKILL.md` | `.claude/skills/` is the one real copy |
+| **Claude Code** | `CLAUDE.md` (a pointer — `AGENTS.md` is the source) | `.claude/skills/<name>/SKILL.md` | `.claude/skills/` is the one real copy |
 | **DeepSeek Harness (`dsh`)** | `AGENTS.md` and `CLAUDE.md` | `.agents/skills/<name>/SKILL.md` — `.claude/skills` is **not** scanned | [DEEPSEEK-HARNESS.md](DEEPSEEK-HARNESS.md) |
 | **Google Antigravity** | `AGENTS.md`, `GEMINI.md`, `.agents/rules/*.md` | `.agents/skills/<name>/SKILL.md`, one level deep | [ANTIGRAVITY.md](ANTIGRAVITY.md) |
 | **OpenAI Codex CLI** | `AGENTS.md` (root down to your working directory) | `.agents/skills/<name>/SKILL.md`, from the working directory up to the repo root; symlinks are followed | this file, section 1 |
@@ -67,11 +67,4 @@ There is no free tier for the CLI itself. If the goal is "build from the phone w
 
 ## Note: Claude Code's instruction file
 
-Claude Code reads `CLAUDE.md`. This repo keeps its Claude-side prompt in `MASTER-PROMPT.md` and has no `CLAUDE.md`, so Claude Code gets the skills but not the prompt file unless you point it there. The fix is four lines, not a copy:
-
-```
-CLAUDE.md
-  -> read MASTER-PROMPT.md, then AGENTS.md, then DESIGN.md
-```
-
-Not added here because nothing in this task required it — say the word and it is one commit.
+`AGENTS.md` is the source. `CLAUDE.md` is five lines that point at it, so the two can never drift. One harness reads both files — DeepSeek Harness loads `AGENTS.md` and `CLAUDE.md` and renders a `CLAUDE.md` that duplicates its `AGENTS.md` only once — so a pointer is the safe shape: nothing is said twice, and nothing contradicts.
