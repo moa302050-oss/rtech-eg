@@ -36,3 +36,16 @@ Never use a random image found in a search, a competitor's photo, or a screensho
 ## The sample label travels with the image
 
 Any image inside a unit card, a map card or the property modal is sample data today. It stays under the sample-data rules in `rtech-data-rules`, and the footer sentence stays on every page that shows one.
+
+## The photo gate before a listing goes out
+
+A listing is not published until its photos pass this list. It is a review, not a shoot:
+
+- **Real photos of that unit.** Not a render, not a stock interior, not another unit in the same compound, not a brochure image. If the owner sent a brochure, the listing waits for photos of the actual flat.
+- **No people.** No stock person, no handshake, no family with keys, no agent smiling in the frame.
+- **No other company's mark.** No watermark, no logo, no phone number, no filter text from another platform.
+- **Nothing misleading.** No shot that implies a view, a garden, a roof or a pool the unit does not have. No crop that hides a problem the photo shows.
+- **Enough to judge.** At least the main room, the kitchen, the bathroom, and one exterior or the building. A single photo is a rejected listing, not a thin one.
+- **Orientation and weight.** Landscape 4:3 for cards, under ~120KB after compression, no stretched or rotated frames.
+
+If a photo fails, the answer is «محتاجين صورة أوضح لكذا» — not a note on the listing and not a generated replacement. Generated images are never a unit photo.
