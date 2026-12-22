@@ -5,6 +5,7 @@
   "description": "R-TECH — Arabic-first real-estate platform. Demo build plus the agent skills that drive it.",
   "scripts": {
     "sync-skills": "node scripts/sync-skills.mjs",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "install-skills": "sh scripts/install-skills.sh"
   }
 }
