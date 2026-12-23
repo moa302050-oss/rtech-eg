@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ريتيك · وحدات استلام فوري للبيع والايجار</title>
+<meta name="description" content="ريتيك: وحدات استلام فوري للبيع والايجار، 0% عمولة من المالك، 1% على المشتري، ونص شهر على المستأجر.">
+<meta name="theme-color" content="#061220">
+<link rel="icon" href="img/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="home">
+<div class="app">
+
+  <header class="topbar">
+    <a class="brand13" href="index.html" aria-label="ريتيك — الرئيسية">
+      <img class="mk" src="img/logo-mark.png" alt="شعار ريتيك" width="46" height="41">
+      <span class="rule" aria-hidden="true"></span>
+      <span class="word">R-TECH<small>REAL ESTATE · SMARTER</small></span>
+    </a>
+    <a class="home-btn" href="index.html" aria-label="الرئيسية" data-icon="home"></a>
+  </header>
+
+  <section class="h13">
+    <img class="h13-bg" src="img/hero13-1600.webp"
+         srcset="img/hero13-900.webp 900w, img/hero13-1600.webp 1600w, img/hero13-2400.webp 2400w" sizes="100vw"
+         alt="مجمع سكني حديث وقت الغروب" width="1600" height="1200">
+    <div class="h13-in">
+      <h1 class="h13-t">Resale <span class="amp">&amp;</span> Rent</h1>
+      <div class="h13-sub"><i aria-hidden="true"></i><span>وحدات استلام فوري للبيع والايجار</span><i aria-hidden="true"></i></div>
+
+      <div class="zero">
+        <span class="zero-l">عمولة<br>من المالك</span>
+        <span class="zero-n"><svg class="zero-ring" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="zrg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FBEBBE"/><stop offset=".55" stop-color="#E0B14C"/><stop offset="1" stop-color="#A9761F"/>
+          </linearGradient></defs>
+          <ellipse cx="100" cy="60" rx="94" ry="52" fill="none" stroke="url(#zrg)" stroke-width="8"
+                   stroke-linecap="round" stroke-dasharray="300 260" transform="rotate(-14 100 60)"/>
+        </svg>0<i>%</i></span>
+      </div>
+
+      <div class="fees"><span>المشتري 1%</span><span>المستأجر نص شهر</span></div>
+      <div class="readybar en">Ready to Move <b>·</b> For Rent</div>
+    </div>
+  </section>
+
+  <div class="sectors"><div class="srow" id="tiles"></div></div>
+
+  <nav class="gates" aria-label="نوع التعامل">
+    <a class="gate" href="map.html?deal=sale"><span data-icon="home"></span><b>بيع</b><i class="en">Buy</i></a>
+    <a class="gate on" href="map.html?deal=rent" aria-current="page"><span data-icon="cal"></span><b>إيجار</b><i class="en">Rent</i></a>
+    <a class="gate" href="map.html?deal=invest"><span data-icon="chart"></span><b>استثمار</b><i class="en">Invest</i></a>
+  </nav>
+
+  <form class="s13" id="searchForm" role="search">
+    <span class="pin" data-icon="pin" data-size="18"></span>
+    <input id="kw" type="search" dir="ltr" placeholder="Search area or project..." aria-label="ابحث عن منطقة أو مشروع">
+    <button class="go" type="submit" aria-label="بحث" data-icon="search" data-size="20"></button>
+  </form>
+
+  <section class="sec13">
+    <div class="sec13-h">
+      <h2>عقارات مختارة لك</h2>
+      <a class="all" href="map.html">عرض الكل <span data-icon="chevL" data-size="12"></span></a>
+    </div>
+    <div class="cgrid" id="featured"></div>
+  </section>
+
+  <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
+</div>
+<script src="../demo/data.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
