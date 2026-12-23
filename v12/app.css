@@ -148,7 +148,7 @@ input,select{font:inherit;color:inherit}
 .maplbl{position:absolute;bottom:8px;inset-inline-end:10px;font-size:9px;color:var(--mut2)}
 .pin{fill:var(--gold);stroke:#07101D;stroke-width:1.5}
 .pin.sel{fill:#fff}
-.sheet{margin-block-start:-22px;position:relative;z-index:2}
+.sheet{margin-block-start:10px;position:relative;z-index:2}
 .sheet .pcard{flex:none;width:100%}
 .shotcount{position:absolute;top:8px;inset-inline-end:8px;background:rgba(9,20,33,.8);border-radius:999px;
   font-size:9.5px;padding:3px 9px;color:var(--ink)}
