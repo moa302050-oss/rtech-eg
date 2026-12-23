@@ -188,7 +188,7 @@
       + '<div class="spec"><b dir="ltr">' + u.size + ' m²</b><span>المساحة · Area</span></div>'
       + '</div>'
       + '<div class="panel" style="margin-block-start:12px">'
-      + '<div class="owner"><div class="avatar">' + (u.code.slice(-2)) + '</div>'
+      + '<div class="owner"><div class="avatar">' + I.shield + '</div>'
       + '<div><b>مالك موثّق</b><span>الاسم والرقم بيظهروا بعد التنسيق · Verified Owner</span></div>'
       + '<span class="chev" style="margin-inline-start:auto;color:var(--mut2)">' + I.chev + '</span></div>'
       + '</div>'
@@ -198,16 +198,21 @@
       + '</div>'
       + '<div class="pad">'
       + '<div class="sec-h" style="margin-block-start:18px"><div><span class="en">ABOUT</span><h2>عن الوحدة</h2></div></div>'
-      + '<div class="panel"><p class="mut" style="margin:0;font-size:12px">' + (u.desc || ((u.typeAr || '') + ' بمساحة ' + u.size + ' م² في ' + (u.compound || areaAr(u.area)) + '، ' + (u.furnished ? 'مفروشة' : 'غير مفروشة') + '.')) + '</p>'
+      + '<div class="panel about2"><p class="mut" style="margin:0;font-size:12px">' + (u.desc || ((u.typeAr || '') + ' بمساحة ' + u.size + ' م² في ' + (u.compound || areaAr(u.area)) + '، ' + (u.furnished ? 'مفروشة' : 'غير مفروشة') + '.')) + '</p>'
       + '<div class="mapstrip"><div id="unitMap"></div><a href="map.html?area=' + u.area + '">' + I.pin + ' View on Map</a></div></div>'
       + '<div class="sec-h" style="margin-block-start:20px"><div><span class="en">SIMILAR</span><h2>وحدات قريبة</h2></div><a href="map.html?area=' + u.area + '">الكل</a></div>'
       + '<div class="prow" id="simRow"></div>'
       + '<p class="legal">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</p>'
       + '</div>';
 
-    $('#unitMap').innerHTML = '<svg viewBox="0 0 300 78" aria-hidden="true"><rect width="300" height="78" fill="#0B1A2B"/>'
-      + '<g stroke="#17324C" stroke-width="7" fill="none"><path d="M-10 40h320M110 -10v100M220 -10v100"/></g>'
-      + '<circle cx="150" cy="40" r="6" fill="#D8A94A" stroke="#07101D" stroke-width="2"/></svg>';
+    $('#unitMap').innerHTML = '<svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="#0B1A2B"/>'
+      + '<g fill="#102338"><rect x="18" y="18" width="66" height="40" rx="4"/><rect x="112" y="14" width="52" height="30" rx="4"/>'
+      + '<rect x="196" y="20" width="80" height="44" rx="4"/><rect x="30" y="92" width="58" height="40" rx="4"/>'
+      + '<rect x="120" y="96" width="74" height="34" rx="4"/><rect x="222" y="88" width="52" height="44" rx="4"/></g>'
+      + '<g stroke="#1B3A57" stroke-width="9" fill="none"><path d="M-10 74h320M96 -10v170M186 -10v170"/></g>'
+      + '<g stroke="#26527A" stroke-width="2" fill="none" stroke-dasharray="6 6"><path d="M-10 74h320"/></g>'
+      + '<circle cx="150" cy="74" r="11" fill="rgba(216,169,74,.22)"/>'
+      + '<circle cx="150" cy="74" r="6" fill="#D8A94A" stroke="#07101D" stroke-width="2"/></svg>';
 
     var idx = 0;
     $$('[data-gal]').forEach(function (b) {
@@ -315,13 +320,20 @@
         $$('#aDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       });
     });
-    var types = [];
-    U.forEach(function (u) { if (u.typeAr && types.indexOf(u.typeAr) < 0) types.push(u.typeAr); });
-    $('#aType').innerHTML = '<option value="">اختار النوع</option>' + types.map(function (t) {
-      return '<option value="' + t + '">' + t + ' · ' + (TYPE_EN[t] || t) + '</option>';
+    $('#aType').innerHTML = '<option value="">اختار النوع</option>' + I.sectors.map(function (s) {
+      return '<option value="' + s.key + '">' + s.ar + ' · ' + s.en + '</option>';
     }).join('');
+    var step = 1, stepMax = $$('#aSteps .s').length;
+    function paintSteps() {
+      $$('#aSteps .s').forEach(function (el, i) { el.setAttribute('data-on', i < step ? '1' : '0'); });
+      $('#aNext').textContent = step === stepMax ? 'إرسال الطلب' : 'Next';
+    }
+    paintSteps();
     $('#aNext').addEventListener('click', function () {
-      $('#aNote').textContent = 'ده استلام، مش نشر. الخطوة الجاية بيانات الوحدة، وبعدها بنراجع ونكلمك على واتساب.';
+      if (step < stepMax) { step++; paintSteps(); }
+      $('#aNote').textContent = step === stepMax
+        ? 'ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب.'
+        : 'ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب في الآخر.';
     });
     $('#uploadBtn').addEventListener('click', function () { $('#aFile').click(); });
     $('#aFile').addEventListener('change', function () {

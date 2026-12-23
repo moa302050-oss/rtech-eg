@@ -70,6 +70,7 @@ window.RT_ICONS = (function () {
   I.area = s('<path d="M4 9V4h5M20 15v5h-5"/><path d="M4 4l5 5M20 20l-5-5"/>');
   I.wa = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.8c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.6-1.1.1-.2 0-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.1 5 5 0 0 0 1 2.6 11 11 0 0 0 4.2 3.7c1.6.6 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2z"/></svg>';
   I.sparkle = s('<path d="M12 3.5 13.6 9 19 10.5 13.6 12 12 17.5 10.4 12 5 10.5 10.4 9z"/><path d="M18 16.5 18.7 19l2.3.8-2.3.7-.7 2.5-.7-2.5-2.3-.7 2.3-.8z"/>');
+  I.hot = s('<path d="M4.5 20V6.5A1.5 1.5 0 0 1 6 5h12a1.5 1.5 0 0 1 1.5 1.5V20"/><path d="M3 20h18"/><path d="M8 9h2M14 9h2M8 12.5h2M14 12.5h2"/><path d="M10.2 20v-3.2a1.8 1.8 0 0 1 3.6 0V20"/><path d="M9 5V3.2h6V5"/>');
   I.upload = s('<path d="M12 16V5M8 9l4-4 4 4"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/>');
 
   I.send = s('<path d="M4 12 20.5 4 14 20l-2.4-6.2L4 12z"/>');
@@ -78,6 +79,7 @@ window.RT_ICONS = (function () {
     { key: 'commercial', icon: I.com, en: 'Commercial', ar: 'تجاري' },
     { key: 'admin', icon: I.adm, en: 'Administrative', ar: 'إداري' },
     { key: 'medical', icon: I.med, en: 'Medical', ar: 'طبي' },
+    { key: 'hotel', icon: I.hot, en: 'Hotel', ar: 'فندقي' },
     { key: 'coastal', icon: I.coa, en: 'Coastal', ar: 'ساحلي' },
     { key: 'industrial', icon: I.ind, en: 'Industrial', ar: 'صناعي' },
     { key: 'land', icon: I.land, en: 'Land', ar: 'أراضي' }
