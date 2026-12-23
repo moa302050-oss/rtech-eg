@@ -1,0 +1,397 @@
+/* R-TECH v12 — the nine screens, rendered from the same unit dataset the rest of the site uses. */
+(function () {
+  var I = window.RT_ICONS;
+  var U = (window.RT_UNITS || []).slice();
+  var IMG = '../demo/';
+  var WA = 'https://wa.me/201092694195';
+  var AREA = { capital:'العاصمة الإدارية', mostakbal:'مستقبل سيتي', newcairo:'القاهرة الجديدة', zayed:'الشيخ زايد',
+    october:'6 أكتوبر', coast:'الساحل الشمالي', sokhna:'العين السخنة', obour:'العبور', shorouk:'الشروق' };
+  var AREA_EN = { capital:'New Capital', mostakbal:'Mostakbal City', newcairo:'New Cairo', zayed:'Sheikh Zayed',
+    october:'6th of October', coast:'North Coast', sokhna:'Ain Sokhna', obour:'El Obour', shorouk:'El Shorouk' };
+  var TYPE_EN = { 'شقة':'Apartment', 'محل':'Shop', 'فيلا':'Villa', 'مكتب':'Office', 'عيادة':'Clinic',
+    'أرض':'Land', 'شاليه':'Chalet', 'دوبلكس':'Duplex', 'استوديو':'Studio', 'مخزن':'Warehouse', 'عمارة':'Building' };
+
+  function n(v) { return v == null ? '—' : Number(v).toLocaleString('en-US'); }
+  function areaAr(k) { return AREA[k] || ''; }
+  function areaEn(k) { return AREA_EN[k] || ''; }
+  function typeEn(u) { return TYPE_EN[u.typeAr] || u.typeAr || ''; }
+  function img(u, i) { var a = u.imgs || []; return a[i || 0] ? IMG + a[i || 0] : ''; }
+  function pm2(u) { return u.size && u.price ? Math.round(u.price / u.size) : null; }
+  function per(u) { return u.period === 'monthly' || u.period === 'month' ? '/mo' : ''; }
+  function url(u) { return 'unit.html?code=' + encodeURIComponent(u.code); }
+  function wa(u) {
+    return WA + '?text=' + encodeURIComponent('أستفسر عن الوحدة ' + u.code + ' — ' + (u.typeAr || '') + ' ' + u.size + ' م² في ' + areaAr(u.area) + '.');
+  }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  function fillIcons(root) {
+    $$('[data-icon]', root || document).forEach(function (el) {
+      var k = el.getAttribute('data-icon');
+      if (I[k]) el.innerHTML = (typeof I[k] === 'function' ? I[k](Number(el.getAttribute('data-size')) || 20) : I[k]);
+    });
+  }
+  function vbadge() { return '<span class="vbadge">' + I.shield + 'Verified Owner</span>'; }
+
+  function pcard(u) {
+    return '<a class="pcard" href="' + url(u) + '">'
+      + '<div class="ph">' + (img(u) ? '<img src="' + img(u) + '" width="1000" height="750" loading="lazy" alt="' + (u.typeAr || '') + ' ' + u.size + ' م² في ' + areaAr(u.area) + '">' : '')
+      + vbadge()
+      + '<button class="fav" type="button" aria-pressed="false" aria-label="حفظ الوحدة ' + u.code + '" data-fav="' + u.code + '">' + I.heart + '</button>'
+      + '</div>'
+      + '<div class="pbody">'
+      + '<div class="price">EGP ' + n(u.price) + ' <small>ج.م' + (per(u) ? ' / شهر' : '') + '</small></div>'
+      + '<div class="ptitle">' + (u.typeAr || '') + ' ' + (u.deal === 'rent' ? 'للإيجار' : 'للبيع') + ' · ' + areaAr(u.area) + '</div>'
+      + '<div class="ptitle en" style="font-size:10px;color:var(--mut2)">' + typeEn(u) + ' · ' + areaEn(u.area) + ' · ' + u.size + ' m²</div>'
+      + '<div class="pmeta">'
+      + '<span>' + I.bed + (u.beds || '—') + '</span>'
+      + '<span>' + I.bath + (u.baths || '—') + '</span>'
+      + '<span>' + I.area + u.size + ' m²</span>'
+      + '</div></div></a>';
+  }
+
+  function shell() {
+    $$('[data-logo]').forEach(function (el) {
+      el.innerHTML = '<span class="mark">' + I.mark(24) + '</span>'
+        + '<span class="word">R-TECH<small>REAL ESTATE · SMARTER</small></span>';
+    });
+    var tb = $('.tabbar-in');
+    if (tb) {
+      var page = document.body.getAttribute('data-page');
+      var tab = function (href, icon, label, key) {
+        return '<a class="tab" href="' + href + '"' + (page === key ? ' aria-current="page"' : '') + '>' + I[icon] + '<span>' + label + '</span></a>';
+      };
+      tb.innerHTML = tab('index.html', 'home', 'الرئيسية', 'home')
+        + tab('saved.html', 'heart', 'محفوظات', 'saved')
+        + '<a class="mic" href="assistant.html" aria-label="مساعد ريتيك">' + I.mic + '</a>'
+        + tab('dashboard.html', 'bell', 'تنبيهات', 'dashboard')
+        + tab('profile.html', 'user', 'حسابي', 'profile');
+    }
+    fillIcons();
+  }
+
+  /* ---------------- home ---------------- */
+  function home() {
+    var tabs = $$('#dealSeg button');
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tabs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        var d = b.getAttribute('data-deal');
+        if (d === 'invest') { location.href = 'units.html'; }
+      });
+    });
+    var tiles = $('#tiles');
+    tiles.innerHTML = I.sectors.map(function (s) {
+      return '<a class="tile" href="map.html?sector=' + s.key + '">' + s.icon + '<b class="en">' + s.en + '</b><span>' + s.ar + '</span></a>';
+    }).join('');
+
+    var city = $('#citySel');
+    var areas = [];
+    U.forEach(function (u) { if (u.area && areas.indexOf(u.area) < 0) areas.push(u.area); });
+    city.innerHTML = '<option value="all">All Cities</option>' + areas.map(function (k) {
+      return '<option value="' + k + '">' + areaEn(k) + '</option>';
+    }).join('');
+
+    $('#searchForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = new URLSearchParams();
+      if (city.value !== 'all') q.set('area', city.value);
+      var kw = $('#kw').value.trim();
+      if (kw) q.set('q', kw);
+      var d = $('#dealSeg button[aria-pressed="true"]').getAttribute('data-deal');
+      if (d === 'rent') q.set('deal', 'rent');
+      location.href = 'map.html' + (q.toString() ? '?' + q.toString() : '');
+    });
+
+    var picks = U.filter(function (u) { return u.deal === 'sale' && u.imgs && u.imgs.length; })
+      .sort(function (a, b) { return b.price - a.price; }).slice(0, 6);
+    $('#featured').innerHTML = picks.map(pcard).join('');
+    var land = U.filter(function (u) { return u.sector === 'land'; }).length;
+    var invest = U.filter(function (u) { return u.sector === 'commercial' || u.sector === 'admin'; }).length;
+    var cnt = $('#heroCounts');
+    if (cnt) cnt.textContent = U.length + ' وحدة · ' + areas.length + ' مناطق';
+  }
+
+  /* ---------------- map ---------------- */
+  function mapScreen() {
+    var q = new URLSearchParams(location.search);
+    var deal = q.get('deal') || 'sale';
+    var sector = q.get('sector') || '';
+    var area = q.get('area') || 'all';
+    var out = U.filter(function (u) {
+      if (deal === 'sale' && u.deal !== 'sale') return false;
+      if (deal === 'rent' && u.deal !== 'rent') return false;
+      if (sector && u.sector !== sector) return false;
+      if (area !== 'all' && u.area !== area) return false;
+      return true;
+    });
+    var tabs = $$('#mapTabs button');
+    tabs.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-deal') === deal));
+      b.addEventListener('click', function () {
+        var d = b.getAttribute('data-deal');
+        var nq = new URLSearchParams(location.search);
+        if (d === 'land') { nq.set('sector', 'land'); nq.set('deal', 'sale'); } else { nq.delete('sector'); nq.set('deal', d); }
+        location.search = nq.toString();
+      });
+    });
+    $('#mapCount').textContent = out.length + ' Properties';
+    $('#mapArea').textContent = area === 'all' ? 'كل المناطق' : areaAr(area);
+
+    /* a drawn map, not a tile service: roads, blocks and pins */
+    var pins = [[92, 120], [150, 96], [196, 140], [120, 178], [232, 186], [70, 210], [176, 232], [252, 120], [40, 96]];
+    var svg = '<svg viewBox="0 0 300 280" role="img" aria-label="خريطة توضيحية للوحدات">'
+      + '<rect width="300" height="280" fill="#0A1725"/>'
+      + '<g stroke="#152C45" stroke-width="10" fill="none">'
+      + '<path d="M-10 70H310M-10 190H310M90 -10V290M215 -10V290"/>'
+      + '</g>'
+      + '<g stroke="#1D3B5A" stroke-width="3" fill="none">'
+      + '<path d="M-10 130H310M-10 240H310M40 -10V290M150 -10V290M265 -10V290"/>'
+      + '</g>'
+      + '<path d="M0 250c40-16 60 10 100 0s70-24 110-6 60 4 90-8v44H0z" fill="#0D2136"/>'
+      + '<g fill="#122A42"><rect x="104" y="82" width="42" height="34" rx="3"/><rect x="160" y="150" width="40" height="30" rx="3"/>'
+      + '<rect x="20" y="140" width="46" height="34" rx="3"/><rect x="230" y="200" width="40" height="28" rx="3"/></g>'
+      + pins.map(function (p, i) {
+          return '<g transform="translate(' + p[0] + ',' + p[1] + ')"><path class="pin' + (i === 0 ? ' sel' : '') + '" d="M0 10c0 0 8-7.6 8-14A8 8 0 1 0-8-4c0 6.4 8 14 8 14z" transform="translate(0,0)"/><circle cy="-4" r="2.6" fill="#07101D"/></g>';
+        }).join('')
+      + '</svg>';
+    $('#mapSvg').innerHTML = svg;
+
+    var top = out.slice(0, 3);
+    $('#mapSheet').innerHTML = top.map(pcard).join('');
+    $('#shotCount').textContent = '1/' + (top[0] ? (top[0].imgs || []).length : 0);
+  }
+
+  /* ---------------- unit ---------------- */
+  function unitScreen() {
+    var code = new URLSearchParams(location.search).get('code') || '';
+    var u = U.filter(function (x) { return x.code === code; })[0] || U[0];
+    if (!u) return;
+    var imgs = u.imgs || [];
+    document.title = u.code + ' · ' + (u.typeAr || '') + ' · ريتيك';
+    var fee = u.deal === 'rent' ? 'على المستأجر <b>نص شهر</b> بعد التعاقد' : 'على المشتري <b>1%</b> بعد ما الصفقة تخلص';
+    $('#unitRoot').innerHTML =
+      '<div class="ugrid2">'
+      + '<div class="gal">'
+      + '<img id="galImg" src="' + img(u, 0) + '" width="1000" height="750" alt="' + (u.typeAr || '') + ' ' + u.size + ' م² في ' + areaAr(u.area) + '">'
+      + '<div class="badges">' + vbadge() + '</div>'
+      + '<div class="count" id="galCount">1/' + imgs.length + '</div>'
+      + (imgs.length > 1 ? '<button class="nav prev" type="button" aria-label="السابق" data-gal="-1">' + I.chevL + '</button>'
+        + '<button class="nav next" type="button" aria-label="التالي" data-gal="1">' + I.chev + '</button>' : '')
+      + '</div>'
+      + '<div class="stickycol"><div class="pad">'
+      + '<div class="price" style="font-size:23px;margin-block-start:6px">EGP ' + n(u.price) + ' <small>' + (per(u) ? '/ شهر' : 'ج.م') + '</small></div>'
+      + '<h1 class="utitle">' + (u.typeAr || '') + ' ' + (u.deal === 'rent' ? 'للإيجار' : 'للبيع') + ' — ' + areaAr(u.area) + '</h1>'
+      + '<div class="usub en">' + typeEn(u) + ' for ' + (u.deal === 'rent' ? 'rent' : 'sale') + ' — ' + areaEn(u.area) + '</div>'
+      + '<div class="specrow">'
+      + '<div class="spec"><b>' + (u.beds || '—') + '</b><span>غرف · Beds</span></div>'
+      + '<div class="spec"><b>' + (u.baths || '—') + '</b><span>حمام · Baths</span></div>'
+      + '<div class="spec"><b dir="ltr">' + u.size + ' m²</b><span>المساحة · Area</span></div>'
+      + '</div>'
+      + '<div class="panel" style="margin-block-start:12px">'
+      + '<div class="owner"><div class="avatar">' + (u.code.slice(-2)) + '</div>'
+      + '<div><b>مالك موثّق</b><span>الاسم والرقم بيظهروا بعد التنسيق · Verified Owner</span></div>'
+      + '<span class="chev" style="margin-inline-start:auto;color:var(--mut2)">' + I.chev + '</span></div>'
+      + '</div>'
+      + '<a class="btn-gold btn-block" style="margin-block-start:12px" href="' + wa(u) + '" target="_blank" rel="noopener">' + I.wa + ' تنسيق مع المالك</a>'
+      + '<div class="feesline">الرسوم: ' + fee + ' · مفيش دفع على الموقع</div>'
+      + '</div></div>'
+      + '</div>'
+      + '<div class="pad">'
+      + '<div class="sec-h" style="margin-block-start:18px"><div><span class="en">ABOUT</span><h2>عن الوحدة</h2></div></div>'
+      + '<div class="panel"><p class="mut" style="margin:0;font-size:12px">' + (u.desc || ((u.typeAr || '') + ' بمساحة ' + u.size + ' م² في ' + (u.compound || areaAr(u.area)) + '، ' + (u.furnished ? 'مفروشة' : 'غير مفروشة') + '.')) + '</p>'
+      + '<div class="mapstrip"><div id="unitMap"></div><a href="map.html?area=' + u.area + '">' + I.pin + ' View on Map</a></div></div>'
+      + '<div class="sec-h" style="margin-block-start:20px"><div><span class="en">SIMILAR</span><h2>وحدات قريبة</h2></div><a href="map.html?area=' + u.area + '">الكل</a></div>'
+      + '<div class="prow" id="simRow"></div>'
+      + '<p class="legal">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</p>'
+      + '</div>';
+
+    $('#unitMap').innerHTML = '<svg viewBox="0 0 300 78" aria-hidden="true"><rect width="300" height="78" fill="#0B1A2B"/>'
+      + '<g stroke="#17324C" stroke-width="7" fill="none"><path d="M-10 40h320M110 -10v100M220 -10v100"/></g>'
+      + '<circle cx="150" cy="40" r="6" fill="#D8A94A" stroke="#07101D" stroke-width="2"/></svg>';
+
+    var idx = 0;
+    $$('[data-gal]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        idx = (idx + Number(b.getAttribute('data-gal')) + imgs.length) % imgs.length;
+        $('#galImg').src = img(u, idx);
+        $('#galCount').textContent = (idx + 1) + '/' + imgs.length;
+      });
+    });
+
+    var sim = U.filter(function (x) { return x.code !== u.code && x.area === u.area; }).slice(0, 4);
+    if (sim.length < 2) sim = sim.concat(U.filter(function (x) { return x.code !== u.code && x.area !== u.area; }).slice(0, 3));
+    $('#simRow').innerHTML = sim.map(pcard).join('');
+  }
+
+  /* ---------------- filters ---------------- */
+  function filtersScreen() {
+    var chosen = {};
+    $('#typeGrid').innerHTML = I.sectors.map(function (s) {
+      return '<button class="ftile" type="button" data-sector="' + s.key + '" aria-pressed="false">' + s.icon + '<b class="en">' + s.en + '</b><span>' + s.ar + '</span></button>';
+    }).join('');
+    $$('#typeGrid .ftile').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-sector');
+        var on = b.getAttribute('aria-pressed') === 'true';
+        b.setAttribute('aria-pressed', String(!on));
+        if (on) delete chosen[k]; else chosen[k] = 1;
+      });
+    });
+    var deal = 'sale';
+    $$('#fDeal button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        deal = b.getAttribute('data-deal');
+        $$('#fDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+    var areaSel = $('#fLoc');
+    var areas = [];
+    U.forEach(function (u) { if (u.area && areas.indexOf(u.area) < 0) areas.push(u.area); });
+    areaSel.innerHTML = '<option value="all">كل المناطق</option>' + areas.map(function (k) {
+      return '<option value="' + k + '">' + areaAr(k) + '</option>';
+    }).join('');
+
+    $('#applyFilters').addEventListener('click', function () {
+      var q = new URLSearchParams();
+      q.set('deal', deal);
+      if (areaSel.value !== 'all') q.set('area', areaSel.value);
+      var secs = Object.keys(chosen);
+      if (secs.length === 1) q.set('sector', secs[0]);
+      var min = $('#pMin').value, max = $('#pMax').value;
+      if (min) q.set('min', min);
+      if (max) q.set('max', max);
+      var beds = $('#fBeds button[aria-pressed="true"]');
+      if (beds && beds.getAttribute('data-beds') !== 'any') q.set('beds', beds.getAttribute('data-beds'));
+      location.href = 'map.html?' + q.toString();
+    });
+    $$('#fBeds button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#fBeds button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  }
+
+  /* ---------------- assistant ---------------- */
+  function assistantScreen() {
+    var m = U.filter(function (u) { return u.area === 'newcairo' && (u.beds || 0) >= 3 && u.deal === 'sale' && u.price <= 7000000; })
+      .sort(function (a, b) { return a.price - b.price; });
+    if (!m.length) m = U.filter(function (u) { return u.area === 'newcairo' && u.deal === 'sale'; })
+      .sort(function (a, b) { return a.price - b.price; });
+    var two = m.slice(0, 2);
+    $('#thread').innerHTML =
+      '<div class="bub bot">مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بالمالك.</div>'
+      + '<div class="bub me">عايز شقة 3 غرف في القاهرة الجديدة لحد 7 مليون</div>'
+      + '<div class="bub bot">لقيت <b>' + (m.length || '—') + '</b> وحدة في القاهرة الجديدة. أرخصهم ' + (m[0] ? 'EGP ' + n(m[0].price) : '—') + '.'
+      + '<div style="display:grid;gap:7px;margin-block-start:9px">'
+      + two.map(function (u) {
+          return '<a class="mini" href="' + url(u) + '"><img src="' + img(u) + '" width="56" height="44" loading="lazy" alt="">'
+            + '<div><b>EGP ' + n(u.price) + '</b><span>' + (u.typeAr || '') + ' ' + u.size + ' م² · ' + (u.compound || areaAr(u.area)) + '</span></div></a>';
+        }).join('')
+      + '</div></div>'
+      + '<div class="bub bot">تحب أفلتر أكتر؟ السعر، المساحة، أو الاستلام؟</div>';
+
+    var form = $('#chatForm');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('#chatText').value.trim();
+      if (!v) return;
+      $('#thread').insertAdjacentHTML('beforeend', '<div class="bub me">' + v.replace(/[<>&]/g, '') + '</div>');
+      $('#chatText').value = '';
+      $('#thread').insertAdjacentHTML('beforeend',
+        '<div class="bub bot">ده عرض للشكل في الديمو. المساعد الحقيقي لسه مش متوصل — بنجهزه على نفس البيانات.</div>');
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    $$('#chatSugg button').forEach(function (b) {
+      b.addEventListener('click', function () { $('#chatText').value = b.textContent; form.dispatchEvent(new Event('submit')); });
+    });
+  }
+
+  /* ---------------- add property ---------------- */
+  function addScreen() {
+    var deal = 'sale';
+    $$('#aDeal button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        deal = b.getAttribute('data-deal');
+        $$('#aDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+    var types = [];
+    U.forEach(function (u) { if (u.typeAr && types.indexOf(u.typeAr) < 0) types.push(u.typeAr); });
+    $('#aType').innerHTML = '<option value="">اختار النوع</option>' + types.map(function (t) {
+      return '<option value="' + t + '">' + t + ' · ' + (TYPE_EN[t] || t) + '</option>';
+    }).join('');
+    $('#aNext').addEventListener('click', function () {
+      $('#aNote').textContent = 'ده استلام، مش نشر. الخطوة الجاية بيانات الوحدة، وبعدها بنراجع ونكلمك على واتساب.';
+    });
+    $('#uploadBtn').addEventListener('click', function () { $('#aFile').click(); });
+    $('#aFile').addEventListener('change', function () {
+      var c = $('#aFile').files.length;
+      $('#uploadHint').textContent = c ? (c + ' صورة جاهزة للرفع') : 'اسحب الصور أو اختار من الجهاز';
+    });
+  }
+
+  /* ---------------- dashboard ---------------- */
+  function dashboardScreen() {
+    var mine = U.slice(0, 3);
+    var states = [['on', 'منشور'], ['rev', 'قيد المراجعة'], ['', 'مسودة']];
+    $('#myList').innerHTML = mine.map(function (u, i) {
+      var st = states[i % states.length];
+      return '<a class="lrow" href="' + url(u) + '">' + (img(u) ? '<img src="' + img(u) + '" width="58" height="46" loading="lazy" alt="">' : '')
+        + '<div><h4>' + (u.typeAr || '') + ' ' + u.size + ' م² · ' + areaAr(u.area) + '</h4>'
+        + '<p>EGP ' + n(u.price) + ' · ' + (u.imgs || []).length + ' صور</p></div>'
+        + '<span class="pill ' + st[0] + '" style="margin-inline-start:auto">' + st[1] + '</span></a>';
+    }).join('');
+  }
+
+  /* ---------------- saved ---------------- */
+  function savedScreen() {
+    var grid = $('#savedGrid');
+    var picks = U.filter(function (u) { return u.deal === 'sale' && u.imgs && u.imgs.length; }).slice(2, 6);
+    grid.innerHTML = picks.map(pcard).join('');
+    $$('#savedTabs button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('#savedTabs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        var searches = b.getAttribute('data-tab') === 'searches';
+        grid.hidden = searches;
+        $('#savedEmpty').hidden = !searches;
+      });
+    });
+  }
+
+  /* ---------------- profile ---------------- */
+  function profileScreen() {
+    var sw = $('#notifSwitch');
+    if (sw) sw.addEventListener('click', function () {
+      sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest ? e.target.closest('[data-fav]') : null;
+    if (!f) return;
+    e.preventDefault();
+    f.setAttribute('aria-pressed', String(f.getAttribute('aria-pressed') !== 'true'));
+  });
+
+  function parallax() {
+    var im = document.querySelector('.hero');
+    if (!im || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        var y = Math.min(window.scrollY, 420);
+        im.style.backgroundPositionY = (44 - y * 0.03).toFixed(1) + '%';
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
+  shell();
+  var page = document.body.getAttribute('data-page');
+  ({ home: home, map: mapScreen, unit: unitScreen, filters: filtersScreen, assistant: assistantScreen,
+     add: addScreen, dashboard: dashboardScreen, saved: savedScreen, profile: profileScreen }[page] || function () {})();
+  parallax();
+})();
