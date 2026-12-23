@@ -1,0 +1,111 @@
+/* Demo-only styles. The product skin lives in v10.css + v11.css. */
+.opsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block-end:14px}
+.opsbar .role{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;
+  font:600 12.5px var(--disp);color:var(--ink2);cursor:pointer}
+.opsbar .role[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.opsnote{background:#FFF8E6;border:1px solid #EBD9A6;color:#6B5518;border-radius:12px;
+  padding:10px 13px;font-size:12px;line-height:1.8;margin-block-end:16px}
+.opstable{width:100%;border-collapse:separate;border-spacing:0;background:#fff;
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:12.5px}
+.opstable th{background:#F7FAFC;color:var(--mut2);font-weight:600;text-align:start;padding:10px 12px;
+  border-block-end:1px solid var(--line);white-space:nowrap}
+.opstable td{padding:11px 12px;border-block-end:1px solid var(--line2);vertical-align:middle}
+.opstable tr:last-child td{border-block-end:0}
+.opstable .code{font-weight:700;color:var(--ink);white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st.received{background:#E8F1FB;color:#1D4E7A}
+.st.contacting{background:#FFF3D6;color:#7A5A12}
+.st.confirmed{background:#E6F5EE;color:#1C6B47}
+.st.published{background:#E3F3E9;color:#14603C}
+.st.rejected{background:#FBE9E9;color:#8A2B2B}
+.opsact{display:flex;gap:6px;flex-wrap:wrap}
+.opsact button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;
+  font:600 11.5px var(--disp);color:var(--ink2);cursor:pointer}
+.opsact button.ok{border-color:#9FD3B8;color:#14603C}
+.opsact button.warn{border-color:#E6C98A;color:#7A5A12}
+.opsact button.bad{border-color:#E7B4B4;color:#8A2B2B}
+.opsact button:disabled{opacity:.45;cursor:not-allowed}
+.checklist{display:grid;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.checklist label{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--ink2);
+  line-height:1.7;cursor:pointer}
+.checklist input{margin-block-start:3px;accent-color:#14603C}
+.locked{background:#0A1526;color:#fff;border-radius:14px;padding:18px}
+.locked b{display:block;font-family:var(--disp);font-size:15px;margin-block-end:6px}
+.locked p{font-size:12px;color:rgba(255,255,255,.7);line-height:1.9;margin:0 0 10px}
+.locked .btn{background:var(--gold);color:var(--navy);font-weight:700}
+.opsgrid{display:grid;gap:14px}
+@media(min-width:900px){.opsgrid{grid-template-columns:1.5fr 1fr;align-items:start}}
+
+.opsgrid>div{min-width:0}
+.opstable{min-width:600px}
+@media(max-width:899px){.opsgrid{grid-template-columns:1fr}}
+
+@media(max-width:899px){
+  .opstable{min-width:0;border:0;background:transparent}
+  .opstable thead{display:none}
+  .opstable,.opstable tbody,.opstable tr,.opstable td{display:block;width:100%}
+  .opstable tr{border:1px solid var(--line);border-radius:12px;background:#fff;
+    padding:10px 12px;margin-block-end:10px}
+  .opstable td{border:0;padding:3px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .opstable td::before{content:attr(data-l);color:var(--mut2);font-size:10.5px;font-weight:600}
+  .opstable td[data-l="إجراء"]{display:block;padding-block-start:8px;margin-block-start:6px;
+    border-block-start:1px solid var(--line2)}
+  .opstable td[data-l="إجراء"]::before{display:none}
+  .opsact{width:100%}
+  .opsact button{flex:1 1 auto;padding:7px 6px;font-size:11px}
+}
+
+.wdone{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.wdoneic{width:52px;height:52px;border-radius:50%;background:#E3F3E9;color:#14603C;display:grid;
+  place-items:center;font-size:24px;margin:0 auto 12px}
+.wdone h2{font-family:var(--disp);font-size:20px;margin:0 0 8px;color:var(--ink)}
+.wdone .sub{max-width:52ch;margin:0 auto 16px}
+.wdsteps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px;counter-reset:s;flex-wrap:wrap;justify-content:center}
+.wdsteps li{font-size:11.5px;padding:7px 12px;border-radius:999px;background:#F2F5F9;color:var(--mut);
+  border:1px solid var(--line)}
+.wdsteps li.on{background:#E3F3E9;color:#14603C;border-color:#BFE3CE;font-weight:700}
+
+@media(max-width:520px){
+  .dtabs{flex-wrap:nowrap;overflow-x:auto}
+  .dtabs .btn{white-space:nowrap;font-size:12px;padding:0 11px;flex:none}
+}
+
+#activeFilters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-block:10px 4px}
+.fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);border-radius:999px;padding:6px 10px;font:600 11.5px var(--disp);cursor:pointer}
+.fchip:hover{border-color:var(--gold)}
+.fchip svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;opacity:.6}
+.fchip.all{background:#F2F5F9;color:var(--mut);border-style:dashed}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media(max-width:520px){
+  #activeFilters .hint2{display:none}
+  #activeFilters{margin-block:8px 2px}
+}
+
+/* consent gate: visibly locked action until the box is ticked */
+#consentOk[disabled]{
+  background:linear-gradient(180deg,#3A4A5E,#2A3646)!important;
+  color:#9FB0C4!important;box-shadow:none!important;border-color:#3A4A5E!important;
+  cursor:not-allowed;filter:none;opacity:1
+}
+#consentOk[disabled]::before{content:"🔒\00a0";font-size:.9em}
+#consentTick:not(:checked) ~ .lockhint{color:#B3452F}
+.lockhint{font-size:.78rem;line-height:1.6;margin-top:.5rem;color:#6B7C90}
+
+/* add wizard: on phones the step list collapses to the current step + counter */
+.wsteps .wprog{display:none}
+@media (max-width:760px){
+  .wsteps{grid-auto-flow:row;gap:0;padding:9px 12px;position:relative}
+  .wsteps button{display:none}
+  .wsteps button[aria-current="step"]{display:flex;background:transparent;color:#0A1526;padding:0;font-weight:700;font-size:13px}
+  .wsteps button[aria-current="step"] .n{background:#E0B44A;border-color:#E0B44A;color:#0A1526;font-weight:700}
+  .wsteps .wprog{display:block;position:absolute;inset-inline-end:12px;inset-block-start:50%;transform:translateY(-50%);
+    font-size:11.5px;color:#6B7C90;font-variant-numeric:tabular-nums}
+}
+
+/* unit actions: icons big enough to read at 1x */
+.uacts .ibtn svg{width:20px;height:20px;stroke-width:1.9}
+.uacts #uCmp[aria-pressed="true"]{color:#0E7C86;border-color:#9ED8DF;background:#EAF7F9}
+.uacts #uCmp[aria-pressed="true"] svg{fill:none}

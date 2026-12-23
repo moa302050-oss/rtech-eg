@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوحدات | ريتيك</title>
+<meta name="description" content="ابحث في وحدات ريتيك: فلتر بالمنطقة والسعر والمساحة والغرف، وشوف النتائج على الخريطة.">
+<meta name="theme-color" content="#0A1526">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E0B44A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%230A1526' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v10.css">
+<link rel="stylesheet" href="v11.css">
+<link rel="stylesheet" href="demo.css">
+<style id="afab-off">/* results page: keep cards clear of the floating assistant */
+@media (max-width:1000px){.afab{display:none!important}}</style>
+<link rel="stylesheet" href="motion.css">
+</head>
+<body data-page="units">
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header id="hdr"></header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumb" aria-label="مسار">
+      <a href="index.html">الرئيسية</a>
+      <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+      <span>الوحدات</span>
+    </nav>
+
+    <div class="sechead" style="margin-block-end:10px">
+      <div class="k"><h1 id="rhead" style="font-size:clamp(20px,3vw,28px)">وحدات للبيع</h1>
+        <span class="count" id="rcount">—</span></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="viewtog" role="group" aria-label="طريقة العرض">
+          <button type="button" id="vlist" aria-pressed="true">قائمة</button>
+          <button type="button" id="vmap" aria-pressed="false">خريطة</button>
+        </div>
+        <button class="btn ghost sm mobonly" type="button" id="fopen">فلتر</button>
+        <label for="fsort" style="font-size:11.5px;color:var(--mut)">ترتيب</label>
+        <select id="fsort" class="fsel" style="width:auto;height:38px">
+          <option value="new">الأحدث</option>
+          <option value="price-asc">السعر الأقل</option>
+          <option value="price-desc">السعر الأعلى</option>
+          <option value="size">المساحة الأكبر</option>
+          <option value="pm2">سعر المتر الأقل</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="slayout">
+      <aside class="frail" id="filters" aria-label="الفلاتر">
+        <div class="fgroup">
+          <h4>العملية</h4>
+          <div class="chips">
+            <button class="chip" type="button" data-deal="sale" aria-pressed="true">بيع</button>
+            <button class="chip" type="button" data-deal="rent" aria-pressed="false">إيجار</button>
+          </div>
+        </div>
+        <div class="fgroup">
+          <h4>المنطقة</h4>
+          <select id="farea" class="fsel">
+            <option value="all">كل المناطق</option>
+            <option value="capital">العاصمة الإدارية</option><option value="mostakbal">مستقبل سيتي</option>
+            <option value="newcairo">القاهرة الجديدة</option><option value="zayed">الشيخ زايد</option>
+            <option value="october">6 أكتوبر</option><option value="coast">الساحل الشمالي</option>
+            <option value="sokhna">العين السخنة</option><option value="obour">العبور</option><option value="shorouk">الشروق</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <h4>نوع العقار</h4>
+          <div class="chips">
+            <button class="chip" type="button" data-sector="all" aria-pressed="true">الكل</button>
+            <button class="chip" type="button" data-sector="residential" aria-pressed="false">سكني</button>
+            <button class="chip" type="button" data-sector="commercial" aria-pressed="false">تجاري</button>
+            <button class="chip" type="button" data-sector="admin" aria-pressed="false">إداري</button>
+            <button class="chip" type="button" data-sector="medical" aria-pressed="false">طبي</button>
+            <button class="chip" type="button" data-sector="hotel" aria-pressed="false">فندقي</button>
+            <button class="chip" type="button" data-sector="coastal" aria-pressed="false">ساحلي</button>
+            <button class="chip" type="button" data-sector="industrial" aria-pressed="false">صناعي</button>
+            <button class="chip" type="button" data-sector="land" aria-pressed="false">أراضي</button>
+          </div>
+        </div>
+        <div class="fgroup">
+          <h4>السعر (ج.م)</h4>
+          <div class="range">
+            <input id="pmin" type="number" inputmode="numeric" placeholder="من" min="0">
+            <span>—</span>
+            <input id="pmax" type="number" inputmode="numeric" placeholder="لحد" min="0">
+          </div>
+        </div>
+        <div class="fgroup">
+          <h4>المساحة (م²)</h4>
+          <div class="range">
+            <input id="smin" type="number" inputmode="numeric" placeholder="من" min="0">
+            <span>—</span>
+            <input id="smax" type="number" inputmode="numeric" placeholder="لحد" min="0">
+          </div>
+        </div>
+        <div class="fgroup">
+          <h4>الغرف</h4>
+          <div class="chips">
+            <button class="chip" type="button" data-beds="" aria-pressed="true">الكل</button>
+            <button class="chip" type="button" data-beds="1" aria-pressed="false">1+</button>
+            <button class="chip" type="button" data-beds="2" aria-pressed="false">2+</button>
+            <button class="chip" type="button" data-beds="3" aria-pressed="false">3+</button>
+            <button class="chip" type="button" data-beds="4" aria-pressed="false">4+</button>
+          </div>
+        </div>
+        <div class="fgroup">
+          <h4>الحمامات</h4>
+          <div class="chips">
+            <button class="chip" type="button" data-baths="" aria-pressed="true">الكل</button>
+            <button class="chip" type="button" data-baths="1" aria-pressed="false">1+</button>
+            <button class="chip" type="button" data-baths="2" aria-pressed="false">2+</button>
+            <button class="chip" type="button" data-baths="3" aria-pressed="false">3+</button>
+          </div>
+        </div>
+        <div class="fgroup">
+          <h4>الفرش</h4>
+          <div class="chips">
+            <button class="chip" type="button" data-furn="" aria-pressed="true">الكل</button>
+            <button class="chip" type="button" data-furn="yes" aria-pressed="false">مفروش</button>
+            <button class="chip" type="button" data-furn="no" aria-pressed="false">غير مفروش</button>
+          </div>
+        </div>
+        <div class="fgroup">
+          <h4>المرافق والتشطيب</h4>
+          <p class="hint2">المرافق والتشطيب مش متاحة لكل الوحدات لسه، فمش بنفلتر بحاجة مش عندنا. بنسأل المالك عليها قبل المعاينة.</p>
+        </div>
+        <div class="fgroup" style="display:grid;gap:7px">
+          <button class="btn ghost sm" type="button" id="fsave">احفظ البحث</button>
+          <button class="btn ghost sm" type="button" id="fclear">مسح الكل</button>
+        </div>
+      </aside>
+
+      <div>
+        <div class="fbar">
+          <span class="fcount" id="fcount"></span>
+          <div id="activeFilters"></div>
+        </div>
+        <div class="rgrid" id="rgrid">
+          <div id="resultsWrap">
+            <div class="rrows" id="results"></div>
+            <p class="sub" style="margin-block-start:14px;font-size:11.5px">أسعار طلب من السوق، ومعاها سعر المتر وتاريخ آخر تحديث. البيانات مش موثقة من ريتيك.</p>
+          </div>
+          <div class="mapcol" id="mapcol">
+            <div class="mappanel">
+              <div class="mh"><b>الخريطة</b><span>اضغط على منطقة</span></div>
+              <div data-mapwrap id="mapPanel"></div>
+              <div class="maplist" id="maplist"></div>
+              <p class="mapnote">خريطة توضيحية للمناطق، مش مقياس جغرافي.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="sheet" id="fsheet" data-open="false" role="dialog" aria-label="الفلاتر">
+  <div class="bd"></div>
+  <div class="pn">
+    <div class="pnh"><b>الفلاتر</b><button class="xbtn" type="button" id="fclose" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="pnc" id="fsheetBody"></div>
+    <div class="pnf"><button class="btn" type="button" id="fapply">شوف النتائج</button></div>
+  </div>
+</div>
+
+<footer id="ftr"></footer>
+<nav id="tabbar" aria-label="تنقل سريع"></nav>
+<script src="data.js"></script>
+<script src="v10.js"></script>
+<script src="v11.js"></script>
+<script>
+(function(){
+  var apply=document.getElementById("fapply"),close=document.getElementById("fclose");
+  if(apply)apply.addEventListener("click",function(){if(close)close.click();});
+  var vl=document.getElementById("vlist"),vm=document.getElementById("vmap"),rg=document.getElementById("rgrid");
+  if(vl&&vm&&rg){
+    vl.addEventListener("click",function(){rg.classList.remove("mapview");});
+    vm.addEventListener("click",function(){rg.classList.add("mapview");});
+  }
+})();
+</script>
+<script src="motion.js" defer></script>
+<script src="supa.js"></script>
+</body>
+</html>
