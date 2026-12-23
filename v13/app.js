@@ -15,7 +15,12 @@
   function areaAr(k) { return AREA[k] || ''; }
   function areaEn(k) { return AREA_EN[k] || ''; }
   function typeEn(u) { return TYPE_EN[u.typeAr] || u.typeAr || ''; }
-  function img(u, i) { var a = u.imgs || []; return a[i || 0] ? IMG + a[i || 0] : ''; }
+  /* v13 photo overrides: a few demo units get a better first frame in v13 only,
+     the shared demo/img/u files are left untouched for v12 */
+  var PHOTO_FIX = { 'RT-237': 'img/u/RT-237-1.webp', 'RT-203': 'img/u/RT-203-1.webp' };
+  function img(u, i) { var a = u.imgs || [];
+    if (!i && u && PHOTO_FIX[u.code]) return PHOTO_FIX[u.code];
+    return a[i || 0] ? IMG + a[i || 0] : ''; }
   function pm2(u) { return u.size && u.price ? Math.round(u.price / u.size) : null; }
   function per(u) { return u.period === 'monthly' || u.period === 'month' ? '/mo' : ''; }
   function url(u) { return 'unit.html?code=' + encodeURIComponent(u.code); }
@@ -144,24 +149,46 @@
         location.search = nq.toString();
       });
     });
-    $('#mapCount').textContent = out.length + ' Properties';
+    $('#mapCount').textContent = out.length + ' وحدة · Properties';
     $('#mapArea').textContent = area === 'all' ? 'كل المناطق' : areaAr(area);
 
-    /* a drawn map, not a tile service: roads, blocks and pins */
-    var pins = [[92, 120], [150, 96], [196, 140], [120, 178], [232, 186], [70, 210], [176, 232], [252, 120], [40, 96]];
+    /* a drawn map, not a tile service: his palette, blocks, arterials, ring road, pins */
+    var pins = [[92, 118], [150, 96], [196, 140], [120, 178], [232, 186], [70, 210], [176, 232], [252, 120], [40, 96]];
+    var seed = 7;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    var blocks = '';
+    for (var gy = 0; gy < 10; gy++) {
+      for (var gx = 0; gx < 12; gx++) {
+        var bx = gx * 25 + 3, by = gy * 25 + 3, k = rnd();
+        if (by > 232 || k < 0.18) continue;
+        blocks += '<rect x="' + bx + '" y="' + by + '" width="' + (19 - (k > 0.82 ? 7 : 0)) + '" height="' + (19 - (k > 0.72 ? 6 : 0))
+          + '" rx="2.2" fill="#0E2136" opacity="' + (0.5 + k * 0.4).toFixed(2) + '"/>';
+      }
+    }
+    var labels = [['التجمع الأول', 152, 62], ['بيت الوطن', 66, 152], ['القاهرة الجديدة', 208, 206], ['الرحاب', 44, 44]];
     var svg = '<svg viewBox="0 0 300 280" role="img" aria-label="خريطة توضيحية للوحدات">'
-      + '<rect width="300" height="280" fill="#0A1725"/>'
-      + '<g stroke="#152C45" stroke-width="10" fill="none">'
-      + '<path d="M-10 70H310M-10 190H310M90 -10V290M215 -10V290"/>'
-      + '</g>'
-      + '<g stroke="#1D3B5A" stroke-width="3" fill="none">'
-      + '<path d="M-10 130H310M-10 240H310M40 -10V290M150 -10V290M265 -10V290"/>'
-      + '</g>'
-      + '<path d="M0 250c40-16 60 10 100 0s70-24 110-6 60 4 90-8v44H0z" fill="#0D2136"/>'
-      + '<g fill="#122A42"><rect x="104" y="82" width="42" height="34" rx="3"/><rect x="160" y="150" width="40" height="30" rx="3"/>'
-      + '<rect x="20" y="140" width="46" height="34" rx="3"/><rect x="230" y="200" width="40" height="28" rx="3"/></g>'
+      + '<defs>'
+      + '<radialGradient id="mg" cx="45%" cy="32%" r="78%"><stop offset="0" stop-color="#102338"/><stop offset="1" stop-color="#07101B"/></radialGradient>'
+      + '<linearGradient id="mw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C2C46"/><stop offset="1" stop-color="#092033"/></linearGradient>'
+      + '<filter id="pg" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3.2"/></filter>'
+      + '</defs>'
+      + '<rect width="300" height="280" fill="url(#mg)"/>'
+      + '<path d="M198 24c24-6 46 4 48 22s-14 30-36 28-32-14-30-28 6-19 18-22z" fill="#0D2A24" opacity=".8"/>'
+      + '<path d="M20 190c20-8 36 0 40 12s-6 24-26 22-28-10-26-20 6-11 12-14z" fill="#0D2A24" opacity=".65"/>'
+      + blocks
+      + '<g stroke="#1B3A57" stroke-width="1" opacity=".55"><path d="M0 75H300M0 125H300M0 175H300M0 225H300M25 0V250M75 0V250M125 0V250M175 0V250M225 0V250M275 0V250"/></g>'
+      + '<g stroke="#20445F" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"><path d="M-8 108H308"/><path d="M112 -8V252"/></g>'
+      + '<ellipse cx="150" cy="140" rx="118" ry="104" fill="none" stroke="#1E4463" stroke-width="4" stroke-dasharray="7 5" opacity=".7"/>'
+      + '<path d="M-10 250c40-16 60 10 100 0s70-24 110-6 60 4 90-8v50H-10z" fill="url(#mw)"/>'
+      + '<path d="M-10 250c40-16 60 10 100 0s70-24 110-6 60 4 90-8" fill="none" stroke="#1B4E75" stroke-width="1.2"/>'
+      + labels.map(function (l) {
+          return '<text x="' + l[1] + '" y="' + l[2] + '" text-anchor="middle" font-size="7.5" fill="#7E97B0" opacity=".85" font-family="Alexandria,system-ui,sans-serif">' + l[0] + '</text>';
+        }).join('')
       + pins.map(function (p, i) {
-          return '<g transform="translate(' + p[0] + ',' + p[1] + ')"><path class="pin' + (i === 0 ? ' sel' : '') + '" d="M0 10c0 0 8-7.6 8-14A8 8 0 1 0-8-4c0 6.4 8 14 8 14z" transform="translate(0,0)"/><circle cy="-4" r="2.6" fill="#07101D"/></g>';
+          return '<g transform="translate(' + p[0] + ',' + p[1] + ')">'
+            + '<circle cy="-4" r="10" fill="#E6B94F" opacity=".16" filter="url(#pg)"/>'
+            + '<path class="pin' + (i === 0 ? ' sel' : '') + '" d="M0 10c0 0 8-7.6 8-14A8 8 0 1 0-8-4c0 6.4 8 14 8 14z"/>'
+            + '<circle cy="-4" r="2.6" fill="#07101D"/></g>';
         }).join('')
       + '</svg>';
     $('#mapSvg').innerHTML = svg;
@@ -192,9 +219,9 @@
       + '<div class="price" style="font-size:23px;margin-block-start:6px">' + priceTxt(u) + '</div>'
       + '<h1 class="utitle">' + (u.typeAr || '') + ' ' + (u.deal === 'rent' ? 'للإيجار' : 'للبيع') + ' — ' + areaAr(u.area) + '</h1>'
       + '<div class="usub en">' + typeEn(u) + ' for ' + (u.deal === 'rent' ? 'rent' : 'sale') + ' — ' + areaEn(u.area) + '</div>'
-      + '<div class="specrow">'
-      + '<div class="spec"><b>' + (u.beds || '—') + '</b><span>غرف · Beds</span></div>'
-      + '<div class="spec"><b>' + (u.baths || '—') + '</b><span>حمام · Baths</span></div>'
+      + '<div class="specrow' + (u.sector === 'residential' ? '' : ' one') + '">'
+      + (u.sector === 'residential' ? '<div class="spec"><b>' + (u.beds || '—') + '</b><span>غرف · Beds</span></div>'
+        + '<div class="spec"><b>' + (u.baths || '—') + '</b><span>حمام · Baths</span></div>' : '')
       + '<div class="spec"><b dir="ltr">' + u.size + ' m²</b><span>المساحة · Area</span></div>'
       + '</div>'
       + '<div class="panel" style="margin-block-start:12px">'

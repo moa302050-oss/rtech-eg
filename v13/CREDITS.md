@@ -11,6 +11,17 @@ horizontal gradient sampled from the crop's own top row
 
 No stock photography is used on the home screen.
 
+### Two card photos replaced in v13
+
+Two demo units had a weak first frame (an empty apartment, and a flat with a TV on). Their first photo is overridden in v13 only; `../demo/img/u` is untouched so v12 keeps its own frames.
+
+| File | Photo | Photographer | Source | Licence | Original size |
+| --- | --- | --- | --- | --- | --- |
+| `img/u/RT-237-1.webp` | Bright Modern Living Room Interior with Natural Light | Curtis Adams / Pexels | https://www.pexels.com/photo/bright-modern-living-room-interior-with-natural-light-36777853/ | Pexels License | 8000 × 5336 |
+| `img/u/RT-203-1.webp` | A Living Room in an Apartment | Alan Antony / Pexels | https://www.pexels.com/photo/a-living-room-in-an-apartment-18470953/ | Pexels License | 6992 × 4658 |
+
+Both cropped to 4:3 at 1200 × 900, WebP q82, small contrast and saturation lift.
+
 Unit photos on the cards and on the unit page are the project's own listing
 photos (`../demo/img/u/*.webp`), not stock.
 

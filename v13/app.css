@@ -452,7 +452,7 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
 .st svg{width:19px;height:19px;color:var(--v13-gold);flex:0 0 19px}
 .st b{font-family:var(--fd);font-weight:600;font-size:8.5px;line-height:1.1;color:#fff;white-space:nowrap}
 .st span{font-family:'Poppins',var(--fd);font-size:6.4px;line-height:1.15;color:var(--v13-mut);letter-spacing:-.01em;max-width:100%;overflow:hidden}
-@media (max-width:399px){.st span{display:none}.st{padding:9px 2px 8px}.st b{font-size:9px}}
+@media (max-width:399px){.sectors{padding-inline:8px}.st{padding:7px 0 6px}.st b{font-size:8.6px}.st span{font-size:5px;letter-spacing:-.035em;overflow:visible;white-space:nowrap}}
 .st:active{background:rgba(230,185,79,.1)}
 
 /* three gates, the middle one live */
@@ -598,6 +598,9 @@ body[data-page="filters"] .pad.page{padding-block-end:12px}
 body[data-page="filters"] .fgrid .ftile{min-height:66px;padding:8px 4px}
 body[data-page="filters"] .sec-h{margin-block-start:12px!important}
 body[data-page="filters"] .field{margin-block-end:0}
-#applyFilters{position:fixed;left:16px;right:16px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:45;
-  box-shadow:0 12px 28px rgba(2,7,15,.6)}
-body[data-page="filters"] .pad.page{padding-block-end:150px}
+#applyFilters{box-shadow:0 10px 24px rgba(2,7,15,.5)}
+body[data-page="filters"] .pad.page{padding-block-end:130px}
+
+/* unit page: non-residential units show area only */
+.specrow.one{grid-template-columns:1fr}
+.chip i{font-style:normal;font-family:'Poppins',var(--fd);font-size:9px;opacity:.72;margin-inline-start:2px}
