@@ -39,12 +39,12 @@
       + '<button class="fav" type="button" aria-pressed="false" aria-label="حفظ الوحدة ' + u.code + '" data-fav="' + u.code + '">' + I.heart + '</button>'
       + '</div>'
       + '<div class="pbody">'
-      + '<div class="price">EGP ' + n(u.price) + ' <small>ج.م' + (per(u) ? ' / شهر' : '') + '</small></div>'
+      + '<div class="price">EGP ' + n(u.price) + (per(u) ? ' <small>/ شهر</small>' : '') + '</div>'
       + '<div class="ptitle">' + (u.typeAr || '') + ' ' + (u.deal === 'rent' ? 'للإيجار' : 'للبيع') + ' · ' + areaAr(u.area) + '</div>'
       + '<div class="ptitle en" style="font-size:10px;color:var(--mut2)">' + typeEn(u) + ' · ' + areaEn(u.area) + ' · ' + u.size + ' m²</div>'
       + '<div class="pmeta">'
-      + '<span>' + I.bed + (u.beds || '—') + '</span>'
-      + '<span>' + I.bath + (u.baths || '—') + '</span>'
+      + (u.beds ? '<span>' + I.bed + u.beds + '</span>' : '')
+      + (u.baths ? '<span>' + I.bath + u.baths + '</span>' : '')
       + '<span>' + I.area + u.size + ' m²</span>'
       + '</div></div></a>';
   }
@@ -179,7 +179,7 @@
         + '<button class="nav next" type="button" aria-label="التالي" data-gal="1">' + I.chev + '</button>' : '')
       + '</div>'
       + '<div class="stickycol"><div class="pad">'
-      + '<div class="price" style="font-size:23px;margin-block-start:6px">EGP ' + n(u.price) + ' <small>' + (per(u) ? '/ شهر' : 'ج.م') + '</small></div>'
+      + '<div class="price" style="font-size:23px;margin-block-start:6px">EGP ' + n(u.price) + (per(u) ? ' <small>/ شهر</small>' : '') + '</div>'
       + '<h1 class="utitle">' + (u.typeAr || '') + ' ' + (u.deal === 'rent' ? 'للإيجار' : 'للبيع') + ' — ' + areaAr(u.area) + '</h1>'
       + '<div class="usub en">' + typeEn(u) + ' for ' + (u.deal === 'rent' ? 'rent' : 'sale') + ' — ' + areaEn(u.area) + '</div>'
       + '<div class="specrow">'
