@@ -2,19 +2,14 @@
 
 ## Photography
 
-| File | Photo | Photographer | Source | Licence | Original size |
-| --- | --- | --- | --- | --- | --- |
-| `img/hero13-2400.webp`, `-1600`, `-900` | Modern Residential Apartments with Central Garden (aerial, dusk) | Mahmoud Zakariya / Pexels | https://www.pexels.com/photo/modern-residential-apartments-with-central-garden-39630367/ | Pexels License | 4096 × 3072 |
+The home hero is the client's own artwork, used as pixels and not redrawn:
+`img/hero-his.png` is the hero block he drew, 756 × 412, supplied by him
+(1:56pm) as the exact crop of his design composite. It is placed full width,
+with nothing on top of it. His header sits above it in live HTML, on a
+horizontal gradient sampled from the crop's own top row
+(`#011432` → `#00142C` → `#013161`) so there is no seam.
 
-Resized to 900 / 1600 / 2400 wide and converted to WebP in the repo, with a
-small warm grade (red +7%, blue −7%, contrast +6%, saturation +12%) so the dusk
-light holds up under the dark overlay.
-
-This is the stand-in for the client's own hero composite, which is his artwork
-and was not supplied as a file. To swap it: drop the replacement in at
-`img/hero13-900.webp`, `img/hero13-1600.webp`, `img/hero13-2400.webp` (same
-names, same widths) and update this table. Nothing in the CSS or the markup
-needs to change.
+No stock photography is used on the home screen.
 
 Unit photos on the cards and on the unit page are the project's own listing
 photos (`../demo/img/u/*.webp`), not stock.

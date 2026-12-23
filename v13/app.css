@@ -392,7 +392,7 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
 
 /* header: his mark, a rule, the wordmark, house button */
 .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 16px 8px;direction:ltr;
-  background:linear-gradient(180deg,rgba(6,18,32,.98),rgba(6,18,32,.82) 70%,transparent);backdrop-filter:blur(10px)}
+  background:linear-gradient(90deg,#011432 0%,#00142C 50%,#013161 100%)}
 .brand13{display:flex;align-items:center;gap:9px;min-width:0}
 .brand13 .mk{width:46px;height:41px;object-fit:contain;flex:0 0 46px}
 .brand13 .rule{width:1px;height:34px;background:linear-gradient(180deg,transparent,rgba(230,185,79,.75),transparent);flex:0 0 1px}
@@ -420,7 +420,9 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
 .h13-sub i:last-child{background:linear-gradient(270deg,transparent,var(--v13-gold))}
 
 /* 0% with the gold ring */
-.zero{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin-block:4px 2px;min-height:96px}
+.zero{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin-block:4px 2px;min-height:96px;isolation:isolate}
+.zero::before{content:"";position:absolute;z-index:0;inset:-14px -8px -10px;border-radius:26px;
+  background:radial-gradient(70% 100% at 45% 50%,rgba(4,12,22,.82) 0%,rgba(4,12,22,.6) 55%,rgba(4,12,22,0) 100%)}
 .zero-n{position:relative;z-index:1;font-family:'Poppins',var(--fd);font-weight:700;font-size:52px;line-height:1;
   background:linear-gradient(170deg,#FCEBB8 8%,#E6B94F 45%,#B9822A 92%);-webkit-background-clip:text;background-clip:text;
   color:transparent;direction:ltr;padding-inline-end:2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
@@ -433,9 +435,10 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
 .fees{display:flex;justify-content:center;gap:8px;margin-block-start:4px}
 .fees span{font-family:var(--fd);font-weight:600;font-size:11.5px;color:#231703;padding:5px 14px;border-radius:999px;
   background:linear-gradient(170deg,var(--v13-gold2),var(--v13-gold));box-shadow:0 6px 16px rgba(230,185,79,.22)}
-.readybar{margin-block-start:10px;border:1px solid rgba(230,185,79,.5);border-radius:9px;padding:6px 10px;
-  background:rgba(6,18,32,.62);color:var(--v13-gold);font-family:'Poppins',var(--fd);font-weight:500;font-size:10.5px;
-  letter-spacing:.16em;text-transform:uppercase;backdrop-filter:blur(3px)}
+.readybar{margin-block-start:9px;border:0;border-block:1px solid rgba(230,185,79,.42);border-radius:0;padding:5px 4px;
+  background:linear-gradient(90deg,rgba(6,18,32,0),rgba(6,18,32,.35) 20%,rgba(6,18,32,.35) 80%,rgba(6,18,32,0));
+  color:var(--v13-gold);font-family:'Poppins',var(--fd);font-weight:500;font-size:9.5px;letter-spacing:.2em;
+  text-transform:uppercase}
 .readybar b{color:var(--v13-gold);font-weight:600;margin-inline:4px}
 
 /* sector row: all eight in one line, as drawn */
@@ -448,7 +451,8 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
 .st:last-child{border-inline-end:0}
 .st svg{width:19px;height:19px;color:var(--v13-gold);flex:0 0 19px}
 .st b{font-family:var(--fd);font-weight:600;font-size:8.5px;line-height:1.1;color:#fff;white-space:nowrap}
-.st span{font-family:'Poppins',var(--fd);font-size:5.5px;line-height:1.15;color:var(--v13-mut);letter-spacing:-.01em;max-width:100%;overflow:hidden}
+.st span{font-family:'Poppins',var(--fd);font-size:6.4px;line-height:1.15;color:var(--v13-mut);letter-spacing:-.01em;max-width:100%;overflow:hidden}
+@media (max-width:399px){.st span{display:none}.st{padding:9px 2px 8px}.st b{font-size:9px}}
 .st:active{background:rgba(230,185,79,.1)}
 
 /* three gates, the middle one live */
@@ -495,11 +499,11 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
   box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 12px 26px rgba(2,8,16,.42)}
 .pcard .ph{position:relative;aspect-ratio:16/10;background:#12283C;overflow:visible}
 .pcard .ph img{width:100%;height:100%;object-fit:cover;border-start-start-radius:15px;border-start-end-radius:15px}
-.pcard .fav{position:absolute;top:7px;left:7px;width:24px;height:24px;background:none;border:0;color:#fff;
+.pcard .fav{position:absolute;top:7px;inset-inline-start:auto;inset-inline-end:auto;left:7px;right:auto;width:24px;height:24px;background:none;border:0;color:#fff;
   filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
 .pcard .fav svg{width:19px;height:19px;stroke-width:1.8}
 .pcard .fav[aria-pressed="true"]{color:var(--v13-gold)}
-.pcard .deal{position:absolute;top:7px;right:7px;display:flex;flex-direction:column;align-items:center;
+.pcard .deal{position:absolute;top:7px;inset-inline-start:auto;inset-inline-end:auto;right:7px;left:auto;display:flex;flex-direction:column;align-items:center;
   padding:3px 8px;border-radius:8px;background:linear-gradient(170deg,var(--v13-gold2),var(--v13-gold));color:#231703;
   font-family:var(--fd);font-weight:700;font-size:9px;line-height:1.15;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .pcard .deal i{font-style:normal;font-weight:500;font-size:6.5px;letter-spacing:.04em}
@@ -568,3 +572,32 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
   .pcard .deal i{font-size:7.5px}
   .pcard .hot-tag{font-size:9.5px}
 }
+
+/* v13 fixes: bilingual inline labels inside segmented controls and tabs */
+.seg button i{display:block;font-style:normal;font-family:'Poppins',var(--fd);font-size:7.5px;line-height:1.1;
+  opacity:.72;letter-spacing:.03em;font-weight:500;margin-block-start:1px}
+.seg button{height:auto;min-height:40px;padding-block:5px;line-height:1.15}
+.dtabs a i{font-style:normal;font-family:'Poppins',var(--fd);font-size:9px;line-height:1;
+  opacity:.7;margin-inline-start:3px;letter-spacing:.02em;font-weight:500}
+.dtabs a{white-space:nowrap}
+
+/* the approved hero block, used as his pixels: full width, nothing on top */
+.h13-his{display:block;margin:0;padding:0;line-height:0;background:#00142C}
+.h13-his img{display:block;width:100%;height:auto}
+
+/* gates: icon, then Arabic with the English line under it, as in his JPEG */
+.gate .gt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.gate .gt b{display:block}
+.gate .gt i{display:block;font-style:normal;font-size:8.5px;color:var(--v13-mut);line-height:1.1;letter-spacing:.02em}
+.gate.on .gt i{color:#4A3506}
+
+.pcard .prule{height:1px;margin-block-start:8px;background:linear-gradient(90deg,transparent,rgba(192,142,44,.35),transparent)}
+
+/* filters: the gold CTA stays above the fixed nav instead of sitting under it */
+body[data-page="filters"] .pad.page{padding-block-end:12px}
+body[data-page="filters"] .fgrid .ftile{min-height:66px;padding:8px 4px}
+body[data-page="filters"] .sec-h{margin-block-start:12px!important}
+body[data-page="filters"] .field{margin-block-end:0}
+#applyFilters{position:fixed;left:16px;right:16px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:45;
+  box-shadow:0 12px 28px rgba(2,7,15,.6)}
+body[data-page="filters"] .pad.page{padding-block-end:150px}

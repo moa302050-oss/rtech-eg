@@ -53,6 +53,7 @@
       + (u.beds ? '<span>' + I.bed + num(u.beds + ' BR') + '</span>' : '')
       + '<span>' + I.pin + '<span class="en">' + areaEn(u.area) + '</span></span>'
       + '</div>'
+      + '<div class="prule"></div>'
       + '<div class="price">' + priceTxt(u) + '</div>'
       + '</div></a>';
   }
@@ -201,7 +202,7 @@
       + '<div><b>مالك موثّق</b><span>الاسم والرقم بيظهروا بعد التنسيق · Verified Owner</span></div>'
       + '<span class="chev" style="margin-inline-start:auto;color:var(--mut2)">' + I.chev + '</span></div>'
       + '</div>'
-      + '<a class="btn-gold btn-block" style="margin-block-start:12px" href="' + wa(u) + '" target="_blank" rel="noopener">' + I.wa + ' تنسيق مع المالك</a>'
+      + '<a class="btn-gold btn-block" style="margin-block-start:12px" href="' + wa(u) + '" target="_blank" rel="noopener">' + I.wa + ' للتواصل</a>'
       + '<div class="feesline">الرسوم: ' + fee + ' · مفيش دفع على الموقع</div>'
       + '</div></div>'
       + '</div>'
@@ -241,7 +242,7 @@
   function filtersScreen() {
     var chosen = {};
     $('#typeGrid').innerHTML = I.sectors.map(function (s) {
-      return '<button class="ftile" type="button" data-sector="' + s.key + '" aria-pressed="false">' + s.icon + '<b class="en">' + s.en + '</b><span>' + s.ar + '</span></button>';
+      return '<button class="ftile" type="button" data-sector="' + s.key + '" aria-pressed="false">' + s.icon + '<b>' + s.ar + '</b><span class="en">' + s.en + '</span></button>';
     }).join('');
     $$('#typeGrid .ftile').forEach(function (b) {
       b.addEventListener('click', function () {
