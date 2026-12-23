@@ -152,50 +152,76 @@
     $('#mapCount').textContent = out.length + ' وحدة · Properties';
     $('#mapArea').textContent = area === 'all' ? 'كل المناطق' : areaAr(area);
 
-    /* a drawn map, not a tile service: his palette, blocks, arterials, ring road, pins */
-    var pins = [[92, 118], [150, 96], [196, 140], [120, 178], [232, 186], [70, 210], [176, 232], [252, 120], [40, 96]];
-    var seed = 7;
-    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
-    var blocks = '';
-    for (var gy = 0; gy < 10; gy++) {
-      for (var gx = 0; gx < 12; gx++) {
-        var bx = gx * 25 + 3, by = gy * 25 + 3, k = rnd();
-        if (by > 232 || k < 0.18) continue;
-        blocks += '<rect x="' + bx + '" y="' + by + '" width="' + (19 - (k > 0.82 ? 7 : 0)) + '" height="' + (19 - (k > 0.72 ? 6 : 0))
-          + '" rx="2.2" fill="#0E2136" opacity="' + (0.5 + k * 0.4).toFixed(2) + '"/>';
-      }
-    }
-    var labels = [['التجمع الأول', 152, 62], ['بيت الوطن', 66, 152], ['القاهرة الجديدة', 208, 206], ['الرحاب', 44, 44]];
-    var svg = '<svg viewBox="0 0 300 280" role="img" aria-label="خريطة توضيحية للوحدات">'
-      + '<defs>'
-      + '<radialGradient id="mg" cx="45%" cy="32%" r="78%"><stop offset="0" stop-color="#102338"/><stop offset="1" stop-color="#07101B"/></radialGradient>'
-      + '<linearGradient id="mw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C2C46"/><stop offset="1" stop-color="#092033"/></linearGradient>'
-      + '<filter id="pg" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3.2"/></filter>'
-      + '</defs>'
-      + '<rect width="300" height="280" fill="url(#mg)"/>'
-      + '<path d="M198 24c24-6 46 4 48 22s-14 30-36 28-32-14-30-28 6-19 18-22z" fill="#0D2A24" opacity=".8"/>'
-      + '<path d="M20 190c20-8 36 0 40 12s-6 24-26 22-28-10-26-20 6-11 12-14z" fill="#0D2A24" opacity=".65"/>'
-      + blocks
-      + '<g stroke="#1B3A57" stroke-width="1" opacity=".55"><path d="M0 75H300M0 125H300M0 175H300M0 225H300M25 0V250M75 0V250M125 0V250M175 0V250M225 0V250M275 0V250"/></g>'
-      + '<g stroke="#20445F" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85"><path d="M-8 108H308"/><path d="M112 -8V252"/></g>'
-      + '<ellipse cx="150" cy="140" rx="118" ry="104" fill="none" stroke="#1E4463" stroke-width="4" stroke-dasharray="7 5" opacity=".7"/>'
-      + '<path d="M-10 250c40-16 60 10 100 0s70-24 110-6 60 4 90-8v50H-10z" fill="url(#mw)"/>'
-      + '<path d="M-10 250c40-16 60 10 100 0s70-24 110-6 60 4 90-8" fill="none" stroke="#1B4E75" stroke-width="1.2"/>'
-      + labels.map(function (l) {
-          return '<text x="' + l[1] + '" y="' + l[2] + '" text-anchor="middle" font-size="7.5" fill="#7E97B0" opacity=".85" font-family="Alexandria,system-ui,sans-serif">' + l[0] + '</text>';
-        }).join('')
-      + pins.map(function (p, i) {
-          return '<g transform="translate(' + p[0] + ',' + p[1] + ')">'
-            + '<circle cy="-4" r="10" fill="#E6B94F" opacity=".16" filter="url(#pg)"/>'
-            + '<path class="pin' + (i === 0 ? ' sel' : '') + '" d="M0 10c0 0 8-7.6 8-14A8 8 0 1 0-8-4c0 6.4 8 14 8 14z"/>'
-            + '<circle cy="-4" r="2.6" fill="#07101D"/></g>';
-        }).join('')
-      + '</svg>';
-    $('#mapSvg').innerHTML = svg;
+    drawMap();
 
     var top = out.slice(0, 3);
     $('#mapSheet').innerHTML = top.map(pcard).join('');
     $('#shotCount').textContent = '1/' + (top[0] ? (top[0].imgs || []).length : 0);
+  }
+
+
+  /* ---------------- map: real OpenStreetMap tiles, no key ---------------- */
+  /* chip = the label's right edge and its vertical centre, in map-container pixels (375px wide map) */
+  var AREAS = [
+    { ar: 'العاصمة الإدارية', en: 'New Capital',    ll: [30.005, 31.735], chip: [196, 210] },
+    { ar: 'مستقبل سيتي',      en: 'Mostakbal City', ll: [30.085, 31.635], chip: [196, 140] },
+    { ar: 'القاهرة الجديدة',  en: 'New Cairo',      ll: [30.030, 31.470], chip: [196, 184] },
+    { ar: 'الشيخ زايد',       en: 'Sheikh Zayed',   ll: [30.010, 30.975], chip: [130, 150] },
+    { ar: '6 أكتوبر',         en: '6th of October', ll: [29.928, 30.918], chip: [130, 195] },
+    { ar: 'الساحل',           en: 'North Coast',    ll: [30.950, 28.750], chip: [90, 62] },
+    { ar: 'العين السخنة',     en: 'Ain Sokhna',     ll: [29.600, 32.330], chip: [320, 240] },
+    { ar: 'العبور',           en: 'El Obour',       ll: [30.220, 31.470], chip: [196, 118] },
+    { ar: 'الشروق',           en: 'El Shorouk',     ll: [30.145, 31.620], chip: [196, 162] }
+  ];
+  var rtMap = null;
+  function drawMap() {
+    var el = document.getElementById('rtMap');
+    if (!el || !window.L || rtMap) return;
+    rtMap = L.map(el, { zoomControl: false, scrollWheelZoom: false, attributionControl: false, worldCopyJump: false });
+    L.control.attribution({ prefix: false }).addTo(rtMap);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 16
+    }).addTo(rtMap);
+    rtMap.fitBounds(L.latLngBounds(AREAS.map(function (a) { return a.ll; })), { padding: [44, 52] });
+    var hub = AREAS[2].ll;
+    AREAS.forEach(function (a) {
+      if (a.ll === hub) return;
+      L.polyline([hub, a.ll], { color: '#E6B94F', weight: 1, opacity: .38, dashArray: '3 5' }).addTo(rtMap);
+    });
+    /* labels are placed in fixed slots around the cluster and joined to their pin by a hairline;
+       markers wait for the container to have its final size so the pixel offsets are true */
+    rtMap.invalidateSize();
+    AREAS.forEach(function (a, i) {
+      var icon = L.divIcon({
+        className: 'rtpin',
+        html: '<span class="rtpin-dot' + (i === 0 ? ' sel' : '') + '"></span>'
+          + '<span class="rtpin-lead"></span>'
+          + '<span class="rtpin-l"><b>' + a.ar + '</b><i>' + a.en + '</i></span>',
+        iconSize: null, iconAnchor: [5, 5]
+      });
+      var mk = L.marker(a.ll, { icon: icon, keyboard: false, title: a.ar + ' — ' + a.en }).addTo(rtMap);
+      mk.__area = a;
+    });
+    function layoutLabels() {
+      AREAS.forEach(function (a) {
+        var p = rtMap.latLngToContainerPoint(L.latLng(a.ll[0], a.ll[1]));
+        var dx = a.chip[0] - p.x, dy = a.chip[1] - p.y;
+        var len = Math.max(6, Math.round(Math.sqrt(dx * dx + dy * dy)));
+        var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+        var root = null;
+        rtMap.eachLayer(function (l) { if (l.__area === a && l.getElement) root = l.getElement(); });
+        if (!root) return;
+        var lab = root.querySelector('.rtpin-l'), lead = root.querySelector('.rtpin-lead');
+        if (lab) { lab.style.left = dx + 'px'; lab.style.top = (dy - 10) + 'px'; }
+        if (lead) { lead.style.width = len + 'px'; lead.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)'; }
+      });
+    }
+    rtMap.whenReady(function () {
+      layoutLabels();
+      setTimeout(layoutLabels, 250);
+    });
+    rtMap.on('zoomend moveend resize', layoutLabels);
   }
 
   /* ---------------- unit ---------------- */

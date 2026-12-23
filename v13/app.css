@@ -604,3 +604,24 @@ body[data-page="filters"] .pad.page{padding-block-end:130px}
 /* unit page: non-residential units show area only */
 .specrow.one{grid-template-columns:1fr}
 .chip i{font-style:normal;font-family:'Poppins',var(--fd);font-size:9px;opacity:.72;margin-inline-start:2px}
+
+/* real map: OpenStreetMap tiles in the dark, gold pins with his nine areas */
+.mapwrap #rtMap{height:360px;width:100%;background:#0A1725;z-index:0}
+.mapwrap .leaflet-container{background:#0A1725;font-family:var(--fd)}
+.mapwrap .leaflet-control-attribution{background:rgba(9,20,33,.78);color:#8FA6BC;font-size:8px;padding:1px 5px;border-radius:6px 0 0 0}
+.mapwrap .leaflet-control-attribution a{color:#C6D6E6}
+.rtpin{position:relative}
+.rtpin-dot{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:var(--gold);border:1.5px solid #07101D;box-shadow:0 0 0 3px rgba(230,185,79,.18),0 0 12px rgba(230,185,79,.75)}
+.rtpin-dot.sel{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2),0 0 14px rgba(255,255,255,.85)}
+.rtpin-l{position:absolute;transform:translateX(-100%);white-space:nowrap;display:flex;flex-direction:column;line-height:1.12;
+  padding:1px 4px;border-radius:7px;background:rgba(7,16,29,.72);border:1px solid rgba(230,185,79,.28);
+  backdrop-filter:blur(2px);box-shadow:0 2px 8px rgba(2,7,15,.45)}
+.rtpin-l b{font-family:var(--fd);font-weight:600;font-size:8px;color:#F3F7FB;letter-spacing:0}
+.rtpin-l i{font-style:normal;font-family:'Poppins',var(--fd);font-size:6.2px;color:#9DB2C7;letter-spacing:.02em}
+
+.mapwrap .leaflet-attribution-flag{display:none!important}
+
+.rtpin-lead{position:absolute;left:0;top:0;height:1px;background:linear-gradient(90deg,rgba(230,185,79,.85),rgba(230,185,79,.35));
+  transform-origin:0 50%;pointer-events:none}
+.rtpin-l{z-index:2}

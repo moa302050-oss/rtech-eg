@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D8A94A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%2307101D' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-page="map">
@@ -35,9 +36,8 @@
       <a class="chip" href="filters.html">فلاتر <i>More Filters</i></a>
     </div>
     <div class="mapwrap">
-      <div id="mapSvg"></div>
+      <div id="rtMap" role="region" aria-label="خريطة مناطق ريتيك"></div>
       <div class="mappill" id="mapCount">—</div>
-      <div class="maplbl">خريطة توضيحية</div>
     </div>
     <div class="sheet" style="position:relative">
       <div id="mapSheet"></div>
@@ -48,6 +48,7 @@
 </div>
 <script src="../demo/data.js"></script>
 <script src="icons.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
