@@ -1022,3 +1022,9 @@ body.rs-open{overflow:hidden}
 .fin-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .fin-cta .wai{display:grid;place-items:center}
 .fin-cta .wai svg{width:17px;height:17px}
+/* v16 — the owner's own seat: an overview of what the app already holds */
+.adm-leadstates{display:flex;flex-wrap:wrap;gap:7px}
+.adm-leadstates .pill b{color:var(--gold2);font-weight:600;margin-inline-start:3px}
+.adm-entries .row{width:100%;text-align:start;background:none;border:0}
+.adm-entries .row+.row{border-block-start:1px solid var(--line2)}
+.adm-stat b.adm-stat-mut{font-family:var(--fb);font-size:11.5px;direction:rtl;color:var(--mut);font-weight:500}

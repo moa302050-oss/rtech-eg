@@ -59,8 +59,9 @@
 
   /* ---------- roles ---------- */
   var ROLE = {
-    owner: { ar: 'مالك', en: 'Owner', sees: ['members', 'queue', 'leads', 'activity', 'team'] },
-    admin: { ar: 'أدمن', en: 'Admin', sees: ['members', 'queue', 'leads', 'activity', 'team'] },
+    owner: { ar: 'مالك المنصة', en: 'Platform owner', sees: ['owner', 'members', 'queue', 'leads', 'activity', 'team'] },
+    /* the permission screen (الأعضاء والصلاحيات) is the owner's alone */
+    admin: { ar: 'أدمن', en: 'Admin', sees: ['queue', 'leads', 'activity', 'team'] },
     sales: { ar: 'سيلز', en: 'Sales', sees: ['leads', 'queue'] },
     telesales: { ar: 'تي سيلز', en: 'Telesales', sees: ['leads'] },
     marketing: { ar: 'ماركتنج', en: 'Marketing', sees: ['activity'] }
@@ -85,6 +86,7 @@
   function unitSize(u) { return u ? ((u.typeAr || '') + ' ' + u.size + ' م²') : ''; }
 
   var AREA = {
+    owner: { t: 'لوحة المالك', e: 'OWNER' },
     members: { t: 'الأعضاء والصلاحيات', e: 'MEMBERS' },
     queue: { t: 'قائمة الوحدات', e: 'QUEUE' },
     leads: { t: 'الليدز', e: 'LEADS' },
@@ -104,7 +106,12 @@
   function adminBar(cur) {
     var tb = document.querySelector('.tabbar-in');
     if (!tb) return;
-    tb.innerHTML = ADMIN_TABS.map(function (t) {
+    /* the owner's own seat is a home screen; the team bar is the same five screens */
+    var tabs = ADMIN_TABS;
+    if (S.me && S.me.role === 'owner') {
+      tabs = [{ id: 'owner', ar: 'الرئيسية', href: 'owner.html' }].concat(ADMIN_TABS.filter(function (t) { return t.id !== 'activity'; }));
+    }
+    tb.innerHTML = tabs.map(function (t) {
       var locked = !can(t.id);
       return '<a class="tab' + (t.id === cur ? ' is-cur' : '') + (locked ? ' is-off' : '') + '" href="'
         + (locked ? '#' : t.href) + '"' + (t.id === cur ? ' aria-current="page"' : '') + '>'
@@ -134,7 +141,8 @@
       + (count == null ? '' : '<span class="adm-count">' + count + '</span>') + '</div>';
   }
   function stat(icon, n, label) {
-    return '<div class="adm-stat"><i>' + icon + '</i><b>' + n + '</b><span>' + label + '</span></div>';
+    var mut = typeof n === 'string';
+    return '<div class="adm-stat"><i>' + icon + '</i><b' + (mut ? ' class="adm-stat-mut"' : '') + '>' + n + '</b><span>' + label + '</span></div>';
   }
   function statRow(cells) { return '<div class="adm-stats">' + cells.join('') + '</div>'; }
 
@@ -149,6 +157,7 @@
       + '<input id="admEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@r-tech.eg" dir="ltr"></div></div>'
       + '<button class="btn-gold btn-block adm-go" id="admGo" type="button">دخول' + I.chevL + '</button>'
       + '<p class="legal adm-p" id="admErr" hidden>الإيميل ده مش في قايمة الفريق. اطلب من المالك دعوة.</p>'
+      + '<p class="legal adm-p">ده عرض للشكل في الديمو — التحقق الحقيقي بالإيميل لسه مش متوصل.</p>'
       + '</div>'
       + '<div class="adm-band"><div class="adm-band-in"><b>R-TECH</b><small>REAL ESTATE · SMARTER</small></div></div>'
       + '</div>';
@@ -162,6 +171,8 @@
       if (!m) { $('#admErr').hidden = false; return; }
       S.me = { id: m.id, name: m.name, email: m.email, role: m.role, phone: m.phone || '' };
       save(S); log('دخل على لوحة الإدارة');
+      /* the platform owner lands on his own overview, the team lands on its own screen */
+      if (m.role === 'owner' && area !== 'owner') { location.href = 'owner.html'; return; }
       location.reload();
     }
     go.addEventListener('click', submit);
@@ -237,6 +248,10 @@
       + '<p class="legal adm-legal">الأعضاء والأدوار هنا محفوظة في المتصفح بس. الحقيقي محتاج Supabase: جدول أعضاء + دعوات + سياسات RLS لكل دور.</p>');
   }
   function wireMembers() {
+    if ($('#invToggle') && /[?&]invite=1/.test(location.search)) {
+      $('#invCard').hidden = false; $('#invToggle').hidden = true;
+      var f0 = $('#invMail'); if (f0) f0.focus();
+    }
     if ($('#invToggle')) $('#invToggle').addEventListener('click', function () {
       var c = $('#invCard'); c.hidden = false; $('#invToggle').hidden = true;
       var f = $('#invMail'); if (f) f.focus();
@@ -397,9 +412,84 @@
     row.scrollLeft += delta;
   }
 
+  /* ---------- 0. the owner's own seat ---------- */
+  /* his three screens keep their shape; the dashboard is what sits above them.
+     Every tile is counted from what the app already holds — the review queue, the
+     leads, the member list. A zero says «مفيش» instead of a number, and there is
+     no invented view, inquiry or commission figure anywhere. */
+  function ownerScreen() {
+    var queue = S.queue || [], leads = S.leads || [], members = S.members || [];
+    var review = queue.filter(function (x) { return x.state === 'review'; });
+    var done = queue.filter(function (x) { return x.state !== 'review'; });
+    var active = members.filter(function (m) { return m.state === 'active'; }).length;
+    var invites = members.filter(function (m) { return m.state === 'invited'; }).length;
+    var finishing = 0; /* nothing is recorded from the finishing page: it opens a WhatsApp chat */
+    var byState = {}, order = [];
+    leads.forEach(function (l) {
+      if (!byState[l.state]) { byState[l.state] = 0; order.push(l.state); }
+      byState[l.state]++;
+    });
+    function n(v) { return v ? v : 'مفيش'; }
+
+    function entry(href, icon, title, sub) {
+      return '<a class="row" href="' + href + '">' + (I[icon] || I.home)
+        + '<div><b>' + title + '</b>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>'
+        + '<span class="chev">' + I.chevL + '</span></a>';
+    }
+
+    var leadChips = order.length
+      ? order.map(function (st) { return '<span class="pill">' + esc(st) + ' <b>' + byState[st] + '</b></span>'; }).join('')
+      : '<span class="mut">مفيش ليدز مسجلة</span>';
+
+    return page('owner',
+      sec('DASHBOARD', 'نظرة سريعة')
+      + statRow([
+        stat(I.bolt, n(review.length), 'قيد المراجعة'),
+        stat(I.eye, n(done.length), 'منشورة'),
+        stat(I.cal, n(active), 'فريق شغال'),
+        stat(I.msg, n(leads.length), 'الليدز'),
+        stat(I.sparkle, n(finishing), 'طلبات التشطيب')
+      ])
+      + '<p class="legal adm-legal" style="text-align:start;padding:8px 2px 0">طلبات التشطيب والصيانة مش بتتسجل في التطبيق: الزائر بيكلم الفريق على واتساب.</p>'
+
+      + (order.length ? sec('LEADS', 'الليدز حسب الحالة')
+        + '<div class="panel adm-pad"><div class="adm-leadstates">' + leadChips + '</div></div>' : '')
+
+      + sec('EVERYWHERE', 'كل التابات')
+      + '<div class="panel adm-list adm-entries">'
+      + entry('queue.html', 'home', 'قائمة الوحدات', n(review.length) === 'مفيش' ? 'مفيش حاجة مستنية' : review.length + ' مستنية مراجعة')
+      + entry('admin.html', 'user', 'الأعضاء والصلاحيات', active + ' عضو · ' + (invites ? invites + ' دعوة معلّقة' : 'مفيش دعوات معلّقة'))
+      + entry('leads.html', 'msg', 'الليدز', leads.length ? leads.length + ' ليد' : 'مفيش ليدز')
+      + entry('activity.html', 'cal', 'سجل النشاط', 'آخر اللي حصل على المنصة')
+      + entry('team.html', 'map', 'خريطة الشركة', 'الأدوار والدعوات')
+      + entry('admin.html?invite=1', 'plus', 'إضافة عضو', 'دعوة بإيميل ودور')
+      + '<button class="row" type="button" id="ownSetBtn">' + I.settings
+      + '<div><b>إعدادات</b><div class="sub">بياناتك، دورك، والخروج</div></div>'
+      + '<span class="chev">' + I.chevD + '</span></button>'
+      + '</div>'
+      + '<div id="ownSet" hidden style="margin-block-start:10px">' + meCard() + '</div>'
+
+      /* the queue, as he drew it, sitting right under the dashboard */
+      + sec('REVIEW', 'قائمة الوحدات')
+      + '<div class="panel adm-list">'
+      + (review.length ? review.map(function (q) { return queueCard(q, false); }).join('') : '<p class="adm-p">مفيش حاجة مستنية مراجعة.</p>')
+      + '</div>'
+      + (done.length ? sec('PUBLISHED', 'اتعتمدت')
+        + '<div class="panel adm-list">' + done.map(function (q) { return queueCard(q, true); }).join('') + '</div>' : '')
+      + '<p class="legal adm-legal">الاعتماد هنا بيغيّر حالة في المتصفح بس. الحقيقي محتاج Supabase: جدول وحدات + عمود حالة + سجل مين اعتمد وامتى.</p>');
+  }
+  function wireOwner() {
+    var b = $('#ownSetBtn');
+    if (b) b.addEventListener('click', function () {
+      var p = $('#ownSet');
+      p.hidden = !p.hidden;
+      if (!p.hidden) p.scrollIntoView({ block: 'center' });
+    });
+  }
+
   /* ---------- boot ---------- */
   var area = document.body.getAttribute('data-admin');
-  var render = { members: membersScreen, queue: queueScreen, leads: leadsScreen, activity: activityScreen, team: teamScreen }[area];
+  var render = { owner: ownerScreen, members: membersScreen, queue: queueScreen, leads: leadsScreen, activity: activityScreen, team: teamScreen }[area];
   var box = $('#adm');
   if (!box || !render) return;
 
@@ -411,11 +501,11 @@
   } else if (!can(area)) {
     adminBar(area);
     box.innerHTML = page(area, '<div class="panel adm-pad"><b class="adm-h">مش مسموح</b>'
-      + '<p class="adm-p">دورك (' + meRole() + ') مش بيدخل هنا. لو محتاج الصلاحية دي كلّم المالك أو الأدمن.</p></div>');
+      + '<p class="adm-p">دورك (' + meRole() + ') مش بيدخل هنا. الصلاحية دي لمالك المنصة.</p></div>');
   } else {
     adminBar(area);
     box.innerHTML = render();
-    wireMe(); wireMembers(); wireQueue(); wireLeads();
+    wireMe(); wireMembers(); wireQueue(); wireLeads(); wireOwner();
     centerChip();
     window.addEventListener('load', centerChip);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerChip);
