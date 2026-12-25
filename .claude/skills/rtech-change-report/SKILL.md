@@ -36,7 +36,7 @@ Five lines, in this order, in Egyptian Arabic:
 لسه مفتوح: صفحة الوحدة نفسها مش موجودة، فزرار «صفحة الوحدة» لسه مش شغال.
 النسخة دي: على اللينك.
 
-https://moa302050-oss.github.io/rtech-eg/v5/
+https://moa302050-oss.github.io/rtech-eg/v13/
 ```
 
 ## What not to send

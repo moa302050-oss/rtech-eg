@@ -1,6 +1,6 @@
 ---
 name: rtech-audit
-description: An executable check that v5/index.html still obeys the R-TECH rules — palette, banned phrases, fee lines, anchors, links, meta and size. Use before every commit and whenever the page or the rules change.
+description: An executable check that the old single-file v5 page still obeys the R-TECH rules — palette, banned phrases, fee lines, anchors, links, meta and size. It is written for v5 and does NOT work on v13 (nine files, external CSS, different token names). Use it only on v5; the gate for v13 is the rtech-qa checklist plus the md5 check in rtech-deploy.
 ---
 
 # R-TECH audit
@@ -13,7 +13,9 @@ The rules in this pack are checkable, so they are checked by a script instead of
 node .claude/skills/rtech-audit/scripts/audit.mjs v5/index.html
 ```
 
-Zero dependencies, Node 18+. The path argument is optional and defaults to `v5/index.html`. Point it at another page (`v5/unit.html`) and it applies the same rules. Result on 12 December 2026, the current build: 16 passed, 0 failed, 0 open, 2 notes.
+Zero dependencies, Node 18+. The path argument is optional and defaults to `v5/index.html`. Point it at another page (`v5/unit.html`) and it applies the same rules. Result on 12 December 2026, the last v5 build: 16 passed, 0 failed, 0 open, 2 notes.
+
+**On `v13/index.html` it reports 9 passed and 8 failed, and four of those failures are wrong**: it demands a single `<style>` block inside the file, it reads token names v13 does not define (so it prints an invented palette), and it treats the nav to `map.html` as leaving the page. Do not "fix" v13 to satisfy this script. It needs rewriting against the nine-file build before it can gate anything again.
 
 ## How to read the output
 

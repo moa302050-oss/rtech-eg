@@ -1,28 +1,33 @@
 ---
 name: rtech-new-page
-description: How to add a page inside v5/ without forking the design or breaking the single-file rules, and what to do about the unit page that does not exist yet. Use before creating any new HTML file in the project.
+description: How to add a page inside v13/ without forking the design — the nine pages share app.css, app.js and icons.js — and how the page joins the shell, the tab bar and the routes. Use before creating any new HTML file in the project.
 ---
 
 # R-TECH new page
 
-## The pages that do not exist
+## The pages that exist now
 
-`v5/` has one page and no unit page. The card in `#units` is the whole unit view, and the enquiry is a WhatsApp message with the code. `v2/` still links `unit.html` and `listings.html`, neither of which was ever built; that build is history and is not the place to fix them.
+`v13/` has nine pages: `index`, `map`, `unit`, `filters`, `saved`, `assistant`, `add`, `dashboard`, `profile`. The unit page and the listings view that v5 never had now exist (`unit.html?code=RT-xxx`, `map.html`). The rules for adding a tenth:
 
-If the owner wants a page per unit, it is new work in `v5/`, and it is his call whether it exists at all. The options:
+- Copy the `<head>` block from `v13/index.html` exactly: charset, viewport with `viewport-fit=cover`, title, description, theme-color, favicon, the two preconnects, the Google Fonts link, and `<link rel="stylesheet" href="app.css">`.
+- Set `body data-page="<route>"` and add that key to the route map at the bottom of `app.js` (`{ home: home, map: mapScreen, … }[page]`).
+- Put every rule in `v13/app.css` and every behaviour in `v13/app.js`. Never add a `<style>` block or an inline script to a page; that was the v5 rule and it is the reason v13 was split.
+- Images go in `v13/img/` as WebP, referenced relatively.
+- Nothing is added above the hero on the home screen, and no page gets a new colour, font or component shape.
 
-- **A unit page** (`v5/unit.html?id=RT-101`): photo, code, deal type, area, sector, size, rooms, price, review state, the sample note, and a WhatsApp button carrying the code. It is the page a card and a shared link would open.
-- **A listings page** (`v5/listings.html`): every unit with the filter bar the home page already has. Only worth it when the inventory is real; today it would show the same sixteen sample units.
+`v5/` was one page with no unit page; `v2/` still links `unit.html` and `listings.html`, neither of which was ever built. Both are history and are not the place to fix anything.
+
+Both pages that v5 was missing now exist in v13, so this is history: the unit page is `v13/unit.html?code=RT-xxx` and the listings view is `v13/map.html` with `filters.html` for the filter set. Do not rebuild them in v5.
 
 ## How to build any new page
 
-1. Copy the `<head>` block from `v5/index.html`: charset, viewport, title, description, the two preconnects and the Google Fonts link, the OG block, theme-color, favicon.
+1. Copy the `<head>` block from `v13/index.html`: charset, viewport, title, description, the two preconnects and the Google Fonts link, theme-color, favicon.
 2. Copy the `:root` token block and the base rules (`*`, `body`, `.wrap`, `.btn`, `.ic`, `.en`, `.sr`, `.sec-head`) from the single `<style>`. Do not invent a second palette and do not link an external stylesheet.
 3. Copy the header and footer markup verbatim. Same nav, same brand lockup, same footer lines, same sample-data sentence.
 4. On a subpage, the nav anchors point back: `index.html#units`, `index.html#areas`, `index.html#fees`, `index.html#how`. Never leave an anchor that only works on the home page.
 5. One `<h1>` per page, and its own `aria-labelledby` sections.
 6. The page carries the sample-data sentence if it shows any unit.
-7. Images go in `v5/img/` as WebP, like the existing ones, and are referenced relatively. No build step, no bundler, no framework: it is a file in `/v5/` that GitHub Pages serves as-is.
+7. Images go in `v13/img/` as WebP, like the existing ones, and are referenced relatively. No build step, no bundler, no framework: it is a file in `/v13/` that GitHub Pages serves as-is.
 
 ## What must not change
 

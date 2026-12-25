@@ -29,9 +29,9 @@ Never use a random image found in a search, a competitor's photo, or a screensho
 
 ## How images are embedded
 
-`v5/index.html` references real files: `v5/img/<key>.webp`, with the key coming from the `img` field in `UNITS`. There are 11 of them (hero, areas, contact, and `u1` to `u8` for the cards), and the card markup sets `width`/`height` and `loading="lazy"` on each. Add a new image as a WebP in `v5/img/` and reference it relatively; a missing file is a visible hole in the card, not a silent removal, so check the network tab after adding one.
+The current build is `v13/`, and it references real files in `v13/img/`: the owner's hero composite (`hero-his.png`, used as pixels and never redrawn), `logo-mark.png`, the area and facade photographs, `interior-800/1400.webp`, and the per-unit card photos under `v13/img/u/`. The card markup sets `width`/`height` and `loading="lazy"` on each. Add a new image as a WebP in `v13/img/` and reference it relatively; a missing file is a visible hole in the card, not a silent removal, so check the network tab after adding one. Every image's provenance and licence goes in `v13/CREDITS.md`.
 
-`v2/index.html` used a different approach: a data-URI map (`window.RTECH_IMG`, `imgSrc()`), which is why that file is 1 MB. Do not bring it into `v5/`: the HTML stays small and the images stay files.
+`v2/index.html` used a different approach: a data-URI map (`window.RTECH_IMG`, `imgSrc()`), which is why that file is 1 MB. Do not bring it into `v13/`: the HTML stays small and the images stay files.
 
 ## The sample label travels with the image
 

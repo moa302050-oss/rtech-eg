@@ -1,6 +1,6 @@
 ---
 name: rtech-qa
-description: The pre-publish checklist for R-TECH, with the commands and the exact things to look at. Use before every commit that touches v5/ and before reporting a change as done.
+description: The pre-publish checklist for R-TECH, with the commands and the exact things to look at. Use before every commit that touches v13/ (or v14/) and before reporting a change as done.
 ---
 
 # R-TECH QA
@@ -10,7 +10,8 @@ Run this in order. A change is not done until every line passes.
 ## 1. The audit script
 
 ```bash
-node .claude/skills/rtech-audit/scripts/audit.mjs v5/index.html
+md5sum v13/index.html v13/app.css v13/app.js   # then compare against the live copies with ?cb=$RANDOM
+# the audit script is v5-only and gives false FAILs on v13 — see rtech-audit
 ```
 
 It checks the palette, banned phrases, emoji, the fee lines, the sample-data sentence, every in-page anchor, every local link, the meta tags, RTL and the file size. Exit code 1 means at least one rule in this pack is broken. Fix it before going further. It reports known open gaps separately as `OPEN`, which are allowed to fail.
@@ -29,11 +30,11 @@ Force `prefers-reduced-motion: reduce` in devtools and reload: everything must b
 
 ## 5. Links
 
-Click every nav item, the brand, both hero buttons, the fee link, the footer links, and one unit card. Every one of them must land on the page, in the right section. `v5/` has no local `.html` links at all today, so the audit reports zero `OPEN`. The moment you add a link to a file, that file has to exist in the same commit.
+Click every nav item, the brand, the sector tiles, the three gates, the search button, one unit card, the tab bar and the «عرض الكل» link. Every one of them must land on a page that exists in `v13/`, in the right state. v13 is nine files, so a link to a file that is not in the same commit is a 404 on the live site.
 
 ## 6. Terms and privacy
 
-Before any public lead capture, `v5/` must link the terms and the privacy page, and both must describe what the page now collects (`rtech-legal-pages`, "The launch gate"). Today it links neither, so no campaign and no paid traffic may point at it until they exist.
+Before any public lead capture, `v13/` must link the terms and the privacy page, and both must describe what the site now collects (`rtech-legal-pages`, "The launch gate"). Today it links neither, so no campaign and no paid traffic may point at it until they exist.
 
 ## 7. Console
 

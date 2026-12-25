@@ -1,3 +1,6 @@
+> **Historical.** This file describes the v4 build. It is kept for the record only.
+> The current design system is `DESIGN.md`, written against `v13/`. Where the two disagree, `DESIGN.md` wins.
+
 # R-TECH design system
 
 One file that decides how R-TECH looks. Read it before you touch any section, card, button, modal, form, badge, layer or animation, and change a value here first when the direction changes.
