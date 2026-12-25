@@ -184,6 +184,7 @@
   function hero(area) {
     var a = AREA[area];
     return '<div class="adm-hero">'
+      + '<div class="adm-hero-photo"></div>'
       + '<div class="adm-hero-in">'
       + '<span class="adm-eyebrow">' + a.e + '<i></i></span>'
       + '<h1>' + a.t + '</h1><span class="adm-rule"></span>'
@@ -207,6 +208,33 @@
   }
   function statRow(cells) { return '<div class="adm-stats">' + cells.join('') + '</div>'; }
 
+  /* the login band, drawn rather than photographed: the pyramids and the city
+     in the brand navy with a gold horizon line, then the water under it */
+  function skyline() {
+    var b = '';
+    var city = [[6,78,18,34],[28,66,14,46],[46,84,10,28],[60,72,16,40],[280,70,16,42],[300,80,12,32],[316,62,14,50],[334,82,12,30],[350,74,14,38]];
+    city.forEach(function (r) {
+      b += '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="#0C2136"/>';
+      for (var y = r[1] + 5; y < 110; y += 8) {
+        b += '<rect x="' + (r[0] + 4) + '" y="' + y + '" width="2" height="2" fill="#D8A94A" opacity=".35"/>';
+        b += '<rect x="' + (r[0] + r[2] - 6) + '" y="' + y + '" width="2" height="2" fill="#D8A94A" opacity=".22"/>';
+      }
+    });
+    return '<svg class="adm-sky" viewBox="0 0 375 168" preserveAspectRatio="none" aria-hidden="true">'
+      + '<defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#0A1B2C"/><stop offset="1" stop-color="#07101D"/></linearGradient></defs>'
+      + '<rect width="375" height="168" fill="url(#skg)"/>'
+      + b
+      + '<path d="M92 112 150 42 208 112Z" fill="#0C2438" stroke="#D8A94A" stroke-width="1.1" stroke-opacity=".55"/>'
+      + '<path d="M150 42 150 112" stroke="#D8A94A" stroke-width=".7" stroke-opacity=".16"/>'
+      + '<path d="M196 112 238 66 280 112Z" fill="#0A2032" stroke="#D8A94A" stroke-width="1" stroke-opacity=".34"/>'
+      + '<path d="M262 112 294 82 326 112Z" fill="#091B2C" stroke="#D8A94A" stroke-width=".9" stroke-opacity=".24"/>'
+      + '<path d="M0 112h375" stroke="#D8A94A" stroke-width="1" stroke-opacity=".42"/>'
+      + '<rect y="113" width="375" height="55" fill="#07101D" opacity=".92"/>'
+      + '<path d="M118 124h64M186 134h96M44 130h52" stroke="#D8A94A" stroke-width=".9" stroke-opacity=".18"/>'
+      + '</svg>';
+  }
+
   /* ---------- login ---------- */
   function loginPage() {
     return '<div class="pad adm-loginpad">'
@@ -222,7 +250,7 @@
       + '<button class="adm-eye" type="button" id="admEye" aria-label="إظهار الباسورد">' + I.eye + '</button></div>'
       + '<button class="btn-gold btn-block adm-go" id="admGo" type="button">دخول' + I.chevL + '</button>'
       + '<p class="legal adm-p" id="admErr" hidden></p>'
-      + '<p class="legal adm-p">ده ديمو مش محمي: مفيش سيرفر، والباسوردات محفوظة في المتصفح كنص عادي — أي حد يفتح اللينك يقدر يدخل. التحقق الحقيقي والباسوردات المشفّرة بييجوا مع Supabase Auth.</p>'
+      + '<p class="legal adm-p adm-login-warn">ديمو مش محمي: الباسوردات في المتصفح، وأي حد يفتح اللينك يدخل.</p>'
       + '<details class="adm-demoaccts"><summary>حسابات الديمو</summary>'
       + S.members.filter(function (m) { return m.state !== 'revoked'; }).map(function (m) {
         return '<div class="adm-demoline"><span>' + esc(m.name) + '</span>'
@@ -230,7 +258,7 @@
       }).join('')
       + '</details>'
       + '</div>'
-      + '<div class="adm-loginband"><img src="img/hero-dusk-1600.webp" alt="" loading="lazy">'
+      + '<div class="adm-loginband">' + skyline()
       + '<div class="adm-loginband-in"><b>R-TECH</b><small>REAL ESTATE · SMARTER</small></div></div>'
       + '</div>';
   }
@@ -298,16 +326,13 @@
     var phone = m.phone ? '<span dir="ltr">' + esc(m.phone) + '</span>' : '<span class="mut">مش متسجل</span>';
     return '<div class="panel adm-me">'
       + '<div class="adm-me-top">'
-      + '<div class="adm-me-name"><b>' + esc(m.name) + '</b><span class="adm-rolechip">' + meRole() + '</span></div>'
+      + '<div class="adm-me-name"><b>' + esc(m.name) + '</b><span class="adm-me-role">' + meRole() + '</span></div>'
       + '<div class="adm-avbig">' + I.user + '</div>'
       + '</div>'
       + '<div class="adm-irow">' + I.mail + '<span dir="ltr">' + esc(m.email) + '</span></div>'
       + '<div class="adm-irow">' + I.phone + phone
       + '<button class="btn-line adm-edit" id="admEdit" type="button">تعديل' + I.pen + '</button></div>'
-      + '<div class="adm-me-foot">'
-      + '<label class="adm-rolesel">الدور<select id="admRole">' + opts + '</select></label>'
-      + '<button class="adm-out" id="admOut" type="button">خروج</button>'
-      + '</div></div>';
+      + '</div>';
   }
   function wireMe() {
     var sel = $('#admRole'), out = $('#admOut'), ed = $('#admEdit');
@@ -343,10 +368,14 @@
         + '<div class="adm-mmain"><b>' + esc(m.name) + '</b><span dir="ltr">' + esc(m.email) + '</span></div>'
         + '<div class="adm-mchips"><span class="pill adm-role-pill">' + ROLE[m.role].ar + '</span>'
         + '<span class="pill ' + st[0] + '">' + st[1] + '</span>'
-        + '</div></div>'
-        /* the account controls are the owner's: role, a new password, on/off.
-           They are not rendered for anyone else, and the screen itself is owner-only */
-        + (isOwner ? '' : '<div class="adm-mctl">'
+        + '</div>'
+        + (isOwner ? '' : '<button class="adm-mmore" type="button" data-more="' + m.id + '" aria-label="إدارة الحساب">'
+          + '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>'
+          + '</button>')
+        + '</div>'
+        /* the owner's three actions on an account live behind the three dots,
+           so the row itself stays as clean as his drawing */
+        + (isOwner ? '' : '<div class="adm-menu" id="mm-' + m.id + '" hidden>'
           + '<label class="adm-msel"><span class="adm-lbl">الدور</span><select data-role="' + m.id + '">' + opts + '</select>' + I.chevD + '</label>'
           + '<button class="adm-mbtn" type="button" data-pass="' + m.id + '">' + I.lock + 'باسورد جديد</button>'
           + '<button class="adm-mbtn' + (m.state === 'revoked' ? ' is-on' : '') + '" type="button" data-state="' + m.id + '">'
@@ -359,29 +388,31 @@
       return '<option value="' + k + '"' + (k === 'sales' ? ' selected' : '') + '>' + ROLE[k].ar + '</option>';
     }).join('');
     return page('members', meCard()
+      + '<button class="adm-outrow" id="admOut" type="button">تسجيل الخروج</button>'
       + sec('TEAM', 'الفريق', S.members.length + ' أعضاء')
       + '<div class="panel adm-list">' + rows + '</div>'
       + '<button class="btn-line adm-invbtn" type="button" id="invToggle">' + I.plus + ' إنشاء حساب</button>'
       + '<div class="panel adm-inv" id="invCard" hidden>'
       + '<button class="adm-inv-x" type="button" id="invClose" aria-label="إغلاق">' + I.x + '</button>'
       + '<div class="adm-inv-h">' + I.shield + '<b>دعوة عضو</b></div>'
-      + '<p class="adm-p">انت اللي بتعمل الحساب وبتبعتله باسورد مؤقت. أول دخول ليه بيحدد باسورده، والحساب بيفضل «مدعو» لحد ساعتها.</p>'
-      + '<div class="adm-box">' + I.user
-      + '<div class="adm-bx"><label for="invName">الاسم</label>'
-      + '<input id="invName" type="text" placeholder="اسم الموظف"></div></div>'
+      + '<p class="adm-p">بتعمله حساب بدور وباسورد مؤقت، وأول دخول ليه بيحدد باسورده.</p>'
       + '<div class="adm-box">' + I.mail
-      + '<div class="adm-bx"><label for="invMail">الإيميل</label>'
+      + '<div class="adm-bx"><label for="invMail">إيميل العضو</label>'
       + '<input id="invMail" type="email" inputmode="email" placeholder="name@r-tech.eg" dir="ltr"></div></div>'
       + '<div class="adm-box adm-box-sel">' + I.user
       + '<div class="adm-bx"><label for="invRole">الدور</label><select id="invRole">' + roleOpts + '</select></div>'
       + I.chevD + '</div>'
-      + '<div class="adm-box adm-box-pass">' + I.lock
-      + '<div class="adm-bx"><label for="invPass">الباسورد</label>'
-      + '<input id="invPass" type="password" placeholder="8 حروف على الأقل" dir="ltr"></div>'
+      + '<div class="adm-invtwo">'
+      + '<div class="adm-box">' + I.user
+      + '<div class="adm-bx"><label for="invName">الاسم</label>'
+      + '<input id="invName" type="text" placeholder="اسم الموظف"></div></div>'
+      + '<div class="adm-box">' + I.lock
+      + '<div class="adm-bx"><label for="invPass">باسورد مؤقت</label>'
+      + '<input id="invPass" type="password" placeholder="8 حروف" dir="ltr"></div>'
       + '<button class="adm-eye" type="button" id="invEye" aria-label="إظهار الباسورد">' + I.eye + '</button></div>'
-      + '<button class="btn-gold btn-block adm-go" id="invGo" type="button">' + I.send + 'إنشاء الحساب</button>'
+      + '</div>'
+      + '<button class="btn-gold btn-block adm-go" id="invGo" type="button">ابعت الدعوة' + I.send + '</button>'
       + '<p class="legal adm-p" id="invMsg" hidden></p>'
-      + '<p class="legal adm-p">الباسورد ده ديمو: محفوظ في المتصفح كنص عادي، وأي حد يفتح اللينك يقدر يدخل. الحقيقي: Supabase Auth بباسوردات مشفّرة.</p>'
       + '</div>'
       + '<p class="legal adm-legal">الأعضاء والأدوار والباسوردات هنا محفوظة في المتصفح بس. الحقيقي محتاج Supabase: جدول أعضاء + Auth + سياسات RLS لكل دور.</p>');
   }
@@ -417,6 +448,14 @@
       S.members.push({ id: 'm' + Date.now(), name: name, email: mail, role: role, state: 'invited', since: 'اليوم', pass: pw });
       save(S); log('أنشأ حساب لـ' + name + ' (' + ROLE[role].ar + ')', mail);
       location.reload();
+    });
+    $$('[data-more]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-more'), m = $('#mm-' + id);
+        if (!m) return;
+        $$('.adm-menu').forEach(function (x) { if (x !== m) x.hidden = true; });
+        m.hidden = !m.hidden;
+      });
     });
     /* the owner manages an account after it exists: role, password, on/off */
     $$('[data-role]').forEach(function (sel) {
@@ -555,7 +594,7 @@
     return page('activity',
       (isOwner ? '' : '<p class="legal adm-legal" style="text-align:start;padding:0 2px 8px">انت شايف اللي انت عملته بس. المالك هو اللي بيشوف السجل كله.</p>')
       + '<div class="panel adm-list">' + (rows || '<p class="adm-p">مفيش نشاط لسه.</p>') + '</div>'
-      + '<p class="legal adm-legal">كل سطر مكتوب فيه مين عمله. السجل محفوظ في المتصفح. الحقيقي محتاج Supabase: جدول تدقيق append-only، ومحدش يقدر يعدّل فيه ولا يمسح.</p>');
+      + '<p class="legal adm-legal">كل سطر مكتوب فيه مين عمله وامتى. السجل ده ديمو محفوظ في المتصفح. على Supabase كل سطر بيتكتب باسم صاحبه، ومحدش يقدر يعدّل فيه ولا يمسحه.</p>');
   }
 
   /* ---------- 5. the company map ---------- */

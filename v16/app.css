@@ -1161,3 +1161,42 @@ body.rs-open{overflow:hidden}
 .adm-irow .adm-edit{order:3;margin-inline-start:auto;direction:rtl}
 .adm-ok svg{color:#4ade80}
 .adm-sec h2{font-size:15px}
+
+/* v16 — his proportions: a short photo band with the title breathing under it,
+   the stacked tile, the invite card as drawn, and the skyline drawn for the login */
+.adm-hero{min-height:0;background:none;overflow:visible}
+.adm-hero-photo{position:relative;height:96px;background:#0A1524 url(img/hero-dusk-1600.webp) center 42%/cover no-repeat}
+.adm-hero-photo::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(7,16,29,.18) 0%,rgba(7,16,29,.62) 62%,#07101D 100%)}
+.adm-hero-in{position:static;padding:10px 16px 0}
+.adm-hero h1{font-size:22px;margin-block-start:2px}
+.adm-rule{margin-block-start:8px;width:68px}
+.adm-stats{gap:9px}
+.adm-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:16px 8px 14px;border-radius:16px}
+.adm-stat i{display:block;width:20px;height:20px;margin:0}
+.adm-stat i svg{width:20px;height:20px}
+.adm-stat b{font-size:25px;line-height:1.15;margin-block-start:3px}
+.adm-stat span{font-size:10px;margin-block-start:2px}
+.adm-invtwo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adm-invtwo .adm-box{margin-block-end:8px;padding:8px 10px;border-radius:13px}
+.adm-invtwo .adm-bx input{font-size:11px}
+.adm-mmore{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;
+  border:1px solid var(--line2);background:none;color:var(--mut2);margin-inline-start:5px}
+.adm-mmore svg{width:14px;height:14px}
+.adm-mwrap .adm-mrow{border-radius:16px;margin-block-end:0}
+.adm-menu{display:flex;align-items:center;gap:6px;padding:8px 10px;margin-block-start:6px;
+  border:1px solid var(--line2);border-radius:13px;background:rgba(0,0,0,.18)}
+.adm-outrow{display:block;width:100%;margin-block-start:9px;padding:11px;border-radius:14px;
+  border:1px solid var(--line2);background:none;color:var(--mut2);font-size:11px}
+.adm-loginband{height:200px;border-radius:22px;overflow:hidden;position:relative;background:#07101D;margin-block-start:12px}
+.adm-sky{display:block;width:100%;height:100%}
+.adm-loginband::after{display:none}
+.adm-loginband-in{bottom:20px}
+.adm-login-warn{font-size:9px;opacity:.72;margin-block-start:9px;text-align:center;line-height:1.5}
+.adm-hero-in{position:relative;z-index:1;background:linear-gradient(180deg,rgba(7,16,29,0) 0%,#07101D 46%,#07101D 100%);padding-block-start:12px}
+.adm-hero-photo::after{background:linear-gradient(180deg,rgba(7,16,29,.10) 0%,rgba(7,16,29,.48) 66%,#07101D 100%)}
+.adm-hero h1{color:#fff}
+.adm-loginband{height:210px}
+.adm-loginband-in{bottom:14px}
+.adm-loginpad{padding-block-end:calc(74px + env(safe-area-inset-bottom))}
+.adm-logmeta{unicode-bidi:isolate}
