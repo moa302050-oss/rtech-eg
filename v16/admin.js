@@ -120,7 +120,7 @@
 
   /* ---------- roles ---------- */
   var ROLE = {
-    owner: { ar: 'مالك المنصة', en: 'Platform owner', sees: ['owner', 'members', 'queue', 'leads', 'activity', 'team'] },
+    owner: { ar: 'مالك المنصة', en: 'Platform owner', sees: ['owner', 'dash', 'members', 'queue', 'leads', 'activity', 'team'] },
     /* the permission screen (الأعضاء والصلاحيات) is the owner's alone */
     admin: { ar: 'أدمن', en: 'Admin', sees: ['queue', 'leads', 'activity', 'team'] },
     sales: { ar: 'سيلز', en: 'Sales', sees: ['leads', 'queue'] },
@@ -148,6 +148,8 @@
 
   var AREA = {
     owner: { t: 'لوحة المالك', e: 'OWNER' },
+    dash: { t: 'نظرة المالك', e: 'OWNER' },
+    login: { t: 'دخول الفريق', e: 'TEAM' },
     members: { t: 'الأعضاء والصلاحيات', e: 'MEMBERS' },
     queue: { t: 'قائمة الوحدات', e: 'QUEUE' },
     leads: { t: 'الليدز', e: 'LEADS' },
@@ -162,15 +164,28 @@
     { id: 'team', ar: 'خريطة الشركة', href: 'team.html' }
   ];
 
+  /* one tab list for the chip row and the bottom bar, so a screen never appears
+     in one and not the other. The owner gets his overview next to his queue. */
+  function tabsFor() {
+    var t = ADMIN_TABS.slice();
+    if (S.me && S.me.role === 'owner') {
+      t = [{ id: 'queue', ar: 'قائمة الوحدات', href: 'queue.html' },
+           { id: 'dash', ar: 'نظرة عامة', href: 'dash.html' }]
+        .concat(ADMIN_TABS.filter(function (x) { return x.id !== 'queue'; }));
+    }
+    return t;
+  }
+
   /* ---------- the team tab bar: the five team screens, not the visitor's ---------- */
-  var BAR_ICON = { members: 'user', queue: 'home', leads: 'msg', activity: 'cal', team: 'map' };
+  var BAR_ICON = { members: 'user', queue: 'home', dash: 'bolt', leads: 'msg', activity: 'cal', team: 'map' };
   function adminBar(cur) {
     var tb = document.querySelector('.tabbar-in');
     if (!tb) return;
     /* the owner's own seat is a home screen; the team bar is the same five screens */
-    var tabs = ADMIN_TABS;
+    var tabs = tabsFor();
+    /* the bar carries five; the activity log stays in the chip row and the bell */
     if (S.me && S.me.role === 'owner') {
-      tabs = [{ id: 'owner', ar: 'الرئيسية', href: 'owner.html' }].concat(ADMIN_TABS.filter(function (t) { return t.id !== 'activity'; }));
+      tabs = tabs.filter(function (t) { return t.id !== 'activity'; });
     }
     tb.innerHTML = tabs.map(function (t) {
       var locked = !can(t.id);
@@ -191,7 +206,7 @@
       + '</div></div>';
   }
   function chips(cur) {
-    return '<div class="dtabs adm-chips">' + ADMIN_TABS.map(function (t) {
+    return '<div class="dtabs adm-chips">' + tabsFor().map(function (t) {
       var locked = !can(t.id);
       return '<a href="' + (locked ? '#' : t.href) + '"' + (t.id === cur ? ' aria-current="page"' : '')
         + (locked ? ' class="is-locked" aria-disabled="true" title="دورك مش مسموح له هنا"' : '') + '>' + t.ar + '</a>';
@@ -316,7 +331,7 @@
       save(S); beat();
       log(first ? 'دخل أول مرة وفعّل حسابه' : 'دخل على لوحة الفريق');
       /* the platform owner lands on his own overview, the team lands on its own screen */
-      if (m.role === 'owner' && area !== 'owner') { location.href = 'owner.html'; return; }
+      if (m.role === 'owner' && area !== 'queue' && area !== 'dash') { location.href = 'queue.html'; return; }
       location.reload();
     }
     go.addEventListener('click', submit);
@@ -345,7 +360,7 @@
       S.me = { id: m.id, name: m.name, email: m.email, role: m.role, phone: m.phone || '' };
       save(S); beat();
       log('دخل أول مرة وحدد باسورده');
-      if (m.role === 'owner' && area !== 'owner') { location.href = 'owner.html'; return; }
+      if (m.role === 'owner' && area !== 'queue' && area !== 'dash') { location.href = 'queue.html'; return; }
       location.reload();
     });
   }
@@ -802,14 +817,14 @@
 
   /* ---------- boot ---------- */
   var area = document.body.getAttribute('data-admin');
-  var render = { owner: ownerScreen, members: membersScreen, queue: queueScreen, leads: leadsScreen, activity: activityScreen, team: teamScreen }[area];
+  var render = { owner: ownerScreen, dash: ownerScreen, members: membersScreen, queue: queueScreen, leads: leadsScreen, activity: activityScreen, team: teamScreen }[area];
   var box = $('#adm');
   if (!box || !render) return;
 
   var bar = document.querySelector('.tabbar');
   if (!S.me) {
     if (bar) bar.hidden = true;
-    box.innerHTML = hero(area) + loginPage();
+    box.innerHTML = hero('login') + loginPage();
     wireLogin();
   } else if (!can(area)) {
     box.innerHTML = page(area, '<div class="panel adm-pad"><b class="adm-h">مش مسموح</b>'
