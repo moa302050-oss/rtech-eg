@@ -279,7 +279,7 @@
       + '</div>'
       + '<div class="panel" style="margin-block-start:12px">'
       + '<div class="owner"><div class="avatar">' + I.shield + '</div>'
-      + '<div><b>مالك موثّق</b><span>الاسم والرقم بيظهروا بعد التنسيق · Verified Owner</span></div>'
+      + '<div><b>مالك موثّق</b><span>التواصل من خلال فريق R-TECH · Verified Owner</span></div>'
       + '<span class="chev" style="margin-inline-start:auto;color:var(--mut2)">' + I.chev + '</span></div>'
       + '</div>'
       + '<a class="btn-gold btn-block" style="margin-block-start:12px" href="' + wa(u) + '" target="_blank" rel="noopener">' + I.wa + ' للتواصل</a>'
@@ -376,7 +376,7 @@
       .sort(function (a, b) { return a.price - b.price; });
     var two = m.slice(0, 2);
     $('#thread').innerHTML =
-      '<div class="bub bot">مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بالمالك.</div>'
+      '<div class="bub bot">مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بفريق R-TECH.</div>'
       + '<div class="bub me">عايز شقة 3 غرف في القاهرة الجديدة لحد 7 مليون</div>'
       + '<div class="bub bot">' + L.t('لقيت ', 'Found ') + '<b>' + (m.length || '—') + '</b>' + L.t(' وحدة في القاهرة الجديدة. أرخصهم ', ' units in New Cairo. Cheapest ') + (m[0] ? priceTxt(m[0]) : '—') + '.'
       + '<div style="display:grid;gap:7px;margin-block-start:9px">'
