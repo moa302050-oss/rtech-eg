@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حسابي · ريتيك</title>
+<meta name="description" content="بياناتك، وحداتك، والمحفوظات.">
+<meta name="theme-color" content="#07101D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D8A94A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%2307101D' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script src="i18n.js"></script>
+</head>
+<body data-page="profile">
+<div class="app">
+  <header class="topbar">
+    <a class="icon-btn" href="index.html" aria-label="رجوع" data-icon="chevL"></a><a class="brand" href="index.html" data-logo data-h="24" aria-label="ريتيك — الرئيسية"></a>
+    <span class="sp"></span><nav class="topnav" aria-label="أقسام"><a href="map.html">الوحدات</a><a href="map.html?deal=rent">إيجار</a><a href="filters.html">الفلاتر</a><a href="assistant.html">المساعد</a><a href="add.html">أضف عقارك</a></nav>
+    <a class="icon-btn" href="notifications.html" aria-label="تنبيهات" data-icon="bell"></a>
+  </header>
+  <div class="pad">
+    <div class="phead">
+      <div class="avatar" id="pAvatar">م</div>
+      <b id="pName">محمد أحمد</b>
+      <span dir="ltr" id="pPhone">+20 109 269 4195</span>
+      <button class="btn-line sm" type="button" id="pEdit">تعديل</button>
+    </div>
+
+    <div class="statrow">
+      <a class="statcard" href="saved.html"><b id="savedCount">0</b><span>محفوظات · Saved</span></a>
+      <a class="statcard" href="requests.html"><b id="reqCount">0</b><span>طلبات · Requests</span></a>
+    </div>
+
+    <div class="panel">
+      <a class="row" href="requests.html"><span data-icon="cal" data-size="18"></span><b>طلباتي<em class="sub" style="display:block;font-style:normal">My Requests</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <a class="row" href="saved.html"><span data-icon="heart" data-size="18"></span><b>المحفوظات<em class="sub" style="display:block;font-style:normal">Favorites</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <a class="row" href="notifications.html"><span data-icon="bell" data-size="18"></span><b>التنبيهات<em class="sub" style="display:block;font-style:normal">Notifications</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <button class="row" type="button" data-panel="setPanel" aria-expanded="false"><span data-icon="settings" data-size="18"></span><b>الإعدادات<em class="sub" style="display:block;font-style:normal">Settings</em></b><span class="chev" data-icon="chevD" data-size="14"></span></button>
+      <div class="rowpanel" id="setPanel" hidden>
+        <a class="row flat" href="?lang=ar"><span data-icon="info" data-size="16"></span><b>عربي</b></a>
+        <a class="row flat" href="?lang=en"><span data-icon="info" data-size="16"></span><b>English</b></a>
+        <button class="row flat danger" type="button" id="wipeData"><span data-icon="x" data-size="16"></span><b>امسح المحفوظات والطلبات من الجهاز</b></button>
+      </div>
+      <a class="row" href="https://wa.me/201092694195?text=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B1%D9%8A%D8%AA%D9%8A%D9%83" target="_blank" rel="noopener"><span data-icon="help" data-size="18"></span><b>المساعدة والدعم<em class="sub" style="display:block;font-style:normal">WhatsApp</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <button class="row" type="button" data-panel="aboutPanel" aria-expanded="false"><span data-icon="info" data-size="18"></span><b>عن ريتيك<em class="sub" style="display:block;font-style:normal">About</em></b><span class="chev" data-icon="chevD" data-size="14"></span></button>
+      <div class="rowpanel" id="aboutPanel" hidden>
+        <p>ريتيك بتعرض وحدات استلام فوري للبيع والإيجار، والتواصل من خلال فريقها.</p>
+        <p>0% عمولة على المالك · 1% على المشتري بعد ما الصفقة تخلص · نص شهر على المستأجر بعد التعاقد.</p>
+        <p>مفيش دفع على الموقع. الوحدات من إعلانات السوق، مش عروض من ريتيك.</p>
+      </div>
+      <a class="row" href="admin.html"><span data-icon="shield" data-size="18"></span><b>فريق ريتيك<em class="sub" style="display:block;font-style:normal">Team sign in</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+    </div>
+
+    <p class="legal">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</p>
+  </div>
+  <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
+</div>
+<script src="../demo/data.js"></script>
+<script src="icons.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
