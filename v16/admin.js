@@ -383,6 +383,13 @@
       + '<div class="adm-irow">' + I.mail + '<span dir="ltr">' + esc(m.email) + '</span></div>'
       + '<div class="adm-irow">' + I.phone + phone
       + '<button class="btn-line adm-edit" id="admEdit" type="button">تعديل' + I.pen + '</button></div>'
+      /* editing my own number: the same field and the same gold button, not a browser dialog */
+      + '<div class="adm-sub" id="admEditBox" hidden>'
+      + '<div class="adm-box">' + I.phone
+      + '<div class="adm-bx"><label for="admPhone">رقم الموبايل</label>'
+      + '<input id="admPhone" type="tel" inputmode="tel" dir="ltr" placeholder="+20 1xx xxx xxxx" value="' + esc(m.phone || '') + '"></div></div>'
+      + '<button class="btn-gold btn-block adm-go" type="button" id="admPhoneSave">احفظ' + I.check + '</button>'
+      + '</div>'
       + '</div>';
   }
   function wireMe() {
@@ -397,9 +404,15 @@
       S.me = null; save(S); location.reload();
     });
     if (ed) ed.addEventListener('click', function () {
-      var v = prompt('رقم موبايل ' + S.me.name + ' (اختياري):', S.me.phone || '');
-      if (v === null) return;
-      S.me.phone = v.trim();
+      var box = $('#admEditBox');
+      if (!box) return;
+      box.hidden = !box.hidden;
+      if (!box.hidden) { var i = $('#admPhone'); if (i) i.focus(); }
+    });
+    var ps = $('#admPhoneSave');
+    if (ps) ps.addEventListener('click', function () {
+      var i = $('#admPhone');
+      S.me.phone = (i && i.value ? i.value : '').trim();
       S.members.forEach(function (x) { if (x.id === S.me.id) x.phone = S.me.phone; });
       save(S); log('حدّث بياناته'); location.reload();
     });
@@ -427,10 +440,28 @@
         /* the owner's three actions on an account live behind the three dots,
            so the row itself stays as clean as his drawing */
         + (isOwner ? '' : '<div class="adm-menu" id="mm-' + m.id + '" hidden>'
-          + '<label class="adm-msel"><span class="adm-lbl">الدور</span><select data-role="' + m.id + '">' + opts + '</select>' + I.chevD + '</label>'
+          + '<div class="adm-box adm-box-sel">' + I.user
+          + '<div class="adm-bx"><label for="rl-' + m.id + '">الدور</label>'
+          + '<select id="rl-' + m.id + '" data-role="' + m.id + '">' + opts + '</select></div>' + I.chevD + '</div>'
+          + '<div class="adm-mtwo">'
           + '<button class="adm-mbtn" type="button" data-pass="' + m.id + '">' + I.lock + 'باسورد جديد</button>'
           + '<button class="adm-mbtn' + (m.state === 'revoked' ? ' is-on' : '') + '" type="button" data-state="' + m.id + '">'
           + (m.state === 'revoked' ? 'تشغيل' : 'إيقاف') + '</button>'
+          + '</div>'
+          /* the same card, the same field and the same gold button as the invite form */
+          + '<div class="adm-sub" id="pf-' + m.id + '" hidden>'
+          + '<div class="adm-box">' + I.lock
+          + '<div class="adm-bx"><label for="np-' + m.id + '">باسورد جديد لـ' + esc(m.name) + '</label>'
+          + '<input id="np-' + m.id + '" type="password" dir="ltr" placeholder="8 حروف"></div>'
+          + '<button class="adm-eye" type="button" data-eye="np-' + m.id + '" aria-label="إظهار الباسورد">' + I.eye + '</button></div>'
+          + '<button class="btn-gold btn-block adm-go" type="button" data-passsave="' + m.id + '">احفظ الباسورد' + I.check + '</button>'
+          + '<p class="legal adm-p" id="pm-' + m.id + '" hidden></p>'
+          + '</div>'
+          + '<div class="adm-sub" id="cf-' + m.id + '" hidden>'
+          + '<p class="adm-p">توقف حساب ' + esc(m.name) + '؟ مش هيقدر يدخل تاني.</p>'
+          + '<button class="btn-gold btn-block adm-go" type="button" data-stateok="' + m.id + '">أيوه، وقف الحساب' + I.check + '</button>'
+          + '<button class="btn-line btn-block" type="button" data-cancel="' + m.id + '">إلغاء</button>'
+          + '</div>'
           + '</div>')
         + '</div>';
     }).join('');
@@ -520,25 +551,62 @@
     });
     $$('[data-pass]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var m = S.members.filter(function (x) { return x.id === b.getAttribute('data-pass'); })[0];
-        if (!m) return;
-        var v = prompt('باسورد جديد لـ ' + m.name + ' (8 حروف على الأقل):', '');
-        if (v === null) return;
-        if (v.trim().length < 8) { alert('الباسورد لازم 8 حروف على الأقل.'); return; }
-        m.pass = v.trim(); save(S);
+        var id = b.getAttribute('data-pass');
+        var f = $('#pf-' + id), c = $('#cf-' + id);
+        if (c) c.hidden = true;
+        if (f) { f.hidden = !f.hidden; if (!f.hidden) { var i = $('#np-' + id); if (i) i.focus(); } }
+      });
+    });
+    $$('[data-eye]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = document.getElementById(b.getAttribute('data-eye'));
+        if (!i) return;
+        i.type = i.type === 'password' ? 'text' : 'password';
+        i.focus();
+      });
+    });
+    $$('[data-passsave]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-passsave');
+        var m = S.members.filter(function (x) { return x.id === id; })[0];
+        var i = $('#np-' + id), msg = $('#pm-' + id);
+        if (!m || !i) return;
+        var v = (i.value || '').trim();
+        if (v.length < 8) { if (msg) { msg.hidden = false; msg.textContent = 'الباسورد لازم 8 حروف على الأقل.'; } return; }
+        m.pass = v; save(S);
         log('عمل باسورد جديد لـ' + m.name, m.email);
         location.reload();
       });
     });
     $$('[data-state]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var m = S.members.filter(function (x) { return x.id === b.getAttribute('data-state'); })[0];
+        var id = b.getAttribute('data-state');
+        var m = S.members.filter(function (x) { return x.id === id; })[0];
         if (!m || m.role === 'owner') return;
-        var off = m.state !== 'revoked';
-        if (off && !confirm('توقف حساب ' + m.name + '؟ مش هيقدر يدخل.')) return;
-        m.state = off ? 'revoked' : 'active'; save(S);
-        log((off ? 'وقف حساب ' : 'رجّع حساب ') + m.name, m.email);
+        if (m.state === 'revoked') {   /* bringing an account back needs no question */
+          m.state = 'active'; save(S);
+          log('رجّع حساب ' + m.name, m.email);
+          location.reload();
+          return;
+        }
+        var f = $('#pf-' + id), c = $('#cf-' + id);
+        if (f) f.hidden = true;
+        if (c) c.hidden = !c.hidden;
+      });
+    });
+    $$('[data-stateok]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = S.members.filter(function (x) { return x.id === b.getAttribute('data-stateok'); })[0];
+        if (!m || m.role === 'owner') return;
+        m.state = 'revoked'; save(S);
+        log('وقف حساب ' + m.name, m.email);
         location.reload();
+      });
+    });
+    $$('[data-cancel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = $('#cf-' + b.getAttribute('data-cancel'));
+        if (c) c.hidden = true;
       });
     });
   }
