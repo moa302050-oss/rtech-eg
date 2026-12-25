@@ -79,7 +79,7 @@
       };
       tb.innerHTML = tab('index.html', 'home', 'Home', 'الرئيسية', 'home')
         + tab('saved.html', 'heart', 'Saved', 'محفوظات', 'saved')
-        + '<a class="mic" href="assistant.html" aria-label="مساعد ريتيك">' + I.mic + '</a>'
+        + '<a class="mic" href="assistant.html" aria-label="بحث صوتي"><span class="mcirc">' + I.mic + '</span><b>بحث صوتي</b></a>'
         + tab('dashboard.html', 'bell', 'Notifications', 'التنبيهات', 'dashboard', true)
         + tab('profile.html', 'user', 'My Account', 'حسابي', 'profile');
     }
@@ -106,23 +106,41 @@
       });
     }
     var f = $('#featured');
-    if (f) {
-      function byPrice(a, b) { return b.price - a.price; }
-      var pool = { sale: U.filter(function (u) { return u.deal !== 'rent' && u.imgs && u.imgs.length; }).sort(byPrice),
-                   rent: U.filter(function (u) { return u.deal === 'rent' && u.imgs && u.imgs.length; }).sort(byPrice) };
+    var gates = $$('.gates .gate');
+    function dealOf(g) { var m = (g.getAttribute('href') || '').match(/deal=([a-z]+)/); return m ? m[1] : 'rent'; }
+    function activeDeal() {
+      for (var i = 0; i < gates.length; i++) if (gates[i].classList.contains('on')) return dealOf(gates[i]);
+      return 'rent';
+    }
+    function byPrice(a, b) { return b.price - a.price; }
+    function featured(deal) {
+      if (!f) return;
+      var list = U.filter(function (u) {
+        if (!u.imgs || !u.imgs.length) return false;
+        if (deal === 'rent') return u.deal === 'rent';
+        if (deal === 'sale') return u.deal !== 'rent';
+        return u.deal !== 'rent' && (u.sector === 'commercial' || u.sector === 'admin');
+      }).sort(byPrice);
       var picks = [], usedArea = {}, usedCode = {};
-      ['sale', 'rent', 'sale', 'rent', 'sale', 'rent'].forEach(function (deal) {
-        var list = pool[deal], best = null;
-        for (var i = 0; i < list.length; i++) {
-          var u = list[i];
-          if (usedCode[u.code]) continue;
-          if (!usedArea[u.area]) { best = u; break; }
-          if (!best) best = u;
-        }
-        if (best) { picks.push(best); usedCode[best.code] = 1; usedArea[best.area] = 1; }
-      });
+      for (var i = 0; i < list.length && picks.length < 6; i++) {
+        var u = list[i];
+        if (usedCode[u.code] || usedArea[u.area]) continue;
+        picks.push(u); usedCode[u.code] = 1; usedArea[u.area] = 1;
+      }
+      for (var j = 0; j < list.length && picks.length < 6; j++) {
+        if (!usedCode[list[j].code]) { picks.push(list[j]); usedCode[list[j].code] = 1; }
+      }
       f.innerHTML = picks.map(pcard).join('');
     }
+    gates.forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        e.preventDefault();
+        gates.forEach(function (o) { o.classList.remove('on'); o.removeAttribute('aria-current'); });
+        g.classList.add('on'); g.setAttribute('aria-current', 'page');
+        featured(dealOf(g));
+      });
+    });
+    featured(activeDeal());
   }
 
   /* ---------------- map ---------------- */
