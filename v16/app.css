@@ -968,3 +968,12 @@ body.rs-open{overflow:hidden}
 .adm-leadrow .adm-state::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
 .adm-role-pill{white-space:nowrap;font-size:9px}
 .adm-leadrow .adm-assign>span{display:block}
+
+/* v16 — assistant: an honest empty state, and the closest alternatives, each labelled */
+.altlist{display:grid;gap:8px;margin-block-start:9px}
+.altcard{border:1px solid var(--line2);border-radius:13px;padding:8px;background:rgba(255,255,255,.02)}
+.altcard .mini{background:none;border:0;padding:0;margin-block-start:7px}
+.altchip{display:inline-block;font-size:10.5px;font-weight:600;color:var(--gold2);background:rgba(216,169,74,.12);border:1px solid rgba(216,169,74,.3);border-radius:999px;padding:2px 9px}
+.altnote{font-size:10.5px;color:var(--mut);margin-block-start:6px;line-height:1.55}
+.bub.note{font-size:11px;color:var(--mut)}
+.field label .req{font-size:9.5px;font-weight:600;color:var(--gold);margin-inline-start:5px}

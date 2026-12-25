@@ -481,23 +481,75 @@
   }
 
   /* ---------------- assistant ---------------- */
+  /* a helper for the two places a count of rooms or matches is spoken */
+  function bedWord(n) { return L.en() ? (n + ' bedrooms') : (n === 1 ? 'غرفة واحدة' : n === 2 ? 'غرفتين' : n + ' غرف'); }
+  function countWord(n) {
+    if (L.en()) return n === 0 ? 'Nothing matches' : n === 1 ? 'Found one matching unit' : 'Found ' + n + ' matching units';
+    return n === 0 ? 'مفيش ولا وحدة مطابقة' : n === 1 ? 'لقيت وحدة واحدة مطابقة' : n === 2 ? 'لقيت وحدتين مطابقتين' : 'لقيت ' + n + ' وحدات مطابقة';
+  }
   function assistantScreen() {
-    var m = U.filter(function (u) { return u.area === 'newcairo' && (u.beds || 0) >= 3 && u.deal === 'sale' && u.price <= 7000000; })
+    var p = q();
+    var area = p.get('area') || 'newcairo';
+    var deal = p.get('deal') || 'sale';
+    var beds = Number(p.get('beds')) || 3;
+    var max = Number(p.get('max')) || 7000000;
+    var mil = max / 1000000;
+    var areaName = areaAr(area);
+    var base = U.filter(function (u) { return u.area === area && u.deal === deal; });
+    /* a unit with no recorded room count is never assumed to have rooms */
+    var noBeds = base.filter(function (u) { return !u.beds; }).length;
+    var hit = base.filter(function (u) { return u.beds && u.beds >= beds && u.price <= max; })
       .sort(function (a, b) { return a.price - b.price; });
-    if (!m.length) m = U.filter(function (u) { return u.area === 'newcairo' && u.deal === 'sale'; })
-      .sort(function (a, b) { return a.price - b.price; });
-    var two = m.slice(0, 2);
-    $('#thread').innerHTML =
-      '<div class="bub bot">مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بفريق R-TECH.</div>'
-      + '<div class="bub me">عايز شقة 3 غرف في القاهرة الجديدة لحد 7 مليون</div>'
-      + '<div class="bub bot">' + L.t('لقيت ', 'Found ') + '<b>' + (m.length || '—') + '</b>' + L.t(' وحدة في القاهرة الجديدة. أرخصهم ', ' units in New Cairo. Cheapest ') + (m[0] ? priceTxt(m[0]) : '—') + '.'
-      + '<div style="display:grid;gap:7px;margin-block-start:9px">'
-      + two.map(function (u) {
-          return '<a class="mini" href="' + url(u) + '"><img src="' + img(u) + '" width="56" height="44" loading="lazy" alt="">'
-            + '<div><b>' + priceTxt(u) + '</b><span>' + typeName(u) + ' ' + u.size + m2() + ' · ' + (u.compound || areaAr(u.area)) + '</span></div></a>';
-        }).join('')
-      + '</div></div>'
-      + '<div class="bub bot">تحب أفلتر أكتر؟ السعر، المساحة، أو الاستلام؟</div>';
+    var byBeds = base.filter(function (u) { return u.beds && u.beds >= beds; })
+      .sort(function (a, b) { return a.price - b.price; })[0];
+    var byPrice = base.filter(function (u) { return u.price <= max; })
+      .sort(function (a, b) { return a.price - b.price; })[0];
+    var ask = L.t('عايز شقة ' + beds + ' غرف في ' + areaName + ' لحد ' + mil + ' مليون',
+      'I want a ' + beds + '-bedroom flat in ' + areaName + ' up to ' + mil + 'M');
+    var crit = L.t(beds + ' غرف · ' + areaName + ' · بيع · لحد ' + mil + ' مليون',
+      beds + ' bedrooms · ' + areaName + ' · sale · up to ' + mil + 'M');
+
+    function mini(u) {
+      return '<a class="mini" href="' + url(u) + '"><img src="' + img(u) + '" width="56" height="44" loading="lazy" alt="">'
+        + '<div><b>' + priceTxt(u) + '</b><span>' + typeName(u) + ' ' + u.size + m2()
+        + (u.beds ? ' · ' + bedWord(u.beds) : '') + ' · ' + (u.compound || areaAr(u.area)) + '</span></div></a>';
+    }
+    function altCard(u, chip, note) {
+      return '<div class="altcard"><span class="altchip">' + chip + '</span>' + mini(u)
+        + '<div class="altnote">' + note + '</div></div>';
+    }
+
+    var out = '<div class="bub bot">' + L.t('مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بفريق R-TECH.',
+        'Evening. I am the R-TECH assistant. I can search for a unit, tell you prices in an area, or connect you to the R-TECH team.') + '</div>'
+      + '<div class="bub me">' + ask + '</div>';
+
+    if (hit.length) {
+      out += '<div class="bub bot"><b>' + countWord(hit.length) + '</b>' + L.t(' للطلب: ' + crit + '. أرخصهم ' + priceTxt(hit[0]) + '.',
+        ' for: ' + crit + '. Cheapest ' + priceTxt(hit[0]) + '.')
+        + '<div class="altlist">' + hit.slice(0, 2).map(mini).join('') + '</div></div>';
+    } else {
+      out += '<div class="bub bot"><b>' + countWord(0) + '</b>' + L.t(' — ' + crit + '. مش هعرضلك حاجة قريبة وأقولك إنها إجابتك.',
+        ' — ' + crit + '. I will not show you something close and call it your answer.') + '</div>';
+      var alts = [];
+      if (byBeds) alts.push(altCard(byBeds,
+        L.t(bedWord(beds) + ' · بس فوق السعر', bedWord(beds) + ' · but over budget'),
+        L.t('السعر ' + priceTxt(byBeds) + '، يعني فوق ' + mil + ' مليون. الغرف اللي طلبتها موجودة، السعر لأ.',
+          'Priced ' + priceTxt(byBeds) + ', over ' + mil + 'M. Your bedrooms are there, your price is not.')));
+      if (byPrice) alts.push(altCard(byPrice,
+        L.t('تحت ' + mil + ' مليون · بس ' + (byPrice.beds ? bedWord(byPrice.beds) : 'عدد الغرف مش مسجل'),
+          'Under ' + mil + 'M · but ' + (byPrice.beds ? bedWord(byPrice.beds) : 'no room count recorded')),
+        L.t('السعر داخل الحد، بس ' + (byPrice.beds ? 'فيها ' + bedWord(byPrice.beds) + ' مش ' + bedWord(beds) : 'عدد الغرف مش مسجل عندنا فمش أقدر أأكد إنها ' + bedWord(beds)) + '.',
+          'The price fits, but it ' + (byPrice.beds ? 'has ' + bedWord(byPrice.beds) + ', not ' + bedWord(beds) : 'has no recorded room count, so I cannot confirm ' + bedWord(beds)) + '.')));
+      out += '<div class="bub bot"><b>' + L.t('أقرب بديل', 'Nearest alternatives') + '</b>'
+        + L.t(' — وكل واحد مكتوب فوقه إيه اللي مش مطابق:', ' — each labelled with what it does not match:')
+        + '<div class="altlist">' + alts.join('') + '</div></div>';
+    }
+    if (noBeds) {
+      out += '<div class="bub bot note">' + L.t('ملاحظة: ' + noBeds + ' وحدة من ' + base.length + ' في ' + areaName + ' من غير عدد غرف مسجّل، فمش دخلت في الفلتر ده.',
+        'Note: ' + noBeds + ' of the ' + base.length + ' units in ' + areaName + ' have no room count recorded, so they were left out of this filter.') + '</div>';
+    }
+    out += '<div class="bub bot">' + L.t('تحب أوسّع السعر أو أقلل عدد الغرف؟', 'Want me to raise the budget or lower the bedrooms?') + '</div>';
+    $('#thread').innerHTML = out;
 
     var form = $('#chatForm');
     form.addEventListener('submit', function (e) {
@@ -524,6 +576,14 @@
         $$('#aDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       });
     });
+    var bedsSel = $('#aBeds');
+    if (bedsSel) {
+      bedsSel.innerHTML = '<option value="">' + L.t('اختار عدد الغرف', 'Choose bedrooms') + '</option>'
+        + [1, 2, 3, 4, 5, 6].map(function (n) {
+          return '<option value="' + n + '">' + L.t(n === 1 ? 'غرفة واحدة' : n === 2 ? 'غرفتين' : n + ' غرف',
+            n === 1 ? '1 bedroom' : n + ' bedrooms') + '</option>';
+        }).join('');
+    }
     $('#aType').innerHTML = '<option value="">' + L.t('اختار النوع', 'Choose a type') + '</option>' + I.sectors.map(function (s) {
       return '<option value="' + s.key + '">' + (L.en() ? s.en : s.ar + ' · ' + s.en) + '</option>';
     }).join('');
@@ -539,8 +599,12 @@
         var typeAr = typeSel && typeSel.selectedIndex > 0 ? typeSel.options[typeSel.selectedIndex].text : '';
         var photos = $('#aFile').files.length;
         if (!typeAr) { $('#aNote').textContent = L.t('اختار نوع العقار الأول.', 'Choose the property type first.'); return; }
+        var bedsNo = bedsSel ? Number(bedsSel.value) || 0 : 0;
+        if (!bedsNo) { $('#aNote').textContent = L.t('اختار عدد الغرف — من غيره الوحدة مش هتظهر في فلتر الغرف.',
+          'Choose the bedroom count — without it the unit cannot appear in a bedroom filter.'); return; }
         var r = window.RT_STORE.addReq({ code: 'وحدة جديدة', kind: 'listing', day: deal === 'rent' ? 'إيجار' : 'بيع',
-          note: typeAr + (photos ? ' · ' + photos + ' صور' : '') });
+          note: typeAr + ' · ' + L.t(bedsNo === 1 ? 'غرفة واحدة' : bedsNo + ' غرف', bedsNo === 1 ? '1 bedroom' : bedsNo + ' bedrooms')
+            + (photos ? ' · ' + photos + ' صور' : '') });
         $('#aNote').innerHTML = '';
         var box = document.createElement('div');
         box.className = 'panel addok';
