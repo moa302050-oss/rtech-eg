@@ -15,6 +15,8 @@ All skills live in **`.claude/skills/<name>/SKILL.md`** — one copy, no duplica
 
 `rtech-*` skills are authoritative for this repo. An installed third-party skill (for example `find-skills`) may search for and install other skills, but it must not modify, rename or remove an `rtech-*` skill, and it must not replace one without asking.
 
+`ui-ux-pro-max` (vendored, MIT) is a reference for UX rules, accessibility, RTL and anti-patterns only. Its design-system generator is **not** the reference for colour, type or layout — `DESIGN.md` stays the authority on how the site looks. What we actually use from it is cut down to this repo in `UI-RULES.md`.
+
 Three skills touch how a page looks, and they are not interchangeable: `rtech-design-system` owns the tokens and the hard rules; `rtech-taste` owns the bar and the composition; `rtech-motion-craft` owns whether and how something moves. Values always come from `DESIGN.md`.
 
 ## Before you call work done
