@@ -952,3 +952,19 @@ body.rs-open{overflow:hidden}
 .phead .btn-line.sm{align-self:center;margin-inline-start:0}
 .addok{text-align:center;margin-block-start:14px}
 .addok .btn-line{margin-block-start:10px}
+
+/* one Arabic label per tab, at the size the English one had */
+.tab .lbl{font-family:var(--fd);font-size:10px;font-weight:500;line-height:1.2;letter-spacing:0}
+.tab[aria-current="page"] .lbl{color:var(--v13-gold)}
+
+/* a lead card: who owns it and where it stands are two separate things */
+.adm-leadrow{display:flex;align-items:flex-end;gap:10px;margin-block-start:9px}
+.adm-lbl{display:block;font-size:9px;color:var(--mut2);margin-block-end:3px;letter-spacing:0}
+.adm-leadrow .adm-assign{flex:1 1 auto;display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:10px}
+.adm-leadrow .adm-assign select{width:100%;min-width:0;font-size:11px}
+.adm-leadrow .adm-assign svg{width:12px;height:12px;color:var(--mut2);flex:0 0 12px}
+.adm-statewrap{flex:0 0 auto;text-align:end}
+.adm-leadrow .adm-state{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;font-size:10px}
+.adm-leadrow .adm-state::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.adm-role-pill{white-space:nowrap;font-size:9px}
+.adm-leadrow .adm-assign>span{display:block}

@@ -124,17 +124,19 @@
     var tb = $('.tabbar-in');
     if (tb) {
       var page = document.body.getAttribute('data-page');
-      var tab = function (href, icon, en, ar, key, dot) {
+      /* one label, in Arabic: the English caption under each tab read as a second language
+         on the same bar and the team bar next door is Arabic only */
+      var tab = function (href, icon, ar, key, dot) {
         return '<a class="tab" href="' + href + '"' + (page === key ? ' aria-current="page"' : '') + '>'
           + I[icon] + (dot ? '<i class="dot"></i>' : '')
-          + '<b class="en">' + en + '</b><span>' + ar + '</span></a>';
+          + '<span class="lbl">' + ar + '</span></a>';
       };
       var unseen = (window.RT_STORE && window.RT_STORE.unseen && window.RT_STORE.unseen()) > 0;
-      tb.innerHTML = tab('index.html', 'home', 'Home', 'الرئيسية', 'home')
-        + tab('saved.html', 'heart', 'Saved', 'محفوظات', 'saved')
+      tb.innerHTML = tab('index.html', 'home', 'الرئيسية', 'home')
+        + tab('saved.html', 'heart', 'محفوظات', 'saved')
         + '<a class="mic" href="assistant.html" aria-label="بحث صوتي"><span class="mcirc">' + I.mic + '</span><b>بحث صوتي</b></a>'
-        + tab('notifications.html', 'bell', 'Notifications', 'التنبيهات', 'notifications', unseen)
-        + tab('profile.html', 'user', 'My Account', 'حسابي', 'profile');
+        + tab('notifications.html', 'bell', 'التنبيهات', 'notifications', unseen)
+        + tab('profile.html', 'user', 'حسابي', 'profile');
     }
     fillIcons();
   }

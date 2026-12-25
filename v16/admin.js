@@ -321,8 +321,11 @@
         + '<h4>' + esc(unitName(u, l.code)) + I.pin + '</h4>'
         + '<p class="adm-usize">' + esc(unitSize(u)) + '</p>'
         + '<p class="adm-umeta"><span dir="ltr">' + esc(l.code) + '</span> · ' + esc(l.who) + ' · ' + esc(l.at) + '</p>'
-        + '<div class="adm-uchips"><span class="pill adm-state">' + esc(l.state) + '</span>'
-        + '<label class="adm-assign"><select data-lead="' + l.id + '">' + opts + '</select></label>'
+        + '<div class="adm-leadrow">'
+        + '<label class="adm-assign"><span class="adm-lbl">المسؤول</span>'
+        + '<select data-lead="' + l.id + '">' + opts + '</select>' + I.chevD + '</label>'
+        + '<span class="adm-statewrap"><span class="adm-lbl">حالة الليد</span>'
+        + '<span class="pill adm-state">' + esc(l.state) + '</span></span>'
         + '</div></div></div>';
     }).join('');
     return page('leads',
@@ -365,11 +368,16 @@
         var t = ADMIN_TABS.filter(function (x) { return x.id === a; })[0];
         return t ? t.ar : a;
       }).join(' · ');
-      var count = S.members.filter(function (m) { return m.role === k && m.state === 'active'; }).length;
+      /* the same members the الأعضاء list shows: everyone with the role who is not revoked,
+         with a pending invitation counted apart so the two screens can never disagree */
+      var of = S.members.filter(function (m) { return m.role === k && m.state !== 'revoked'; });
+      var act = of.filter(function (m) { return m.state === 'active'; }).length;
+      var inv = of.length - act;
+      var count = act + ' عضو' + (inv ? ' · ' + inv + ' دعوة' : '');
       return '<div class="adm-map">'
         + '<div class="adm-mapdot' + (k === 'owner' ? ' is-owner' : '') + '"></div>'
         + '<div class="adm-mapt"><b>' + r.ar + '</b><span>بيشوف: ' + sees + '</span></div>'
-        + '<span class="pill adm-role-pill">' + count + ' عضو</span></div>';
+        + '<span class="pill adm-role-pill">' + count + '</span></div>';
     }).join('');
     return page('team',
       '<div class="panel adm-pad adm-org">'
