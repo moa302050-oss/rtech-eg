@@ -8,11 +8,15 @@
     october:'6 أكتوبر', coast:'الساحل الشمالي', sokhna:'العين السخنة', obour:'العبور', shorouk:'الشروق' };
   var AREA_EN = { capital:'New Capital', mostakbal:'Mostakbal City', newcairo:'New Cairo', zayed:'Sheikh Zayed',
     october:'6th of October', coast:'North Coast', sokhna:'Ain Sokhna', obour:'El Obour', shorouk:'El Shorouk' };
+  var L = window.RT_LANG || { en:function(){return false}, t:function(a,e){return a} };
   var TYPE_EN = { 'شقة':'Apartment', 'محل':'Shop', 'فيلا':'Villa', 'مكتب':'Office', 'عيادة':'Clinic',
     'أرض':'Land', 'شاليه':'Chalet', 'دوبلكس':'Duplex', 'استوديو':'Studio', 'مخزن':'Warehouse', 'عمارة':'Building' };
 
   function n(v) { return v == null ? '—' : Number(v).toLocaleString('en-US'); }
-  function areaAr(k) { return AREA[k] || ''; }
+  function areaAr(k) { return L.en() ? (AREA_EN[k] || AREA[k] || '') : (AREA[k] || ''); }
+  function areaArOnly(k) { return AREA[k] || ''; }
+  function typeName(u) { return L.en() ? (typeEn(u) || u.typeAr || '') : (u.typeAr || ''); }
+  function m2() { return L.en() ? ' m²' : ' م²'; }
   function areaEn(k) { return AREA_EN[k] || ''; }
   function typeEn(u) { return TYPE_EN[u.typeAr] || u.typeAr || ''; }
   /* v13 photo overrides: a few demo units get a better first frame in v13 only,
@@ -25,7 +29,10 @@
   function per(u) { return u.period === 'monthly' || u.period === 'month' ? '/mo' : ''; }
   function url(u) { return 'unit.html?code=' + encodeURIComponent(u.code); }
   function wa(u) {
-    return WA + '?text=' + encodeURIComponent('أستفسر عن الوحدة ' + u.code + ' — ' + (u.typeAr || '') + ' ' + u.size + ' م² في ' + areaAr(u.area) + '.');
+    var msg = L.en()
+      ? ('I am asking about unit ' + u.code + ' — ' + (u.typeAr || '') + ' ' + u.size + ' m² in ' + areaArOnly(u.area) + '.')
+      : ('أستفسر عن الوحدة ' + u.code + ' — ' + (u.typeAr || '') + ' ' + u.size + ' م² في ' + areaArOnly(u.area) + '.');
+    return WA + '?text=' + encodeURIComponent(msg);
   }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
@@ -52,7 +59,7 @@
       + (hot ? '<span class="hot-tag">Hot deal</span>' : '')
       + '</div>'
       + '<div class="pbody">'
-      + '<h3 class="ptitle">' + (u.typeAr || '') + ' في ' + areaAr(u.area) + '</h3>'
+      + '<h3 class="ptitle">' + typeName(u) + (L.en() ? ' in ' : ' في ') + areaAr(u.area) + '</h3>'
       + '<div class="pmeta">'
       + '<span>' + I.area + num(u.size + ' m²') + '</span>'
       + (u.beds ? '<span>' + I.bed + num(u.beds + ' BR') + '</span>' : '')
@@ -167,7 +174,7 @@
         location.search = nq.toString();
       });
     });
-    $('#mapCount').textContent = out.length + ' وحدة · Properties';
+    $('#mapCount').textContent = out.length + L.t(' وحدة · Properties', ' properties');
     $('#mapArea').textContent = area === 'all' ? 'كل المناطق' : areaAr(area);
 
     drawMap();
@@ -249,11 +256,13 @@
     if (!u) return;
     var imgs = u.imgs || [];
     document.title = u.code + ' · ' + (u.typeAr || '') + ' · ريتيك';
-    var fee = u.deal === 'rent' ? 'على المستأجر <b>نص شهر</b> بعد التعاقد' : 'على المشتري <b>1%</b> بعد ما الصفقة تخلص';
+    var fee = L.en()
+      ? (u.deal === 'rent' ? '<b>Half a month</b> from the tenant, after signing' : '<b>1%</b> from the buyer, after the deal closes')
+      : (u.deal === 'rent' ? 'على المستأجر <b>نص شهر</b> بعد التعاقد' : 'على المشتري <b>1%</b> بعد ما الصفقة تخلص');
     $('#unitRoot').innerHTML =
       '<div class="ugrid2">'
       + '<div class="gal">'
-      + '<img id="galImg" src="' + img(u, 0) + '" width="1000" height="750" alt="' + (u.typeAr || '') + ' ' + u.size + ' م² في ' + areaAr(u.area) + '">'
+      + '<img id="galImg" src="' + img(u, 0) + '" width="1000" height="750" alt="' + typeName(u) + ' ' + u.size + m2() + (L.en() ? ' in ' : ' في ') + areaAr(u.area) + '">'
       + '<div class="badges">' + vbadge() + '</div>'
       + '<div class="count" id="galCount">1/' + imgs.length + '</div>'
       + (imgs.length > 1 ? '<button class="nav prev" type="button" aria-label="السابق" data-gal="-1">' + I.chevL + '</button>'
@@ -261,7 +270,7 @@
       + '</div>'
       + '<div class="stickycol"><div class="pad">'
       + '<div class="price" style="font-size:23px;margin-block-start:6px">' + priceTxt(u) + '</div>'
-      + '<h1 class="utitle">' + (u.typeAr || '') + ' ' + (u.deal === 'rent' ? 'للإيجار' : 'للبيع') + ' — ' + areaAr(u.area) + '</h1>'
+      + '<h1 class="utitle">' + typeName(u) + ' ' + (u.deal === 'rent' ? L.t('للإيجار','for rent') : L.t('للبيع','for sale')) + ' — ' + areaAr(u.area) + '</h1>'
       + '<div class="usub en">' + typeEn(u) + ' for ' + (u.deal === 'rent' ? 'rent' : 'sale') + ' — ' + areaEn(u.area) + '</div>'
       + '<div class="specrow' + (u.sector === 'residential' ? '' : ' one') + '">'
       + (u.sector === 'residential' ? '<div class="spec"><b>' + (u.beds || '—') + '</b><span>غرف · Beds</span></div>'
@@ -274,12 +283,14 @@
       + '<span class="chev" style="margin-inline-start:auto;color:var(--mut2)">' + I.chev + '</span></div>'
       + '</div>'
       + '<a class="btn-gold btn-block" style="margin-block-start:12px" href="' + wa(u) + '" target="_blank" rel="noopener">' + I.wa + ' للتواصل</a>'
-      + '<div class="feesline">الرسوم: ' + fee + ' · مفيش دفع على الموقع</div>'
+      + '<div class="feesline">' + L.t('الرسوم: ', 'Fees: ') + fee + L.t(' · مفيش دفع على الموقع', ' · no payment on the site') + '</div>'
       + '</div></div>'
       + '</div>'
       + '<div class="pad">'
       + '<div class="sec-h" style="margin-block-start:18px"><div><span class="en">ABOUT</span><h2>عن الوحدة</h2></div></div>'
-      + '<div class="panel about2"><p class="mut" style="margin:0;font-size:12px">' + (u.desc || ((u.typeAr || '') + ' بمساحة ' + u.size + ' م² في ' + (u.compound || areaAr(u.area)) + '، ' + (u.furnished ? 'مفروشة' : 'غير مفروشة') + '.')) + '</p>'
+      + '<div class="panel about2"><p class="mut" style="margin:0;font-size:12px">' + (u.desc || (L.en()
+        ? (typeName(u) + ', ' + u.size + ' m² in ' + (u.compound || areaAr(u.area)) + ', ' + (u.furnished ? 'furnished' : 'unfurnished') + '.')
+        : ((u.typeAr || '') + ' بمساحة ' + u.size + ' م² في ' + (u.compound || areaAr(u.area)) + '، ' + (u.furnished ? 'مفروشة' : 'غير مفروشة') + '.'))) + '</p>'
       + '<div class="mapstrip"><div id="unitMap"></div><a href="map.html?area=' + u.area + '">' + I.pin + ' View on Map</a></div></div>'
       + '<div class="sec-h" style="margin-block-start:20px"><div><span class="en">SIMILAR</span><h2>وحدات قريبة</h2></div><a href="map.html?area=' + u.area + '">الكل</a></div>'
       + '<div class="prow" id="simRow"></div>'
@@ -367,11 +378,11 @@
     $('#thread').innerHTML =
       '<div class="bub bot">مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بالمالك.</div>'
       + '<div class="bub me">عايز شقة 3 غرف في القاهرة الجديدة لحد 7 مليون</div>'
-      + '<div class="bub bot">لقيت <b>' + (m.length || '—') + '</b> وحدة في القاهرة الجديدة. أرخصهم ' + (m[0] ? priceTxt(m[0]) : '—') + '.'
+      + '<div class="bub bot">' + L.t('لقيت ', 'Found ') + '<b>' + (m.length || '—') + '</b>' + L.t(' وحدة في القاهرة الجديدة. أرخصهم ', ' units in New Cairo. Cheapest ') + (m[0] ? priceTxt(m[0]) : '—') + '.'
       + '<div style="display:grid;gap:7px;margin-block-start:9px">'
       + two.map(function (u) {
           return '<a class="mini" href="' + url(u) + '"><img src="' + img(u) + '" width="56" height="44" loading="lazy" alt="">'
-            + '<div><b>' + priceTxt(u) + '</b><span>' + (u.typeAr || '') + ' ' + u.size + ' م² · ' + (u.compound || areaAr(u.area)) + '</span></div></a>';
+            + '<div><b>' + priceTxt(u) + '</b><span>' + typeName(u) + ' ' + u.size + m2() + ' · ' + (u.compound || areaAr(u.area)) + '</span></div></a>';
         }).join('')
       + '</div></div>'
       + '<div class="bub bot">تحب أفلتر أكتر؟ السعر، المساحة، أو الاستلام؟</div>';
@@ -401,37 +412,37 @@
         $$('#aDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       });
     });
-    $('#aType').innerHTML = '<option value="">اختار النوع</option>' + I.sectors.map(function (s) {
-      return '<option value="' + s.key + '">' + s.ar + ' · ' + s.en + '</option>';
+    $('#aType').innerHTML = '<option value="">' + L.t('اختار النوع', 'Choose a type') + '</option>' + I.sectors.map(function (s) {
+      return '<option value="' + s.key + '">' + (L.en() ? s.en : s.ar + ' · ' + s.en) + '</option>';
     }).join('');
     var step = 1, stepMax = $$('#aSteps .s').length;
     function paintSteps() {
       $$('#aSteps .s').forEach(function (el, i) { el.setAttribute('data-on', i < step ? '1' : '0'); });
-      $('#aNext').textContent = step === stepMax ? 'إرسال الطلب' : 'Next';
+      $('#aNext').textContent = step === stepMax ? L.t('إرسال الطلب', 'Send request') : 'Next';
     }
     paintSteps();
     $('#aNext').addEventListener('click', function () {
       if (step < stepMax) { step++; paintSteps(); }
       $('#aNote').textContent = step === stepMax
-        ? 'ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب.'
-        : 'ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب في الآخر.';
+        ? L.t('ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب.', 'This is a submission, not a listing. We review the details and message you on WhatsApp.')
+        : L.t('ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب في الآخر.', 'This is a submission, not a listing. We review the details and message you on WhatsApp.');
     });
     $('#uploadBtn').addEventListener('click', function () { $('#aFile').click(); });
     $('#aFile').addEventListener('change', function () {
       var c = $('#aFile').files.length;
-      $('#uploadHint').textContent = c ? (c + ' صورة جاهزة للرفع') : 'اسحب الصور أو اختار من الجهاز';
+      $('#uploadHint').textContent = c ? (c + L.t(' صورة جاهزة للرفع', ' photos ready to upload')) : L.t('اسحب الصور أو اختار من الجهاز', 'Drag photos here or choose from your device');
     });
   }
 
   /* ---------------- dashboard ---------------- */
   function dashboardScreen() {
     var mine = U.slice(0, 3);
-    var states = [['on', 'منشور'], ['rev', 'قيد المراجعة'], ['', 'مسودة']];
+    var states = L.en() ? [['on', 'Published'], ['rev', 'In review'], ['', 'Draft']] : [['on', 'منشور'], ['rev', 'قيد المراجعة'], ['', 'مسودة']];
     $('#myList').innerHTML = mine.map(function (u, i) {
       var st = states[i % states.length];
       return '<a class="lrow" href="' + url(u) + '">' + (img(u) ? '<img src="' + img(u) + '" width="58" height="46" loading="lazy" alt="">' : '')
-        + '<div><h4>' + (u.typeAr || '') + ' ' + u.size + ' م² · ' + areaAr(u.area) + '</h4>'
-        + '<p>' + priceTxt(u) + ' · ' + (u.imgs || []).length + ' صور</p></div>'
+        + '<div><h4>' + typeName(u) + ' ' + u.size + m2() + ' · ' + areaAr(u.area) + '</h4>'
+        + '<p>' + priceTxt(u) + ' · ' + (u.imgs || []).length + L.t(' صور', ' photos') + '</p></div>'
         + '<span class="pill ' + st[0] + '" style="margin-inline-start:auto">' + st[1] + '</span></a>';
     }).join('');
   }
@@ -536,10 +547,13 @@
     if (h) h.classList.add('shine');
   }
 
+
   shell();
+  if (window.RT_LANG && window.RT_LANG.apply) window.RT_LANG.apply();
   var page = document.body.getAttribute('data-page');
   ({ home: home, map: mapScreen, unit: unitScreen, filters: filtersScreen, assistant: assistantScreen,
      add: addScreen, dashboard: dashboardScreen, saved: savedScreen, profile: profileScreen }[page] || function () {})();
+  if (window.RT_LANG && window.RT_LANG.apply) window.RT_LANG.apply();
   parallax();
   motion();
 })();

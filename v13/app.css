@@ -395,6 +395,7 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
   background:linear-gradient(90deg,#011432 0%,#00142C 50%,#013161 100%)}
 .brand13{display:flex;align-items:center;gap:9px;min-width:0}
 .brand13 .mk{width:46px;height:41px;object-fit:contain;flex:0 0 46px}
+.brand13 .word{white-space:nowrap}
 .brand13 .rule{width:1px;height:34px;background:linear-gradient(180deg,transparent,rgba(230,185,79,.75),transparent);flex:0 0 1px}
 .brand13 .word{font-family:'Poppins',var(--fd);font-weight:700;font-size:21px;line-height:1;letter-spacing:.02em;
   color:#fff;direction:ltr;display:block}
@@ -643,3 +644,24 @@ body[data-page="filters"] .field{margin-block-end:0}
 .rtpin-lead{position:absolute;left:0;top:0;height:1px;background:linear-gradient(90deg,rgba(230,185,79,.85),rgba(230,185,79,.35));
   transform-origin:0 50%;pointer-events:none}
 .rtpin-l{z-index:2}
+
+/* ---- AR/EN: the switch and the English pass ---- */
+.langsw{flex:0 0 auto;align-self:center;height:32px;min-width:34px;padding:0 8px;border-radius:11px;
+  border:1px solid rgba(230,185,79,.45);background:rgba(11,32,52,.72);color:var(--gold2);
+  font-family:'Poppins',var(--fd);font-weight:600;font-size:10.5px;letter-spacing:.06em;line-height:30px;
+  text-align:center;cursor:pointer}
+.langsw:active{background:rgba(230,185,79,.14)}
+html[data-lang="en"]{--fb:'Poppins',system-ui,-apple-system,sans-serif}
+html[data-lang="en"] .en,
+html[data-lang="en"] .seg button i,
+html[data-lang="en"] .chip i,
+html[data-lang="en"] .gt i,
+html[data-lang="en"] .btn-gold i,
+html[data-lang="en"] .dtabs a i,
+html[data-lang="en"] em.sub{display:none !important}
+html[data-lang="en"] .pcard .deal i{display:none}
+html[data-lang="en"] .s13 input{text-align:left}
+html[data-lang="en"] .st b{white-space:nowrap;font-size:8.5px}
+html[data-lang="en"] .pcard .ptitle{white-space:nowrap}
+html[data-lang="en"] .field label{white-space:nowrap}
+html[data-lang="en"] .all svg{transform:scaleX(-1)}
