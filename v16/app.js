@@ -568,61 +568,95 @@
   }
 
   /* ---------------- add property ---------------- */
+  /* four real steps: photos + listing type, your details with a code, the location, then review.
+     the owner is never asked for size, price or rooms — the team fills those in during review. */
   function addScreen() {
-    var deal = 'sale';
+    var deal = 'sale', stepMax = $$('#aSteps .s').length;
+    var step = Math.min(Math.max(Number(q().get('step')) || 1, 1), stepMax);
     $$('#aDeal button').forEach(function (b) {
       b.addEventListener('click', function () {
         deal = b.getAttribute('data-deal');
         $$('#aDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       });
     });
-    var bedsSel = $('#aBeds');
-    if (bedsSel) {
-      bedsSel.innerHTML = '<option value="">' + L.t('اختار عدد الغرف', 'Choose bedrooms') + '</option>'
-        + [1, 2, 3, 4, 5, 6].map(function (n) {
-          return '<option value="' + n + '">' + L.t(n === 1 ? 'غرفة واحدة' : n === 2 ? 'غرفتين' : n + ' غرف',
-            n === 1 ? '1 bedroom' : n + ' bedrooms') + '</option>';
-        }).join('');
+    $('#aArea').innerHTML = '<option value="">' + L.t('اختار المنطقة', 'Choose an area') + '</option>'
+      + Object.keys(AREA).map(function (k) { return '<option value="' + k + '">' + areaAr(k) + '</option>'; }).join('');
+
+    function photos() { return $('#aFile').files.length; }
+    function reviewHtml() {
+      var rows = [
+        [L.t('الصور', 'Photos'), photos() ? L.t(photos() + ' صور', photos() + ' photos') : '—'],
+        [L.t('نوع الإعلان', 'Listing'), deal === 'rent' ? L.t('إيجار', 'Rent') : L.t('بيع', 'Sale')],
+        [L.t('الاسم', 'Name'), $('#aName').value.trim() || '—'],
+        [L.t('التليفون', 'Phone'), '<span class="num">' + ($('#aPhone').value.trim() || '—') + '</span>'],
+        [L.t('المنطقة', 'Area'), $('#aArea').value ? areaAr($('#aArea').value) : '—'],
+        [L.t('الكمبوند أو الشارع', 'Compound or street'), $('#aPlace').value.trim() || '—']
+      ];
+      return rows.map(function (r) {
+        return '<div class="row"><div><b>' + r[1] + '</b><div class="sub">' + r[0] + '</div></div></div>';
+      }).join('');
     }
-    $('#aType').innerHTML = '<option value="">' + L.t('اختار النوع', 'Choose a type') + '</option>' + I.sectors.map(function (s) {
-      return '<option value="' + s.key + '">' + (L.en() ? s.en : s.ar + ' · ' + s.en) + '</option>';
-    }).join('');
-    var step = 1, stepMax = $$('#aSteps .s').length;
-    function paintSteps() {
+    function paint() {
       $$('#aSteps .s').forEach(function (el, i) { el.setAttribute('data-on', i < step ? '1' : '0'); });
+      $$('.astep').forEach(function (el) { el.hidden = Number(el.getAttribute('data-step')) !== step; });
       $('#aNext').textContent = step === stepMax ? L.t('إرسال الطلب', 'Send request') : L.t('التالي', 'Next');
+      $('#aBack').hidden = step === 1;
+      if (step === stepMax) $('#aReview').innerHTML = reviewHtml();
+      $('#aNote').textContent = step === stepMax
+        ? L.t('ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب.', 'This is a submission, not a listing. We review the details and message you on WhatsApp.')
+        : L.t('ده استلام، مش نشر. بنراجع البيانات وبنكلمك على واتساب.', 'This is a submission, not a listing. We review the details and message you on WhatsApp.');
     }
-    paintSteps();
+    function stop(msg) { $('#aNote').textContent = msg; return true; }
+    paint();
+
+    /* each step checks its own fields, and the send checks all of them again */
+    function badHere(which) {
+      if (which === 1 && !photos()) return L.t('ارفع صورة واحدة على الأقل قبل ما تكمل.', 'Upload at least one photo before continuing.');
+      if (which === 2) {
+        if ($('#aName').value.trim().length < 3) return L.t('اكتب اسمك.', 'Enter your name.');
+        if (!/^01[0-9]{9}$/.test($('#aPhone').value.trim())) return L.t('رقم التليفون لازم 11 رقم ويبدأ بـ 01.', 'The phone number must be 11 digits and start with 01.');
+        if (!/^[0-9]{4}$/.test($('#aCode').value.trim())) return L.t('اكتب كود التحقق اللي وصلك، 4 أرقام.', 'Enter the 4-digit code you received.');
+      }
+      if (which === 3 && !$('#aArea').value) return L.t('اختار المنطقة.', 'Choose the area.');
+      return '';
+    }
     $('#aNext').addEventListener('click', function () {
+      var bad = badHere(step);
+      if (bad) return stop(bad);
       if (step === stepMax) {
-        var typeSel = $('#aType');
-        var typeAr = typeSel && typeSel.selectedIndex > 0 ? typeSel.options[typeSel.selectedIndex].text : '';
-        var photos = $('#aFile').files.length;
-        if (!typeAr) { $('#aNote').textContent = L.t('اختار نوع العقار الأول.', 'Choose the property type first.'); return; }
-        var bedsNo = bedsSel ? Number(bedsSel.value) || 0 : 0;
-        if (!bedsNo) { $('#aNote').textContent = L.t('اختار عدد الغرف — من غيره الوحدة مش هتظهر في فلتر الغرف.',
-          'Choose the bedroom count — without it the unit cannot appear in a bedroom filter.'); return; }
+        for (var k = 1; k <= 3; k++) { var b2 = badHere(k); if (b2) { step = k; paint(); return stop(b2); } }
+      }
+
+      if (step === stepMax) {
+        var bits = [$('#aName').value.trim(), $('#aPhone').value.trim(), areaAr($('#aArea').value), $('#aPlace').value.trim()]
+          .filter(Boolean).join(' · ');
         var r = window.RT_STORE.addReq({ code: 'وحدة جديدة', kind: 'listing', day: deal === 'rent' ? 'إيجار' : 'بيع',
-          note: typeAr + ' · ' + L.t(bedsNo === 1 ? 'غرفة واحدة' : bedsNo + ' غرف', bedsNo === 1 ? '1 bedroom' : bedsNo + ' bedrooms')
-            + (photos ? ' · ' + photos + ' صور' : '') });
+          note: bits + (photos() ? ' · ' + photos() + L.t(' صور', ' photos') : '') });
         $('#aNote').innerHTML = '';
         var box = document.createElement('div');
         box.className = 'panel addok';
         box.innerHTML = '<div class="r-ok">' + I.check + '</div><b>وصلنا طلبك</b>'
           + '<p class="mut">رقم الطلب <span class="num" dir="ltr">' + r.id + '</span> — فريق ريتيك هيراجع البيانات ويكلمك على واتساب.</p>'
           + '<a class="btn-line btn-block" href="requests.html">شوف طلباتي</a>';
+        $('#aBack').hidden = true;
         $('#aNext').replaceWith(box);
         fillIcons(box);
         return;
       }
-      step++; paintSteps();
-      $('#aNote').textContent = step === stepMax
-        ? L.t('ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب.', 'This is a submission, not a listing. We review the details and message you on WhatsApp.')
-        : L.t('ده استلام، مش نشر. بنراجع البيانات وبنتكلم معاك على واتساب في الآخر.', 'This is a submission, not a listing. We review the details and message you on WhatsApp.');
+      step++; paint();
+      window.scrollTo(0, 0);
+    });
+    $('#aBack').addEventListener('click', function () { if (step > 1) { step--; paint(); window.scrollTo(0, 0); } });
+
+    $('#aSendCode').addEventListener('click', function () {
+      $('#aOtpNote').textContent = /^01[0-9]{9}$/.test($('#aPhone').value.trim())
+        ? L.t('ده عرض للشكل في الديمو — الكود مش بيتبعت فعلاً. اكتب أي 4 أرقام وكمّل.',
+            'This is a demo of the shape — no code is actually sent. Type any 4 digits to continue.')
+        : L.t('اكتب رقم التليفون الأول، 11 رقم ويبدأ بـ 01.', 'Enter the phone number first: 11 digits starting with 01.');
     });
     $('#uploadBtn').addEventListener('click', function () { $('#aFile').click(); });
     $('#aFile').addEventListener('change', function () {
-      var c = $('#aFile').files.length;
+      var c = photos();
       $('#uploadHint').textContent = c ? (c + L.t(' صورة جاهزة للرفع', ' photos ready to upload')) : L.t('اسحب الصور أو اختار من الجهاز', 'Drag photos here or choose from your device');
     });
   }

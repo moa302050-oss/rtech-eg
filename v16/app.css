@@ -977,3 +977,8 @@ body.rs-open{overflow:hidden}
 .altnote{font-size:10.5px;color:var(--mut);margin-block-start:6px;line-height:1.55}
 .bub.note{font-size:11px;color:var(--mut)}
 .field label .req{font-size:9.5px;font-weight:600;color:var(--gold);margin-inline-start:5px}
+/* v16 add: the owner's form fields keep their label on one line and let the input take the rest */
+.astep .field label{flex:0 0 auto;white-space:nowrap;margin-inline-end:4px}
+.astep .field input{flex:1;min-width:0;width:auto}
+.astep .field .btn-line{flex:0 0 auto;white-space:nowrap}
+.astep .field input::placeholder{color:var(--mut2)}

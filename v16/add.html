@@ -25,22 +25,43 @@
       <div class="s" data-on="1"><i></i>الصور</div><div class="s" data-on="0"><i></i>البيانات</div>
       <div class="s" data-on="0"><i></i>الموقع</div><div class="s" data-on="0"><i></i>المراجعة</div>
     </div>
-    <div class="upload">
-      <span data-icon="upload" data-size="30"></span>
-      <b>ارفع صور الوحدة</b>
-      <span id="uploadHint">اسحب الصور أو اختار من الجهاز</span>
-      <input type="file" id="aFile" accept="image/*" multiple class="sr">
-      <button class="btn-line" type="button" id="uploadBtn" style="margin-block-start:10px">اختار صور</button>
-    </div>
-    <div class="sec-h" style="margin-block-start:16px"><div><span class="en">TYPE</span><h2>نوع العقار</h2></div></div>
-    <div class="field"><label for="aType">النوع</label><select id="aType"></select><span class="chev" data-icon="chevD" data-size="12"></span></div>
-    <div class="field"><label for="aBeds">عدد الغرف <b class="req">مطلوب</b></label><select id="aBeds" aria-required="true"></select><span class="chev" data-icon="chevD" data-size="12"></span></div>
-    <div class="sec-h" style="margin-block-start:16px"><div><span class="en">LISTING</span><h2>نوع الإعلان</h2></div></div>
-    <div class="seg" id="aDeal">
-      <button type="button" data-deal="sale" aria-pressed="true">بيع</button>
-      <button type="button" data-deal="rent" aria-pressed="false">إيجار</button>
-    </div>
-    <button class="btn-gold btn-block" id="aNext" style="margin-block-start:18px">Next</button>
+
+    <section class="astep" data-step="1">
+      <div class="upload">
+        <span data-icon="upload" data-size="30"></span>
+        <b>ارفع صور الوحدة</b>
+        <span id="uploadHint">اسحب الصور أو اختار من الجهاز</span>
+        <input type="file" id="aFile" accept="image/*" multiple class="sr">
+        <button class="btn-line" type="button" id="uploadBtn" style="margin-block-start:10px">اختار صور</button>
+      </div>
+      <div class="sec-h" style="margin-block-start:16px"><div><span class="en">LISTING</span><h2>نوع الإعلان</h2></div></div>
+      <div class="seg" id="aDeal">
+        <button type="button" data-deal="sale" aria-pressed="true">بيع</button>
+        <button type="button" data-deal="rent" aria-pressed="false">إيجار</button>
+      </div>
+    </section>
+
+    <section class="astep" data-step="2" hidden>
+      <div class="sec-h"><div><span class="en">YOUR DETAILS</span><h2>بياناتك</h2></div></div>
+      <div class="field"><label for="aName">الاسم</label><input id="aName" type="text" autocomplete="name" placeholder="اسمك"></div>
+      <div class="field" style="margin-block-start:8px"><label for="aPhone">رقم التليفون</label><input id="aPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="field" style="margin-block-start:8px"><label for="aCode">كود التحقق</label><input id="aCode" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="4 أرقام"><button class="btn-line sm" type="button" id="aSendCode">ابعت الكود</button></div>
+      <p class="legal" id="aOtpNote">بنبعت كود على رقمك عشان نتأكد إنه رقمك.</p>
+    </section>
+
+    <section class="astep" data-step="3" hidden>
+      <div class="sec-h"><div><span class="en">LOCATION</span><h2>الموقع</h2></div></div>
+      <div class="field"><label for="aArea">المنطقة</label><select id="aArea"></select><span class="chev" data-icon="chevD" data-size="12"></span></div>
+      <div class="field" style="margin-block-start:8px"><label for="aPlace">الكمبوند أو الشارع</label><input id="aPlace" type="text" placeholder="اكتب اسم الكمبوند أو الشارع"></div>
+    </section>
+
+    <section class="astep" data-step="4" hidden>
+      <div class="sec-h"><div><span class="en">REVIEW</span><h2>مراجعة</h2></div></div>
+      <div class="panel" id="aReview"></div>
+    </section>
+
+    <button class="btn-gold btn-block" id="aNext" style="margin-block-start:18px">التالي</button>
+    <button class="btn-line btn-block" id="aBack" type="button" style="margin-block-start:8px" hidden>رجوع</button>
     <p class="legal" id="aNote">ده استلام، مش نشر. بنراجع البيانات وبنكلمك على واتساب.</p>
   </div>
   <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
