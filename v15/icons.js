@@ -84,6 +84,14 @@ window.RT_ICONS = (function () {
     { key: 'industrial', icon: I.ind, en: 'Industrial', ar: 'صناعي' },
     { key: 'land', icon: I.land, en: 'Land', ar: 'أراضي' }
   ];
+  /* ---- v15 admin additions: stat, field and row icons ---- */
+  I.bolt = s('<path d="M13.2 2.5 5.5 13.5h5.2l-1 8 7.8-11.2h-5.2l.9-7.8Z"/>');
+  I.cal = s('<rect x="3.4" y="5.4" width="17.2" height="15.2" rx="3.2"/><path d="M8 3.2v4M16 3.2v4M3.4 10.6h17.2"/>');
+  I.mail = s('<rect x="2.8" y="5.4" width="18.4" height="13.2" rx="3.2"/><path d="m4.2 8.2 7.8 5.4 7.8-5.4"/>');
+  I.phone = s('<path d="M6.3 3.4h3.1l1.6 4.1-2.1 1.5a11.4 11.4 0 0 0 6.1 6.1l1.5-2.1 4.1 1.6v3.1a2 2 0 0 1-2.2 2A17.6 17.6 0 0 1 4.3 5.6a2 2 0 0 1 2-2.2Z"/>');
+  I.pen = s('<path d="M4 20h4.2L20 8.2 15.8 4 4 15.8V20Z"/><path d="m14.4 5.4 4.2 4.2"/>');
+  I.lock = s('<rect x="4.4" y="10.4" width="15.2" height="10.2" rx="3.2"/><path d="M8 10.4V8a4 4 0 0 1 8 0v2.4"/>');
+  I.x = s('<path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/>');
   return I;
 })();
 
@@ -154,4 +162,5 @@ window.RT_ICONS = (function () {
       + '<circle cx="107" cy="92" r="5.6" fill="url(#gc)"/>'
     ), size, 'c');
   };
+
 })();
