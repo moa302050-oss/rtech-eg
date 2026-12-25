@@ -1028,3 +1028,136 @@ body.rs-open{overflow:hidden}
 .adm-entries .row{width:100%;text-align:start;background:none;border:0}
 .adm-entries .row+.row{border-block-start:1px solid var(--line2)}
 .adm-stat b.adm-stat-mut{font-family:var(--fb);font-size:11.5px;direction:rtl;color:var(--mut);font-weight:500}
+
+/* v16 — accounts and the log: the owner creates a login, sets a password, and
+   every action carries the name of the person who did it */
+.adm-box-pass{padding-inline-end:6px}
+.adm-eye{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;
+  border:1px solid var(--line2);background:none;color:var(--mut2)}
+.adm-eye svg{width:13px;height:13px}
+.adm-demoaccts{margin-block-start:10px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.02)}
+.adm-demoaccts summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:10px;color:var(--gold2)}
+.adm-demoaccts summary::-webkit-details-marker{display:none}
+.adm-demoline{display:flex;align-items:center;gap:8px;padding:6px 11px;border-block-start:1px solid var(--line2);font-size:9.5px;color:var(--mut2)}
+.adm-demoline span:first-child{color:var(--ink);font-size:10.5px;flex:0 0 auto}
+.adm-demoline span:nth-child(2){flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0}
+.adm-demoline b{color:var(--gold2);font-weight:500;letter-spacing:0}
+
+/* one member: his row, then the owner's controls under it */
+.adm-mwrap{margin-block-end:7px}
+.adm-mwrap .adm-mrow{margin-block-end:0;border-end-start-radius:0;border-end-end-radius:0;border-block-end:0}
+.adm-mctl{display:flex;align-items:center;gap:6px;padding:7px 11px 9px;border:1px solid var(--line2);border-block-start:0;
+  border-end-start-radius:13px;border-end-end-radius:13px;background:rgba(0,0,0,.16)}
+.adm-msel{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:9px;border:1px solid var(--line2);flex:0 0 auto}
+.adm-msel .adm-lbl{margin:0;font-size:9px}
+.adm-msel select{background:none;border:0;appearance:none;font-size:10.5px;color:var(--ink);max-width:76px}
+.adm-msel svg{width:11px;height:11px;color:var(--mut2);flex:0 0 11px}
+.adm-mbtn{display:inline-flex;align-items:center;gap:4px;flex:1 1 0;justify-content:center;min-width:0;
+  padding:5px 8px;border-radius:9px;border:1px solid var(--line2);background:none;
+  font-size:10px;color:var(--mut2);white-space:nowrap}
+.adm-mbtn svg{width:11px;height:11px;flex:0 0 11px}
+.adm-mbtn.is-on{color:var(--gold2);border-color:rgba(216,169,74,.35)}
+
+/* the log names the person, then what he did, then the object and the time */
+.adm-logwho{display:flex;align-items:center;gap:6px}
+.adm-logwho b{font-size:11.5px}
+.adm-logwhat{display:block;font-size:10.5px;color:var(--ink);margin-block-start:2px;line-height:1.45}
+.adm-logmeta{display:block;font-size:9px;color:var(--mut2);margin-block-start:2px;letter-spacing:0}
+.adm-logi{font-size:11px;font-weight:600}
+
+/* v16 — the owner and team side drawn as his mockup: the plain gold tile icon,
+   the photo band with the title at its foot, the login card and its photo band,
+   the owner card with the gold ring, and the dashboard's new panels */
+.adm-hero{min-height:132px;background-position:center 42%}
+.adm-hero h1{font-size:21px}
+.adm-rule{width:64px;height:2.5px;margin-block-start:7px}
+
+/* tiles: the icon sits on the card itself, no circle behind it */
+.adm-stat{padding:12px 6px 10px;border-radius:16px}
+.adm-stat i{width:auto;height:auto;margin:0 auto 7px;background:none;border-radius:0;color:var(--gold)}
+.adm-stat i svg{width:17px;height:17px}
+.adm-stat b{font-size:19px}
+
+/* a field: the icon leads on the left, the label and the value stay on the right */
+.adm-box>svg:first-child{order:2;flex:0 0 15px}
+.adm-box>.adm-bx{order:1}
+.adm-box>.adm-bx label{text-align:start}
+.adm-box .adm-eye{order:2}
+.adm-box-pass>svg:first-child{color:#4FB6E8}
+
+/* the login card, as his third screen */
+.adm-loginpad{padding-block-start:12px}
+.adm-login{padding:18px 16px 16px;border-radius:22px}
+.adm-login-h{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;margin-block-end:2px}
+.adm-login-h b{font-size:20px;letter-spacing:0}
+.adm-lock2{position:absolute;inset-inline-end:0;top:0;width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;border:1px solid rgba(216,169,74,.45);background:rgba(216,169,74,.10);color:var(--gold)}
+.adm-lock2 svg{width:20px;height:20px}
+.adm-login-help{text-align:center;margin:6px 0 14px;line-height:1.6}
+.adm-login .adm-box{border-radius:16px;padding:9px 12px;margin-block-end:9px}
+.adm-login .adm-go{border-radius:16px;height:46px;margin-block-start:2px}
+.adm-loginband{position:relative;margin-block-start:12px;border-radius:22px;overflow:hidden;height:168px;background:#0A1524}
+.adm-loginband img{width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:.92}
+.adm-loginband::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,16,29,.10) 0%,rgba(7,16,29,.55) 62%,rgba(7,16,29,.92) 100%)}
+.adm-loginband-in{position:absolute;inset-inline:0;bottom:16px;z-index:1;text-align:center}
+.adm-loginband-in b{display:block;font-family:var(--fd);font-weight:600;font-size:19px;letter-spacing:.12em;color:#fff}
+.adm-loginband-in small{display:block;font-size:8px;letter-spacing:.22em;color:var(--mut);margin-block-start:3px}
+.adm-demoaccts{margin-block-start:12px}
+
+/* the owner card: gold ring avatar, the role written in gold, the edit pill */
+.adm-me{padding:13px 13px 12px;border-radius:20px}
+.adm-me-top{align-items:center}
+.adm-me-name b{font-size:16px}
+.adm-me-role{display:block;font-size:11px;color:var(--gold2);margin-block-start:1px}
+.adm-avbig{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid rgba(216,169,74,.6);background:rgba(216,169,74,.08);color:var(--gold)}
+.adm-avbig svg{width:24px;height:24px}
+.adm-irow{border:1px solid var(--line2);border-radius:14px;padding:9px 11px;margin-block-start:8px}
+.adm-irow>svg{color:#4FB6E8}
+.adm-edit{border-color:rgba(216,169,74,.5);color:var(--gold2);border-radius:999px;padding:5px 12px;gap:5px}
+.adm-inv-h{gap:8px}
+.adm-inv-h svg{color:var(--gold)}
+.adm-inv .adm-box{border-radius:16px;padding:9px 12px}
+.adm-inv .adm-go{border-radius:16px;height:46px;gap:8px}
+.adm-mrow{border-radius:16px}
+.adm-mchips{flex-direction:row;gap:6px}
+.adm-mrow .pill{font-size:9.5px;padding:4px 10px;border-radius:999px}
+.adm-mrow .pill.on{color:#4ade80;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.10)}
+.adm-mrow .pill.rev{color:var(--gold2);border-color:rgba(216,169,74,.4);background:rgba(216,169,74,.08)}
+
+/* the dashboard panels he asked for: inventory, the ratios, the headcount, presence */
+.adm-invsplit{padding:12px 13px}
+.adm-split{display:flex;align-items:center;gap:10px;margin-block-end:9px}
+.adm-split>div:first-child{display:flex;align-items:baseline;gap:7px;flex:0 0 108px}
+.adm-split span{font-size:11px;color:var(--mut)}
+.adm-split b{font-family:var(--fd);font-weight:600;font-size:15px;color:#fff;direction:ltr}
+.adm-split-r{flex:1 1 auto;height:7px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.adm-split-r i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.adm-ratios{padding:13px}
+.adm-ratio{margin-block-end:11px}
+.adm-ratio-t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.adm-ratio-t b{font-size:11.5px;font-weight:500;color:var(--ink)}
+.adm-ratio-t span{font-family:var(--fd);font-weight:600;font-size:12.5px;color:var(--gold2);direction:ltr}
+.adm-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin-block:5px 4px}
+.adm-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.adm-ratio-s{display:block;font-size:9px;color:var(--mut2);letter-spacing:0}
+.adm-hcrow{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:14px;margin-block-end:7px;
+  background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2)}
+.adm-hcrow b{font-family:var(--fd);font-weight:600;font-size:14px;color:#fff;direction:ltr;margin-inline-start:auto}
+.adm-hcinv{font-size:9px;color:var(--mut2);min-width:44px;text-align:end}
+.adm-pres{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:14px;margin-block-end:7px;
+  background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2)}
+.adm-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18);flex:0 0 8px}
+.adm-dot.is-on{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+.adm-pres-t{flex:1 1 auto;min-width:0}
+.adm-pres-t b{display:block;font-size:11.5px;font-weight:500;color:#fff}
+.adm-pres-t span{display:block;font-size:9px;color:var(--mut2)}
+.adm-pres-s{font-size:9px;color:var(--mut2);flex:0 0 auto;letter-spacing:0}
+.adm-lock2{inset-inline-end:auto;inset-inline-start:0}
+.adm-av svg{width:16px;height:16px}
+.adm-irow{direction:ltr;text-align:start}
+.adm-irow>svg{order:1}
+.adm-irow>span{order:2}
+.adm-irow .adm-edit{order:3;margin-inline-start:auto;direction:rtl}
+.adm-ok svg{color:#4ade80}
+.adm-sec h2{font-size:15px}

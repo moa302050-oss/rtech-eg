@@ -5,7 +5,7 @@
    says what needs Supabase before it is real.
    No owner phone number is stored or rendered anywhere. */
 (function () {
-  var KEY = 'rtech.admin.v15';
+  var KEY = 'rtech.admin.v16';
   var U = (window.RT_UNITS || []).slice();
   var I = window.RT_ICONS || {};
 
@@ -13,15 +13,18 @@
   var seed = {
     me: null,
     members: [
-      { id: 'm1', name: 'محمد', email: 'owner@r-tech.eg', role: 'owner', state: 'active', since: '2026-12-01' },
-      { id: 'm2', name: 'سارة', email: 'sara@r-tech.eg', role: 'admin', state: 'active', since: '2026-12-10' },
-      { id: 'm3', name: 'كريم', email: 'karim@r-tech.eg', role: 'sales', state: 'active', since: '2026-12-12' },
-      { id: 'm4', name: 'منة', email: 'menna@r-tech.eg', role: 'telesales', state: 'invited', since: '2026-12-24' },
-      { id: 'm5', name: 'يوسف', email: 'youssef@r-tech.eg', role: 'marketing', state: 'active', since: '2026-12-18' }
+      { id: 'm1', name: 'محمد', email: 'owner@r-tech.eg', role: 'owner', state: 'active', since: '2026-12-01', pass: 'owner2026' },
+      { id: 'm2', name: 'سارة', email: 'sara@r-tech.eg', role: 'admin', state: 'active', since: '2026-12-10', pass: 'sara2026' },
+      { id: 'm3', name: 'كريم', email: 'karim@r-tech.eg', role: 'sales', state: 'active', since: '2026-12-12', pass: 'karim2026' },
+      { id: 'm4', name: 'منة', email: 'menna@r-tech.eg', role: 'telesales', state: 'invited', since: '2026-12-24', pass: 'menna2026' },
+      { id: 'm5', name: 'يوسف', email: 'youssef@r-tech.eg', role: 'marketing', state: 'active', since: '2026-12-18', pass: 'youssef2026' }
     ],
     queue: null,
     leads: null,
-    log: null
+    log: null,
+    /* presence: last time each member's app was open. The demo seeds it; the real
+       build writes the same shape from a heartbeat row on Supabase. */
+    presence: null
   };
 
   function load() {
@@ -29,7 +32,7 @@
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     var d = JSON.parse(JSON.stringify(seed));
     if (!s || typeof s !== 'object') return d;
-    ['members', 'queue', 'leads', 'log'].forEach(function (k) { if (!s[k]) s[k] = d[k]; });
+    ['members', 'queue', 'leads', 'log', 'presence'].forEach(function (k) { if (!s[k]) s[k] = d[k]; });
     if (!s.queue) s.queue = U.slice(0, 5).map(function (u, i) {
       return { code: u.code, by: ['كريم', 'منة', 'كريم', 'سارة', 'يوسف'][i], at: ['اليوم ١:٣٠', 'اليوم ١:٠٥', 'أمس ٦:٤٠', 'أمس ٤:١٥', 'أمس ١١:٠٠'][i], state: 'review' };
     });
@@ -39,22 +42,80 @@
       { id: 'l3', code: U[4] ? U[4].code : 'RT-205', who: 'عميل واتساب', at: 'أمس ٧:١٢', owner: 'كريم', state: 'معاينة' },
       { id: 'l4', code: U[6] ? U[6].code : 'RT-207', who: 'عميل واتساب', at: 'أمس ٥:٣٠', owner: '', state: 'جديد' }
     ];
+    if (!s.presence) {
+      var now = Date.now();
+      s.presence = {
+        m1: { at: new Date(now - 12000).toISOString(), out: false },
+        m2: { at: new Date(now - 30000).toISOString(), out: false },
+        m3: { at: new Date(now - 3 * 3600 * 1000).toISOString(), out: true },
+        m4: { at: '', out: true },
+        m5: { at: new Date(now - 12 * 60 * 1000).toISOString(), out: false }
+      };
+    }
     if (!s.log) s.log = [
-      { at: 'اليوم ١٢:٠٤', who: 'النظام', what: 'ليد جديد على الوحدة ' + (U[0] ? U[0].code : 'RT-201') },
-      { at: 'اليوم ١١:٢٠', who: 'كريم', what: 'رفع وحدة للمراجعة' },
-      { at: 'أمس ٦:٤٠', who: 'سارة', what: 'اعتمدت ونشرت وحدة' }
+      { at: 'اليوم ١٢:٠٤', by: 'منة', byId: 'm4', what: 'سجّلت ليد جديد من واتساب', obj: U[0] ? U[0].code : 'RT-201' },
+      { at: 'اليوم ١١:٢٠', by: 'كريم', byId: 'm3', what: 'رفع وحدة للمراجعة', obj: U[2] ? U[2].code : 'RT-203' },
+      { at: 'أمس ٦:٤٠', by: 'سارة', byId: 'm2', what: 'اعتمدت ونشرت وحدة', obj: U[0] ? U[0].code : 'RT-201' }
     ];
+    /* every member signs in with a password of his own; a member stored by an
+       older build gets the demo one so the same email keeps working */
+    s.members.forEach(function (m) {
+      if (!m.pass) m.pass = (String(m.email).split('@')[0] || 'rtech').replace(/[^a-zA-Z0-9]/g, '') + '2026';
+    });
     return s;
   }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   var S = load();
 
-  function log(what) {
+  /* every entry carries the person who did it, what he did, the unit or object
+     he did it on, and the time. There is no system line: if a person did it,
+     his name is on it. */
+  function log(what, obj) {
     var d = new Date();
     var hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
-    S.log.unshift({ at: 'اليوم ' + hh + ':' + mm, who: S.me ? S.me.name : 'زائر', what: what });
+    S.log.unshift({
+      at: 'اليوم ' + hh + ':' + mm, ts: d.toISOString(),
+      by: S.me ? S.me.name : 'زائر', byId: S.me ? S.me.id : '',
+      what: what, obj: obj || ''
+    });
     S.log = S.log.slice(0, 60);
     save(S);
+  }
+
+  /* ---------- presence: who has the app open right now ----------
+     a signed-in member's app writes his last_seen every 30 seconds while it is
+     open. Online means last_seen is under a minute old and he did not sign out.
+     Nothing here decides "online" from a stored flag, so a phone that goes away
+     turns grey on its own. */
+  var ONLINE_MS = 60000;
+  function beat() {
+    if (!S.me) return;
+    S.presence = S.presence || {};
+    S.presence[S.me.id] = { at: new Date().toISOString(), out: false };
+    save(S);
+  }
+  function presenceOf(id) {
+    var r = (S.presence || {})[id];
+    if (!r || !r.at) return { online: false, at: null };
+    var age = Date.now() - new Date(r.at).getTime();
+    return { online: !r.out && age >= 0 && age < ONLINE_MS, at: r.at };
+  }
+  function seenText(p) {
+    if (!p.at) return 'لسه مادخلش';
+    if (p.online) return 'دلوقتي';
+    var d = new Date(p.at), now = new Date();
+    var same = d.toDateString() === now.toDateString();
+    var hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+    return (same ? 'آخر ظهور اليوم ' : 'آخر ظهور ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ') + hh + ':' + mm;
+  }
+
+  function presenceStrip() {
+    return (S.members || []).filter(function (m) { return m.state !== 'revoked'; }).map(function (m) {
+      var p = presenceOf(m.id);
+      return '<div class="adm-pres"><span class="adm-dot' + (p.online ? ' is-on' : '') + '"></span>'
+        + '<div class="adm-pres-t"><b>' + esc(m.name) + '</b><span>' + (ROLE[m.role] ? ROLE[m.role].ar : '') + '</span></div>'
+        + '<span class="adm-pres-s">' + seenText(p) + '</span></div>';
+    }).join('');
   }
 
   /* ---------- roles ---------- */
@@ -137,7 +198,7 @@
   }
   function page(area, body) { return hero(area) + chips(area) + '<div class="pad adm-body">' + body + '</div>'; }
   function sec(en, ar, count) {
-    return '<div class="adm-sec"><div><span class="en">' + en + '</span><h2>' + ar + '</h2></div>'
+    return '<div class="adm-sec"><div>' + (en ? '<span class="en">' + en + '</span>' : '') + '<h2>' + ar + '</h2></div>'
       + (count == null ? '' : '<span class="adm-count">' + count + '</span>') + '</div>';
   }
   function stat(icon, n, label) {
@@ -150,33 +211,82 @@
   function loginPage() {
     return '<div class="pad adm-loginpad">'
       + '<div class="panel adm-login">'
-      + '<div class="adm-login-h"><div class="adm-lock">' + I.lock + '</div><b>دخول الفريق</b></div>'
-      + '<p class="adm-p">اكتب إيميلك اللي اتدعيت بيه، وهتدخل على لوحة فريقك على طول. مفيش كلمة سر — الإيميل هو اللي بيحدد دورك وصلاحيتك.</p>'
+      + '<div class="adm-login-h"><span class="adm-lock2">' + I.lock + '</span><b>دخول الفريق</b></div>'
+      + '<p class="adm-p adm-login-help">بالإيميل والباسورد اللي مالك المنصة عملهولك. للدخول هنا عرض للشكل — مفيش تحقق حقيقي لسه.</p>'
       + '<div class="adm-box">' + I.mail
       + '<div class="adm-bx"><label for="admEmail">الإيميل</label>'
-      + '<input id="admEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@r-tech.eg" dir="ltr"></div></div>'
+      + '<input id="admEmail" type="email" inputmode="email" autocomplete="username" placeholder="name@r-tech.eg" dir="ltr"></div></div>'
+      + '<div class="adm-box adm-box-pass">' + I.lock
+      + '<div class="adm-bx"><label for="admPass">الباسورد</label>'
+      + '<input id="admPass" type="password" autocomplete="current-password" placeholder="••••••••" dir="ltr"></div>'
+      + '<button class="adm-eye" type="button" id="admEye" aria-label="إظهار الباسورد">' + I.eye + '</button></div>'
       + '<button class="btn-gold btn-block adm-go" id="admGo" type="button">دخول' + I.chevL + '</button>'
-      + '<p class="legal adm-p" id="admErr" hidden>الإيميل ده مش في قايمة الفريق. اطلب من المالك دعوة.</p>'
-      + '<p class="legal adm-p">ده عرض للشكل في الديمو — التحقق الحقيقي بالإيميل لسه مش متوصل.</p>'
+      + '<p class="legal adm-p" id="admErr" hidden></p>'
+      + '<p class="legal adm-p">ده ديمو مش محمي: مفيش سيرفر، والباسوردات محفوظة في المتصفح كنص عادي — أي حد يفتح اللينك يقدر يدخل. التحقق الحقيقي والباسوردات المشفّرة بييجوا مع Supabase Auth.</p>'
+      + '<details class="adm-demoaccts"><summary>حسابات الديمو</summary>'
+      + S.members.filter(function (m) { return m.state !== 'revoked'; }).map(function (m) {
+        return '<div class="adm-demoline"><span>' + esc(m.name) + '</span>'
+          + '<span dir="ltr">' + esc(m.email) + '</span><b dir="ltr">' + esc(m.pass || '') + '</b></div>';
+      }).join('')
+      + '</details>'
       + '</div>'
-      + '<div class="adm-band"><div class="adm-band-in"><b>R-TECH</b><small>REAL ESTATE · SMARTER</small></div></div>'
+      + '<div class="adm-loginband"><img src="img/hero-dusk-1600.webp" alt="" loading="lazy">'
+      + '<div class="adm-loginband-in"><b>R-TECH</b><small>REAL ESTATE · SMARTER</small></div></div>'
       + '</div>';
   }
   function wireLogin() {
-    var go = $('#admGo'), mail = $('#admEmail');
+    var go = $('#admGo'), mail = $('#admEmail'), pass = $('#admPass'), eye = $('#admEye');
     if (!go) return;
+    if (eye) eye.addEventListener('click', function () {
+      pass.type = pass.type === 'password' ? 'text' : 'password';
+      pass.focus();
+    });
     function submit() {
       var v = (mail.value || '').trim().toLowerCase();
-      var m = S.members.filter(function (x) { return x.email.toLowerCase() === v && x.state !== 'revoked'; })[0];
-      if (!m) { $('#admErr').hidden = false; return; }
+      var p = pass.value || '';
+      var err = $('#admErr');
+      var m = S.members.filter(function (x) { return x.email.toLowerCase() === v; })[0];
+      if (!m || !m.pass || m.pass !== p) { err.hidden = false; err.textContent = 'الإيميل أو الباسورد غلط.'; return; }
+      if (m.state === 'revoked') { err.hidden = false; err.textContent = 'الحساب ده موقوف. كلم مالك المنصة.'; return; }
+      /* the first sign-in is where the person sets his own password: the owner
+         only hands him a temporary one */
+      if (m.state === 'invited') { setPassCard(m); return; }
       S.me = { id: m.id, name: m.name, email: m.email, role: m.role, phone: m.phone || '' };
-      save(S); log('دخل على لوحة الإدارة');
+      save(S); beat();
+      log(first ? 'دخل أول مرة وفعّل حسابه' : 'دخل على لوحة الفريق');
       /* the platform owner lands on his own overview, the team lands on its own screen */
       if (m.role === 'owner' && area !== 'owner') { location.href = 'owner.html'; return; }
       location.reload();
     }
     go.addEventListener('click', submit);
-    mail.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    [mail, pass].forEach(function (f) { f.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); }); });
+  }
+
+  /* the invited member sets his password the first time he signs in */
+  function setPassCard(m) {
+    var card = $('.adm-login');
+    if (!card) return;
+    card.innerHTML = '<div class="adm-login-h"><span class="adm-lock2">' + I.lock + '</span><b>حدد باسوردك</b></div>'
+      + '<p class="adm-p adm-login-help">أول دخول ليك يا ' + esc(m.name) + '. اختار باسورد لنفسك — 8 حروف على الأقل.</p>'
+      + '<div class="adm-box">' + I.lock
+      + '<div class="adm-bx"><label for="setP1">الباسورد الجديد</label>'
+      + '<input id="setP1" type="password" placeholder="••••••••" dir="ltr"></div></div>'
+      + '<div class="adm-box">' + I.lock
+      + '<div class="adm-bx"><label for="setP2">تأكيد الباسورد</label>'
+      + '<input id="setP2" type="password" placeholder="••••••••" dir="ltr"></div></div>'
+      + '<button class="btn-gold btn-block adm-go" id="setGo" type="button">دخول' + I.chevL + '</button>'
+      + '<p class="legal adm-p" id="setMsg" hidden></p>';
+    $('#setGo').addEventListener('click', function () {
+      var a = $('#setP1').value || '', b = $('#setP2').value || '', msg = $('#setMsg');
+      if (a.length < 8) { msg.hidden = false; msg.textContent = 'الباسورد لازم 8 حروف على الأقل.'; return; }
+      if (a !== b) { msg.hidden = false; msg.textContent = 'الباسوردين مش زي بعض.'; return; }
+      m.pass = a; m.state = 'active';
+      S.me = { id: m.id, name: m.name, email: m.email, role: m.role, phone: m.phone || '' };
+      save(S); beat();
+      log('دخل أول مرة وحدد باسورده');
+      if (m.role === 'owner' && area !== 'owner') { location.href = 'owner.html'; return; }
+      location.reload();
+    });
   }
 
   /* ---------- the signed-in member card ---------- */
@@ -204,7 +314,12 @@
     if (sel) sel.addEventListener('change', function () {
       S.me.role = sel.value; save(S); log('غيّر الدور لـ' + ROLE[sel.value].ar); location.reload();
     });
-    if (out) out.addEventListener('click', function () { S.me = null; save(S); location.reload(); });
+    if (out) out.addEventListener('click', function () {
+      log('خرج من اللوحة');
+      S.presence = S.presence || {};
+      S.presence[S.me.id] = { at: new Date().toISOString(), out: true };
+      S.me = null; save(S); location.reload();
+    });
     if (ed) ed.addEventListener('click', function () {
       var v = prompt('رقم موبايل ' + S.me.name + ' (اختياري):', S.me.phone || '');
       if (v === null) return;
@@ -217,35 +332,58 @@
   /* ---------- 1. members ---------- */
   function membersScreen() {
     var rows = S.members.map(function (m) {
-      var st = m.state === 'active' ? ['on', 'شغال'] : m.state === 'invited' ? ['rev', 'دعوة معلّقة'] : ['', 'اتسحب'];
-      return '<div class="adm-mrow">'
-        + '<div class="avatar adm-av">' + esc(m.name.charAt(0)) + '</div>'
+      var st = m.state === 'active' ? ['on', 'شغال'] : m.state === 'invited' ? ['rev', 'مدعو'] : ['', 'موقوف'];
+      var isOwner = m.role === 'owner';
+      var opts = Object.keys(ROLE).map(function (k) {
+        return '<option value="' + k + '"' + (m.role === k ? ' selected' : '') + '>' + ROLE[k].ar + '</option>';
+      }).join('');
+      return '<div class="adm-mwrap">'
+        + '<div class="adm-mrow">'
+        + '<div class="avatar adm-av">' + I.user + '</div>'
         + '<div class="adm-mmain"><b>' + esc(m.name) + '</b><span dir="ltr">' + esc(m.email) + '</span></div>'
         + '<div class="adm-mchips"><span class="pill adm-role-pill">' + ROLE[m.role].ar + '</span>'
         + '<span class="pill ' + st[0] + '">' + st[1] + '</span>'
-        + (m.role === 'owner' ? '' : '<button class="adm-rev" type="button" data-rev="' + m.id + '" aria-label="سحب الوصول">' + I.x + '</button>')
-        + '</div></div>';
+        + '</div></div>'
+        /* the account controls are the owner's: role, a new password, on/off.
+           They are not rendered for anyone else, and the screen itself is owner-only */
+        + (isOwner ? '' : '<div class="adm-mctl">'
+          + '<label class="adm-msel"><span class="adm-lbl">الدور</span><select data-role="' + m.id + '">' + opts + '</select>' + I.chevD + '</label>'
+          + '<button class="adm-mbtn" type="button" data-pass="' + m.id + '">' + I.lock + 'باسورد جديد</button>'
+          + '<button class="adm-mbtn' + (m.state === 'revoked' ? ' is-on' : '') + '" type="button" data-state="' + m.id + '">'
+          + (m.state === 'revoked' ? 'تشغيل' : 'إيقاف') + '</button>'
+          + '</div>')
+        + '</div>';
     }).join('');
 
-    var roleOpts = Object.keys(ROLE).map(function (k) { return '<option value="' + k + '">' + ROLE[k].ar + '</option>'; }).join('');
+    var roleOpts = Object.keys(ROLE).map(function (k) {
+      return '<option value="' + k + '"' + (k === 'sales' ? ' selected' : '') + '>' + ROLE[k].ar + '</option>';
+    }).join('');
     return page('members', meCard()
       + sec('TEAM', 'الفريق', S.members.length + ' أعضاء')
       + '<div class="panel adm-list">' + rows + '</div>'
-      + '<button class="btn-line adm-invbtn" type="button" id="invToggle">' + I.plus + ' دعوة عضو</button>'
+      + '<button class="btn-line adm-invbtn" type="button" id="invToggle">' + I.plus + ' إنشاء حساب</button>'
       + '<div class="panel adm-inv" id="invCard" hidden>'
       + '<button class="adm-inv-x" type="button" id="invClose" aria-label="إغلاق">' + I.x + '</button>'
-      + '<div class="adm-inv-h"><b>دعوة عضو</b>' + I.shield + '</div>'
-      + '<p class="adm-p">بيتبعت له إيميل فيه لينك الدخول، وبيدخل بالدور اللي تختاره.</p>'
+      + '<div class="adm-inv-h">' + I.shield + '<b>دعوة عضو</b></div>'
+      + '<p class="adm-p">انت اللي بتعمل الحساب وبتبعتله باسورد مؤقت. أول دخول ليه بيحدد باسورده، والحساب بيفضل «مدعو» لحد ساعتها.</p>'
+      + '<div class="adm-box">' + I.user
+      + '<div class="adm-bx"><label for="invName">الاسم</label>'
+      + '<input id="invName" type="text" placeholder="اسم الموظف"></div></div>'
       + '<div class="adm-box">' + I.mail
-      + '<div class="adm-bx"><label for="invMail">إيميل العضو</label>'
+      + '<div class="adm-bx"><label for="invMail">الإيميل</label>'
       + '<input id="invMail" type="email" inputmode="email" placeholder="name@r-tech.eg" dir="ltr"></div></div>'
       + '<div class="adm-box adm-box-sel">' + I.user
       + '<div class="adm-bx"><label for="invRole">الدور</label><select id="invRole">' + roleOpts + '</select></div>'
       + I.chevD + '</div>'
-      + '<button class="btn-gold btn-block adm-go" id="invGo" type="button">ابعت الدعوة' + I.send + '</button>'
+      + '<div class="adm-box adm-box-pass">' + I.lock
+      + '<div class="adm-bx"><label for="invPass">الباسورد</label>'
+      + '<input id="invPass" type="password" placeholder="8 حروف على الأقل" dir="ltr"></div>'
+      + '<button class="adm-eye" type="button" id="invEye" aria-label="إظهار الباسورد">' + I.eye + '</button></div>'
+      + '<button class="btn-gold btn-block adm-go" id="invGo" type="button">' + I.send + 'إنشاء الحساب</button>'
       + '<p class="legal adm-p" id="invMsg" hidden></p>'
+      + '<p class="legal adm-p">الباسورد ده ديمو: محفوظ في المتصفح كنص عادي، وأي حد يفتح اللينك يقدر يدخل. الحقيقي: Supabase Auth بباسوردات مشفّرة.</p>'
       + '</div>'
-      + '<p class="legal adm-legal">الأعضاء والأدوار هنا محفوظة في المتصفح بس. الحقيقي محتاج Supabase: جدول أعضاء + دعوات + سياسات RLS لكل دور.</p>');
+      + '<p class="legal adm-legal">الأعضاء والأدوار والباسوردات هنا محفوظة في المتصفح بس. الحقيقي محتاج Supabase: جدول أعضاء + Auth + سياسات RLS لكل دور.</p>');
   }
   function wireMembers() {
     if ($('#invToggle') && /[?&]invite=1/.test(location.search)) {
@@ -259,25 +397,57 @@
     if ($('#invClose')) $('#invClose').addEventListener('click', function () {
       $('#invCard').hidden = true; $('#invToggle').hidden = false;
     });
-    var go = $('#invGo');
+    var go = $('#invGo'), eye = $('#invEye');
+    if (eye) eye.addEventListener('click', function () {
+      var f = $('#invPass');
+      f.type = f.type === 'password' ? 'text' : 'password';
+      f.focus();
+    });
     if (go) go.addEventListener('click', function () {
+      var name = ($('#invName').value || '').trim();
       var mail = ($('#invMail').value || '').trim().toLowerCase();
       var role = $('#invRole').value;
+      var pw = $('#invPass').value || '';
       var msg = $('#invMsg');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.hidden = false; msg.textContent = 'الإيميل مش مظبوط.'; return; }
-      if (S.members.some(function (m) { return m.email.toLowerCase() === mail && m.state !== 'revoked'; })) {
-        msg.hidden = false; msg.textContent = 'الإيميل ده موجود بالفعل.'; return;
-      }
-      S.members.push({ id: 'm' + Date.now(), name: mail.split('@')[0], email: mail, role: role, state: 'invited', since: 'اليوم' });
-      save(S); log('بعت دعوة لـ' + mail + ' (' + ROLE[role].ar + ')');
+      function bad(t) { msg.hidden = false; msg.textContent = t; }
+      if (name.length < 2) return bad('اكتب اسم الموظف.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return bad('الإيميل مش مظبوط.');
+      if (S.members.some(function (m) { return m.email.toLowerCase() === mail; })) return bad('الإيميل ده موجود بالفعل.');
+      if (pw.length < 8) return bad('الباسورد لازم 8 حروف على الأقل.');
+      S.members.push({ id: 'm' + Date.now(), name: name, email: mail, role: role, state: 'invited', since: 'اليوم', pass: pw });
+      save(S); log('أنشأ حساب لـ' + name + ' (' + ROLE[role].ar + ')', mail);
       location.reload();
     });
-    $$('[data-rev]').forEach(function (b) {
+    /* the owner manages an account after it exists: role, password, on/off */
+    $$('[data-role]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var m = S.members.filter(function (x) { return x.id === sel.getAttribute('data-role'); })[0];
+        if (!m || m.role === 'owner') return;
+        m.role = sel.value; save(S);
+        log('غيّر دور ' + m.name + ' لـ' + ROLE[sel.value].ar, m.email);
+        location.reload();
+      });
+    });
+    $$('[data-pass]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var m = S.members.filter(function (x) { return x.id === b.getAttribute('data-rev'); })[0];
+        var m = S.members.filter(function (x) { return x.id === b.getAttribute('data-pass'); })[0];
         if (!m) return;
-        if (!confirm('تسحب وصول ' + m.name + ' (' + m.email + ')؟')) return;
-        m.state = 'revoked'; save(S); log('سحب وصول ' + m.email);
+        var v = prompt('باسورد جديد لـ ' + m.name + ' (8 حروف على الأقل):', '');
+        if (v === null) return;
+        if (v.trim().length < 8) { alert('الباسورد لازم 8 حروف على الأقل.'); return; }
+        m.pass = v.trim(); save(S);
+        log('عمل باسورد جديد لـ' + m.name, m.email);
+        location.reload();
+      });
+    });
+    $$('[data-state]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = S.members.filter(function (x) { return x.id === b.getAttribute('data-state'); })[0];
+        if (!m || m.role === 'owner') return;
+        var off = m.state !== 'revoked';
+        if (off && !confirm('توقف حساب ' + m.name + '؟ مش هيقدر يدخل.')) return;
+        m.state = off ? 'revoked' : 'active'; save(S);
+        log((off ? 'وقف حساب ' : 'رجّع حساب ') + m.name, m.email);
         location.reload();
       });
     });
@@ -304,9 +474,9 @@
     var team = S.members.filter(function (m) { return m.state === 'active'; }).length;
     return page('queue',
       statRow([stat(I.bolt, review.length, 'قيد المراجعة'), stat(I.eye, done.length, 'منشورة'), stat(I.cal, team, 'فريق شغال')])
-      + sec('REVIEW', 'مستنية مراجعة')
+      + sec('', 'مستنية مراجعة')
       + '<div class="panel adm-list">' + (review.length ? review.map(function (q) { return queueCard(q, false); }).join('') : '<p class="adm-p">مفيش حاجة مستنية.</p>') + '</div>'
-      + (done.length ? sec('PUBLISHED', 'اتعتمدت') + '<div class="panel adm-list">' + done.map(function (q) { return queueCard(q, true); }).join('') + '</div>' : '')
+      + (done.length ? sec('', 'اتعتمدت') + '<div class="panel adm-list">' + done.map(function (q) { return queueCard(q, true); }).join('') + '</div>' : '')
       + '<p class="legal adm-legal">الاعتماد هنا بيغيّر حالة في المتصفح بس. الحقيقي محتاج Supabase: جدول وحدات + عمود حالة + سجل مين اعتمد وامتى، وسياسة RLS تمنع غير المالك والأدمن من الاعتماد.</p>');
   }
   function wireQueue() {
@@ -316,7 +486,7 @@
         var q = S.queue.filter(function (x) { return x.code === code; })[0];
         if (!q) return;
         q.state = 'live'; q.by2 = 'اعتمدها ' + (S.me ? S.me.name : '');
-        save(S); log('اعتمد ونشر الوحدة ' + code);
+        save(S); log('اعتمد ونشر الوحدة', code);
         location.reload();
       });
     });
@@ -358,7 +528,7 @@
         var l = S.leads.filter(function (x) { return x.id === sel.getAttribute('data-lead'); })[0];
         if (!l) return;
         l.owner = sel.value; save(S);
-        log('عيّن ليد الوحدة ' + l.code + (sel.value ? ' لـ' + sel.value : ' من غير مسؤول'));
+        log(sel.value ? 'عيّن مسؤول الليد لـ' + sel.value : 'شال مسؤول الليد', l.code);
         location.reload();
       });
     });
@@ -366,13 +536,26 @@
 
   /* ---------- 4. activity ---------- */
   function activityScreen() {
-    var rows = S.log.map(function (l) {
-      return '<div class="adm-log"><div class="adm-logi">' + I.cal + '</div>'
-        + '<div class="adm-logt"><b>' + esc(l.what) + '</b><span>' + esc(l.who) + ' · ' + esc(l.at) + '</span></div></div>';
+    var isOwner = S.me && S.me.role === 'owner';
+    var mine = S.log.filter(function (l) {
+      if (isOwner) return true;
+      return l.byId ? l.byId === S.me.id : l.by === S.me.name;
+    });
+    var rows = mine.map(function (l) {
+      var m = S.members.filter(function (x) { return x.id === l.byId; })[0];
+      var role = m && ROLE[m.role] ? ROLE[m.role].ar : '';
+      return '<div class="adm-log"><div class="adm-logi">' + esc(String(l.by || '؟').charAt(0)) + '</div>'
+        + '<div class="adm-logt">'
+        + '<div class="adm-logwho"><b>' + esc(l.by) + '</b>'
+        + (role ? '<span class="pill adm-role-pill">' + role + '</span>' : '') + '</div>'
+        + '<span class="adm-logwhat">' + esc(l.what) + '</span>'
+        + '<span class="adm-logmeta">' + (l.obj ? '<span dir="ltr">' + esc(l.obj) + '</span> · ' : '') + esc(l.at) + '</span>'
+        + '</div></div>';
     }).join('');
     return page('activity',
-      '<div class="panel adm-list">' + (rows || '<p class="adm-p">مفيش نشاط لسه.</p>') + '</div>'
-      + '<p class="legal adm-legal">السجل ده محفوظ في المتصفح. الحقيقي محتاج Supabase: جدول تدقيق append-only، ومحدش يقدر يعدّل فيه ولا يمسح.</p>');
+      (isOwner ? '' : '<p class="legal adm-legal" style="text-align:start;padding:0 2px 8px">انت شايف اللي انت عملته بس. المالك هو اللي بيشوف السجل كله.</p>')
+      + '<div class="panel adm-list">' + (rows || '<p class="adm-p">مفيش نشاط لسه.</p>') + '</div>'
+      + '<p class="legal adm-legal">كل سطر مكتوب فيه مين عمله. السجل محفوظ في المتصفح. الحقيقي محتاج Supabase: جدول تدقيق append-only، ومحدش يقدر يعدّل فيه ولا يمسح.</p>');
   }
 
   /* ---------- 5. the company map ---------- */
@@ -424,6 +607,23 @@
     var active = members.filter(function (m) { return m.state === 'active'; }).length;
     var invites = members.filter(function (m) { return m.state === 'invited'; }).length;
     var finishing = 0; /* nothing is recorded from the finishing page: it opens a WhatsApp chat */
+    /* the inventory is the 157 units the app already carries, split by how they
+       are offered. Nothing here is entered by hand. */
+    var all = U.slice();
+    var total = all.length;
+    var sale = all.filter(function (u) { return u.deal === 'sale'; }).length;
+    var rent = all.filter(function (u) { return u.deal === 'rent'; }).length;
+    var resi = all.filter(function (u) { return u.sector === 'residential'; }).length;
+    var coastal = all.filter(function (u) { return u.sector === 'coastal'; }).length;
+    function pct(a, b) { return b ? Math.round(a * 100 / b) : null; }
+    function ratioRow(label, a, b) {
+      var v = pct(a, b);
+      return '<div class="adm-ratio"><div class="adm-ratio-t"><b>' + label + '</b><span>' + (v == null ? 'مفيش' : v + '%') + '</span></div>'
+        + '<div class="adm-bar"><i style="width:' + (v == null ? 0 : v) + '%"></i></div>'
+        + '<span class="adm-ratio-s">' + a + ' من ' + b + '</span></div>';
+    }
+    var assigned = leads.filter(function (l) { return !!l.owner; }).length;
+    var headRoles = Object.keys(ROLE);
     var byState = {}, order = [];
     leads.forEach(function (l) {
       if (!byState[l.state]) { byState[l.state] = 0; order.push(l.state); }
@@ -442,7 +642,7 @@
       : '<span class="mut">مفيش ليدز مسجلة</span>';
 
     return page('owner',
-      sec('DASHBOARD', 'نظرة سريعة')
+      sec('', 'نظرة سريعة')
       + statRow([
         stat(I.bolt, n(review.length), 'قيد المراجعة'),
         stat(I.eye, n(done.length), 'منشورة'),
@@ -452,17 +652,54 @@
       ])
       + '<p class="legal adm-legal" style="text-align:start;padding:8px 2px 0">طلبات التشطيب والصيانة مش بتتسجل في التطبيق: الزائر بيكلم الفريق على واتساب.</p>'
 
-      + (order.length ? sec('LEADS', 'الليدز حسب الحالة')
+      /* what is on the shelf: resale against rental, counted from the units */
+      + sec('', 'الوحدات')
+      + '<div class="panel adm-pad adm-invsplit">'
+      + '<div class="adm-split"><div><span>للبيع</span><b>' + sale + '</b></div><div class="adm-split-r"><i style="width:' + (pct(sale, total) || 0) + '%"></i></div></div>'
+      + '<div class="adm-split"><div><span>للإيجار</span><b>' + rent + '</b></div><div class="adm-split-r"><i style="width:' + (pct(rent, total) || 0) + '%"></i></div></div>'
+      + '<p class="adm-ratio-s" style="margin-block-start:6px">' + total + ' وحدة على الموقع · محسوبة من الوحدات نفسها</p>'
+      + '</div>'
+
+      /* the ratios: each one is a real division of what the app holds */
+      + sec('', 'النسب')
+      + '<div class="panel adm-pad adm-ratios">'
+      + ratioRow('الوحدات للبيع', sale, total)
+      + ratioRow('الوحدات للإيجار', rent, total)
+      + ratioRow('الوحدات السكنية', resi, total)
+      + ratioRow('الوحدات الساحلية', coastal, total)
+      + ratioRow('اعتماد الوحدات', done.length, done.length + review.length)
+      + ratioRow('الليدز المتعيّنة', assigned, leads.length)
+      + '<p class="adm-ratio-s" style="margin-block-start:2px">مفيش نسبة مبيعات مقفولة: مفيش صفقة متسجلة في الديمو، فمكانها «مفيش» مش رقم.</p>'
+      + '</div>'
+
+      /* who is on the team, by role */
+      + sec('', 'الفريق')
+      + '<div class="panel adm-list">'
+      + headRoles.map(function (k) {
+        var on = members.filter(function (m) { return m.role === k && m.state === 'active'; }).length;
+        var inv = members.filter(function (m) { return m.role === k && m.state === 'invited'; }).length;
+        return '<div class="adm-hcrow"><span class="adm-role-pill pill">' + ROLE[k].ar + '</span>'
+          + '<b>' + (on || 'مفيش') + '</b>'
+          + '<span class="adm-hcinv">' + (inv ? inv + ' مدعو' : '') + '</span></div>';
+      }).join('')
+      + '</div>'
+
+      /* who has the app open right now, and when the rest were last seen */
+      + sec('', 'مين معانا دلوقتي')
+      + '<div class="panel adm-list" id="ownPresence">' + presenceStrip() + '</div>'
+      + '<p class="legal adm-legal" style="text-align:start;padding:4px 2px 0">الحضور ديمو: التطبيق بيكتب آخر ظهور كل 30 ثانية وهو مفتوح، وأونلاين يعني آخر ظهور أقل من دقيقة. حضور باقي الفريق هنا أرقام ديمو — الحقيقي محتاج عمود heartbeat على Supabase.</p>'
+
+      + (order.length ? sec('', 'الليدز حسب الحالة')
         + '<div class="panel adm-pad"><div class="adm-leadstates">' + leadChips + '</div></div>' : '')
 
-      + sec('EVERYWHERE', 'كل التابات')
+      + sec('', 'كل التابات')
       + '<div class="panel adm-list adm-entries">'
       + entry('queue.html', 'home', 'قائمة الوحدات', n(review.length) === 'مفيش' ? 'مفيش حاجة مستنية' : review.length + ' مستنية مراجعة')
       + entry('admin.html', 'user', 'الأعضاء والصلاحيات', active + ' عضو · ' + (invites ? invites + ' دعوة معلّقة' : 'مفيش دعوات معلّقة'))
       + entry('leads.html', 'msg', 'الليدز', leads.length ? leads.length + ' ليد' : 'مفيش ليدز')
       + entry('activity.html', 'cal', 'سجل النشاط', 'آخر اللي حصل على المنصة')
       + entry('team.html', 'map', 'خريطة الشركة', 'الأدوار والدعوات')
-      + entry('admin.html?invite=1', 'plus', 'إضافة عضو', 'دعوة بإيميل ودور')
+      + entry('admin.html?invite=1', 'plus', 'إضافة عضو', 'اسم وإيميل ودور وباسورد')
       + '<button class="row" type="button" id="ownSetBtn">' + I.settings
       + '<div><b>إعدادات</b><div class="sub">بياناتك، دورك، والخروج</div></div>'
       + '<span class="chev">' + I.chevD + '</span></button>'
@@ -470,15 +707,19 @@
       + '<div id="ownSet" hidden style="margin-block-start:10px">' + meCard() + '</div>'
 
       /* the queue, as he drew it, sitting right under the dashboard */
-      + sec('REVIEW', 'قائمة الوحدات')
+      + sec('', 'قائمة الوحدات')
       + '<div class="panel adm-list">'
       + (review.length ? review.map(function (q) { return queueCard(q, false); }).join('') : '<p class="adm-p">مفيش حاجة مستنية مراجعة.</p>')
       + '</div>'
-      + (done.length ? sec('PUBLISHED', 'اتعتمدت')
+      + (done.length ? sec('', 'اتعتمدت')
         + '<div class="panel adm-list">' + done.map(function (q) { return queueCard(q, true); }).join('') + '</div>' : '')
       + '<p class="legal adm-legal">الاعتماد هنا بيغيّر حالة في المتصفح بس. الحقيقي محتاج Supabase: جدول وحدات + عمود حالة + سجل مين اعتمد وامتى.</p>');
   }
   function wireOwner() {
+    setInterval(function () {
+      var el = $('#ownPresence');
+      if (el) el.innerHTML = presenceStrip();
+    }, 30000);
     var b = $('#ownSetBtn');
     if (b) b.addEventListener('click', function () {
       var p = $('#ownSet');
@@ -496,15 +737,15 @@
   var bar = document.querySelector('.tabbar');
   if (!S.me) {
     if (bar) bar.hidden = true;
-    box.innerHTML = loginPage();
+    box.innerHTML = hero(area) + loginPage();
     wireLogin();
   } else if (!can(area)) {
-    adminBar(area);
     box.innerHTML = page(area, '<div class="panel adm-pad"><b class="adm-h">مش مسموح</b>'
       + '<p class="adm-p">دورك (' + meRole() + ') مش بيدخل هنا. الصلاحية دي لمالك المنصة.</p></div>');
   } else {
-    adminBar(area);
     box.innerHTML = render();
+    beat();
+    setInterval(beat, 30000);
     wireMe(); wireMembers(); wireQueue(); wireLeads(); wireOwner();
     centerChip();
     window.addEventListener('load', centerChip);
