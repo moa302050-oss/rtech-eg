@@ -1260,3 +1260,13 @@ body.rs-open{overflow:hidden}
 .adm-logmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adm-bx input:focus,.adm-bx select:focus{outline:none;box-shadow:none}
 .adm-box:focus-within{border-color:rgba(216,169,74,.5);background:rgba(255,255,255,.035)}
+/* the chip row: his pills on one line at 375, six of them with the overview chip.
+   Nothing is ever half-cut: if a device is narrower than 375 the row wraps instead. */
+.adm-chips{flex-wrap:wrap;gap:4px;overflow:visible;row-gap:6px}
+.adm-chips a{font-size:10.5px;padding:6px 8px}
+/* the header band: his mockup has a bright blue-hour building, not a dark close-up.
+   Lift the crop to the sky and let more light through, so the white title sits clean. */
+.adm-hero-photo{background-image:url(img/hero-dusk-1600.webp);background-position:center 4%}
+.adm-hero-photo::after{background:linear-gradient(180deg,rgba(7,16,29,0) 0%,rgba(7,16,29,.28) 58%,rgba(7,16,29,.95) 100%)}
+/* the old hero painted a dark overlay over the whole block; in v16 the band has its own */
+.adm-hero::after{display:none}

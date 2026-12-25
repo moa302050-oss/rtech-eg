@@ -1,5 +1,0 @@
-<!DOCTYPE html><meta charset="utf-8"><title>start</title>
-<script>window.onerror=function(m,s,l,c){document.title='ERR: '+m+' @'+l+':'+c};</script>
-<script>var x=new XMLHttpRequest();x.open('GET','owner.html',false);x.send();var d=x.responseText;
-var h=d.replace(/^[\s\S]*<body/,'<body').replace(/data-owner-entry="1"/,'data-owner-entry="1"');
-document.open();document.write(d.replace(/<script src="([^"]+)"/g,function(m,u){return '<script src="'+u+'"></'+'script>'}));document.close();</script>

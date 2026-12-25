@@ -162,8 +162,8 @@
     { id: 'members', ar: 'الأعضاء', href: 'admin.html' },
     { id: 'queue', ar: 'قائمة الوحدات', href: 'queue.html' },
     { id: 'leads', ar: 'الليدز', href: 'leads.html' },
-    { id: 'activity', ar: 'سجل النشاط', href: 'activity.html' },
-    { id: 'team', ar: 'خريطة الشركة', href: 'team.html' }
+    { id: 'activity', ar: 'السجل', href: 'activity.html' },
+    { id: 'team', ar: 'خريطة', href: 'team.html' }
   ];
 
   /* one tab list for the chip row and the bottom bar, so a screen never appears
@@ -171,7 +171,7 @@
   function tabsFor() {
     var t = ADMIN_TABS.slice();
     if (S.me && S.me.role === 'owner') {
-      t = [{ id: 'queue', ar: 'قائمة الوحدات', href: 'owner.html' },
+      t = [{ id: 'queue', ar: 'الوحدات', href: 'owner.html' },
            { id: 'dash', ar: 'نظرة عامة', href: 'dash.html' }]
         .concat(ADMIN_TABS.filter(function (x) { return x.id !== 'queue'; }));
     }
@@ -734,7 +734,9 @@
       ? order.map(function (st) { return '<span class="pill">' + esc(st) + ' <b>' + byState[st] + '</b></span>'; }).join('')
       : '<span class="mut">مفيش ليدز مسجلة</span>';
 
-    return page('owner',
+    /* the overview is a tab of its own, so its chip lights up like every other */
+    var here = document.body.getAttribute('data-admin') === 'dash' ? 'dash' : 'owner';
+    return page(here,
       sec('', 'نظرة سريعة')
       + statRow([
         stat(I.bolt, n(review.length), 'قيد المراجعة'),
