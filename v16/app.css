@@ -1200,3 +1200,63 @@ body.rs-open{overflow:hidden}
 .adm-loginband-in{bottom:14px}
 .adm-loginpad{padding-block-end:calc(74px + env(safe-area-inset-bottom))}
 .adm-logmeta{unicode-bidi:isolate}
+
+/* v16 — his type scale and his air: everything a size up, and room around it */
+.adm-hero h1{font-size:23px}
+.adm-eyebrow{font-size:9.5px}
+.adm-chips a{font-size:11.5px;padding:8px 12px}
+.adm-chips{gap:6px;margin-block-start:13px}
+.adm-sec{margin-block:20px 10px}
+.adm-sec h2{font-size:16.5px}
+.adm-stat b{font-size:27px}
+.adm-stat span{font-size:11px}
+.adm-stat{padding:18px 8px 16px}
+.adm-unit{padding:11px;gap:11px;margin-block-end:10px;border-radius:16px}
+.adm-umain h4{font-size:14.5px;gap:6px}
+.adm-umain h4 svg{width:13px;height:13px;flex:0 0 13px}
+.adm-usize{font-size:12px;margin-block-end:3px}
+.adm-umeta{font-size:10.5px;line-height:1.6}
+.adm-uthumb{width:92px;height:92px;flex:0 0 92px;border-radius:13px}
+.adm-uchips{margin-block-start:9px;gap:7px}
+.adm-unit .pill,.adm-uchips .pill{font-size:10.5px;padding:5px 11px}
+.adm-ok{height:32px;padding-inline:13px;font-size:11.5px;border-radius:10px}
+.adm-mrow{padding:11px 12px;gap:10px}
+.adm-mmain b{font-size:13px}
+.adm-mmain span{font-size:10.5px}
+.adm-mrow .pill{font-size:10.5px;padding:5px 11px}
+.adm-av{width:36px;height:36px;flex:0 0 36px}
+.adm-me-name b{font-size:17px}
+.adm-me-role{font-size:12px}
+.adm-irow{font-size:12px;padding:10px 12px}
+.adm-p{font-size:12px}
+.adm-logt b{font-size:12.5px}
+.adm-logwhat{font-size:11.5px}
+.adm-logmeta{font-size:10px}
+.adm-log{padding:12px}
+.adm-inv{padding:15px 14px 14px}
+.adm-inv .adm-p{font-size:11.5px;line-height:1.65}
+.adm-inv .adm-bx label{font-size:9.5px;line-height:1.7}
+.adm-inv .adm-box{padding:10px 12px}
+.adm-invtwo .adm-bx label{font-size:9.5px;line-height:1.7}
+.adm-invtwo .adm-box{padding:10px 11px}
+.adm-invtwo .adm-bx input{font-size:12px}
+.adm-invbtn{height:46px;font-size:12.5px}
+.adm-loginband{height:230px}
+.adm-hero-photo{height:82px}
+.adm-hero-in{padding-block-start:8px}
+.adm-loginpad{padding-block-start:8px}
+.adm-login{padding:16px 14px 14px}
+.adm-loginband{height:190px}
+.adm-login-help{margin:5px 0 12px;font-size:11.5px}
+.adm-chips a{font-size:10.5px;padding:7px 9px}
+.adm-chips{gap:5px;padding-inline:12px}
+.adm-me .adm-irow{direction:ltr}
+.adm-me .adm-irow>svg{order:0;color:#4FB6E8}
+.adm-me .adm-irow>span{order:1;flex:1 1 auto;text-align:start}
+.adm-me .adm-irow .adm-edit{order:2;direction:rtl;margin-inline-start:0}
+.adm-inv .adm-box{padding:10px 12px 9px}
+.adm-inv .adm-bx label{font-size:9.5px;line-height:1.45;margin-block-end:1px}
+.adm-invtwo .adm-box{padding:9px 11px 8px}
+.adm-logmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-bx input:focus,.adm-bx select:focus{outline:none;box-shadow:none}
+.adm-box:focus-within{border-color:rgba(216,169,74,.5);background:rgba(255,255,255,.035)}

@@ -13,7 +13,7 @@
   var seed = {
     me: null,
     members: [
-      { id: 'm1', name: 'محمد', email: 'owner@r-tech.eg', role: 'owner', state: 'active', since: '2026-12-01', pass: 'owner2026' },
+      { id: 'm1', name: 'محمد', email: 'owner@r-tech.eg', role: 'owner', state: 'active', since: '2026-12-01', pass: 'owner2026', phone: '+20 112 345 6789' },
       { id: 'm2', name: 'سارة', email: 'sara@r-tech.eg', role: 'admin', state: 'active', since: '2026-12-10', pass: 'sara2026' },
       { id: 'm3', name: 'كريم', email: 'karim@r-tech.eg', role: 'sales', state: 'active', since: '2026-12-12', pass: 'karim2026' },
       { id: 'm4', name: 'منة', email: 'menna@r-tech.eg', role: 'telesales', state: 'invited', since: '2026-12-24', pass: 'menna2026' },
@@ -211,27 +211,60 @@
   /* the login band, drawn rather than photographed: the pyramids and the city
      in the brand navy with a gold horizon line, then the water under it */
   function skyline() {
-    var b = '';
-    var city = [[6,78,18,34],[28,66,14,46],[46,84,10,28],[60,72,16,40],[280,70,16,42],[300,80,12,32],[316,62,14,50],[334,82,12,30],[350,74,14,38]];
-    city.forEach(function (r) {
-      b += '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="#0C2136"/>';
-      for (var y = r[1] + 5; y < 110; y += 8) {
-        b += '<rect x="' + (r[0] + 4) + '" y="' + y + '" width="2" height="2" fill="#D8A94A" opacity=".35"/>';
-        b += '<rect x="' + (r[0] + r[2] - 6) + '" y="' + y + '" width="2" height="2" fill="#D8A94A" opacity=".22"/>';
+    var far = '', near = '';
+    var i, x, y;
+    /* the far city: a low silhouette of towers, drawn small and quiet */
+    var farBlocks = [[10,120,16,26],[30,112,12,34],[44,124,10,22],[58,116,14,30],[76,126,9,20],
+                     [250,124,10,22],[264,114,14,32],[282,122,11,24],[296,110,13,36],[312,120,10,26],[326,126,9,20]];
+    for (i = 0; i < farBlocks.length; i++) {
+      var b = farBlocks[i];
+      far += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" fill="#0D263C"/>';
+    }
+    /* the near city: darker, taller, in front of the far one */
+    var nearBlocks = [[0,132,22,26],[24,120,16,38],[42,136,14,22],[212,128,18,30],[232,138,12,20],[246,124,16,34],[264,132,14,26],[280,142,10,16],[292,130,14,28],[308,140,12,18],[322,134,16,24],[340,142,12,16],[354,136,18,22]];
+    for (i = 0; i < nearBlocks.length; i++) {
+      var n = nearBlocks[i];
+      near += '<rect x="' + n[0] + '" y="' + n[1] + '" width="' + n[2] + '" height="' + n[3] + '" fill="#060F19"/>';
+      for (y = n[1] + 5; y < 154; y += 9) {
+        near += '<rect x="' + (n[0] + 4) + '" y="' + y + '" width="1.6" height="1.6" fill="#D8A94A" opacity=".3"/>';
+        if (n[2] > 13) near += '<rect x="' + (n[0] + n[2] - 6) + '" y="' + y + '" width="1.6" height="1.6" fill="#D8A94A" opacity=".18"/>';
       }
-    });
-    return '<svg class="adm-sky" viewBox="0 0 375 168" preserveAspectRatio="none" aria-hidden="true">'
-      + '<defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1">'
-      + '<stop offset="0" stop-color="#0A1B2C"/><stop offset="1" stop-color="#07101D"/></linearGradient></defs>'
-      + '<rect width="375" height="168" fill="url(#skg)"/>'
-      + b
-      + '<path d="M92 112 150 42 208 112Z" fill="#0C2438" stroke="#D8A94A" stroke-width="1.1" stroke-opacity=".55"/>'
-      + '<path d="M150 42 150 112" stroke="#D8A94A" stroke-width=".7" stroke-opacity=".16"/>'
-      + '<path d="M196 112 238 66 280 112Z" fill="#0A2032" stroke="#D8A94A" stroke-width="1" stroke-opacity=".34"/>'
-      + '<path d="M262 112 294 82 326 112Z" fill="#091B2C" stroke="#D8A94A" stroke-width=".9" stroke-opacity=".24"/>'
-      + '<path d="M0 112h375" stroke="#D8A94A" stroke-width="1" stroke-opacity=".42"/>'
-      + '<rect y="113" width="375" height="55" fill="#07101D" opacity=".92"/>'
-      + '<path d="M118 124h64M186 134h96M44 130h52" stroke="#D8A94A" stroke-width=".9" stroke-opacity=".18"/>'
+    }
+    return '<svg class="adm-sky" viewBox="0 0 375 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+      + '<defs>'
+      + '<linearGradient id="skSky" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#0A1F33"/><stop offset=".55" stop-color="#0B2135"/><stop offset="1" stop-color="#123049"/></linearGradient>'
+      + '<radialGradient id="skGlow" cx=".5" cy=".78" r=".62">'
+      + '<stop offset="0" stop-color="#D8A94A" stop-opacity=".26"/><stop offset="1" stop-color="#D8A94A" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="skLit" x1="0" y1="0" x2="1" y2="0">'
+      + '<stop offset="0" stop-color="#1B3F5C"/><stop offset="1" stop-color="#123049"/></linearGradient>'
+      + '<linearGradient id="skDark" x1="0" y1="0" x2="1" y2="0">'
+      + '<stop offset="0" stop-color="#0A1B2B"/><stop offset="1" stop-color="#071320"/></linearGradient>'
+      + '<linearGradient id="skReflect" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#123049" stop-opacity=".55"/><stop offset="1" stop-color="#07101D" stop-opacity="0"/></linearGradient>'
+      + '</defs>'
+      + '<rect width="375" height="210" fill="url(#skSky)"/>'
+      + '<rect width="375" height="210" fill="url(#skGlow)"/>'
+      + far
+      /* the big pyramid: one face lit, one in shadow, with a warm rim on the lit edge */
+      + '<path d="M74 158 150 44 226 158Z" fill="url(#skLit)"/>'
+      + '<path d="M150 44 226 158 150 158Z" fill="url(#skDark)"/>'
+      + '<path d="M150 44 74 158" stroke="#E8C57E" stroke-width="1.2" stroke-opacity=".75" fill="none"/>'
+      + '<path d="M150 44 226 158" stroke="#D8A94A" stroke-width=".8" stroke-opacity=".3" fill="none"/>'
+      /* the two smaller ones behind and to the side */
+      + '<path d="M212 158 250 104 288 158Z" fill="url(#skLit)" opacity=".92"/>'
+      + '<path d="M250 104 288 158 250 158Z" fill="url(#skDark)" opacity=".92"/>'
+      + '<path d="M250 104 212 158" stroke="#E8C57E" stroke-width="1" stroke-opacity=".6" fill="none"/>'
+      + '<path d="M286 158 312 126 338 158Z" fill="url(#skLit)" opacity=".8"/>'
+      + '<path d="M312 126 338 158 312 158Z" fill="url(#skDark)" opacity=".8"/>'
+      + '<path d="M312 126 286 158" stroke="#E8C57E" stroke-width=".9" stroke-opacity=".45" fill="none"/>'
+      + near
+      /* the gold horizon, and the water taking the light under it */
+      + '<path d="M0 158h375" stroke="#E8C57E" stroke-width="1.1" stroke-opacity=".55"/>'
+      + '<rect y="158" width="375" height="52" fill="#050D16"/>'
+      + '<path d="M74 158 150 196 226 158Z" fill="url(#skReflect)" opacity=".5"/>'
+      + '<path d="M212 158 250 184 288 158Z" fill="url(#skReflect)" opacity=".35"/>'
+      + '<path d="M40 172h54M118 182h74M210 174h62M290 186h48" stroke="#E8C57E" stroke-width=".9" stroke-opacity=".14"/>'
       + '</svg>';
   }
 
