@@ -499,6 +499,8 @@
         c.style.setProperty('--d', (Math.min(i, 6) * 50) + 'ms');
         c.classList.add('rv');
       });
+      /* commit the hidden state before anything can reveal it, or the transition is skipped */
+      void g.offsetHeight;
       if (io) io.observe(g); else cards.forEach(function (c) { c.classList.add('in'); });
     });
     /* safety net: whatever is on screen at load is shown even if the observer never reports */

@@ -594,12 +594,14 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
 .pcard .prule{height:1px;margin-block-start:8px;background:linear-gradient(90deg,transparent,rgba(192,142,44,.35),transparent)}
 
 /* filters: the gold CTA stays above the fixed nav instead of sitting under it */
-body[data-page="filters"] .pad.page{padding-block-end:12px}
+body[data-page="filters"] .pad.page{padding-block-end:calc(65px + 34px + env(safe-area-inset-bottom));scroll-padding-block-end:calc(65px + 34px + env(safe-area-inset-bottom))}
+body[data-page="filters"] .app{padding-block-end:0;overflow-x:clip}
+body[data-page="filters"] .cta-dock{position:sticky;bottom:calc(65px + env(safe-area-inset-bottom));z-index:45;padding-block:26px 14px;margin-block-start:0;background:var(--v13-bg)}
+body[data-page="filters"] #applyFilters{width:100%;margin-block:0}
 body[data-page="filters"] .fgrid .ftile{min-height:66px;padding:8px 4px}
 body[data-page="filters"] .sec-h{margin-block-start:12px!important}
 body[data-page="filters"] .field{margin-block-end:0}
 #applyFilters{box-shadow:0 10px 24px rgba(2,7,15,.5)}
-body[data-page="filters"] .pad.page{padding-block-end:130px}
 
 /* unit page: non-residential units show area only */
 .specrow.one{grid-template-columns:1fr}
