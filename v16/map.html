@@ -28,9 +28,11 @@
     </div>
     <div class="searchbox">
       <div class="inp"><span data-icon="search" data-size="16"></span>
-        <input type="search" dir="ltr" placeholder="Search in New Cairo…" aria-label="ابحث في المنطقة"></div>
+        <input id="mapSearch" type="search" dir="auto" placeholder="ابحث أو اتكلم" aria-label="ابحث في المنطقة">
+        <button class="micbtn" type="button" id="mapMic" aria-label="ابحث بالصوت" data-icon="mic" data-size="17"></button></div>
       <span class="citysel" id="mapArea">كل المناطق</span>
     </div>
+    <p class="vnote" id="mapNote" role="status" aria-live="polite"></p>
     <div class="chips" style="margin-block-start:10px">
       <a class="chip" href="filters.html"><span data-icon="sliders" data-size="12"></span>السعر <i>Price</i></a>
       <a class="chip" href="filters.html"><span data-icon="bed" data-size="12"></span>الغرف <i>Beds</i></a>

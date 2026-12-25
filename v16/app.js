@@ -154,12 +154,10 @@
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var q = new URLSearchParams();
-        var kw = $('#kw').value.trim();
-        if (kw) q.set('q', kw);
-        location.href = 'map.html' + (q.toString() ? '?' + q.toString() : '');
+        location.href = searchHref($('#kw').value.trim());
       });
     }
+    bindVoice($('#kwMic'), $('#kw'), function (t) { location.href = searchHref(t); }, $('#kwNote'));
     var f = $('#featured');
     var gates = $$('.gates .gate');
     function dealOf(g) { var m = (g.getAttribute('href') || '').match(/deal=([a-z]+)/); return m ? m[1] : 'rent'; }
@@ -216,6 +214,25 @@
     });
     $('#mapCount').textContent = out.length + L.t(' وحدة · Properties', ' properties');
     $('#mapArea').textContent = area === 'all' ? 'كل المناطق' : areaAr(area);
+
+    /* the search box on the map: typing or speaking lands on the same filters */
+    var si = $('#mapSearch');
+    function goSearch(kw) {
+      var o = parseAsk(kw), nq = new URLSearchParams(location.search);
+      ['area', 'beds', 'max', 'q'].forEach(function (k) { nq.delete(k); });
+      if (o.ok) {
+        if (o.area) nq.set('area', o.area);
+        if (o.dealSet) nq.set('deal', o.deal);
+        if (o.beds) nq.set('beds', o.beds);
+        if (o.max) nq.set('max', o.max);
+      } else if (kw) nq.set('q', kw);
+      location.search = nq.toString();
+    }
+    if (si) {
+      si.value = q.get('q') || '';
+      si.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); goSearch(si.value.trim()); } });
+    }
+    bindVoice($('#mapMic'), si, goSearch, $('#mapNote'));
 
     var counts = {};
     AREAS.forEach(function (a) { counts[a.ar] = 0; });
@@ -480,34 +497,184 @@
     });
   }
 
+  function esc(s) {
+    return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; });
+  }
+
+  /* ---------------- voice: speech to text only, nothing else behind it ---------------- */
+  /* Arabic letters get normalised before anything is read out of a sentence: people say
+     "القاهرة الجديدة" and the recogniser writes it with or without hamza and ta-marbuta. */
+  function normAr(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\s+/g, ' ').trim();
+  }
+  var AREA_ALIAS = { 'التجمع': 'newcairo', 'التجمع الخامس': 'newcairo', 'القاهره الجديده': 'newcairo',
+    'العاصمه الاداريه': 'capital', 'العاصمه': 'capital', 'مستقبل سيتي': 'mostakbal', 'زايد': 'zayed',
+    'اكتوبر': 'october', 'الساحل الشمالي': 'coast', 'الساحل': 'coast', 'السخنه': 'sokhna',
+    'العين السخنه': 'sokhna', 'العبور': 'obour', 'الشروق': 'shorouk' };
+
+  /* reads the words people actually say: rooms, area, rent or sale, and a price */
+  function parseAsk(text) {
+    var t = normAr(text), o = { raw: String(text || ''), ok: false };
+    var best = '';
+    Object.keys(AREA).forEach(function (k) {
+      var nm = normAr(AREA[k]);
+      if (t.indexOf(nm) >= 0 && nm.length > best.length) { best = nm; o.area = k; }
+    });
+    if (!o.area) {
+      Object.keys(AREA_ALIAS).forEach(function (a) {
+        if (!o.area && t.indexOf(normAr(a)) >= 0) o.area = AREA_ALIAS[a];
+      });
+    }
+    if (/ايجار|للايجار|استاجر|استئجار|اجار/.test(t)) { o.deal = 'rent'; o.dealSet = true; }
+    else if (/بيع|للبيع|اشتري|شرا/.test(t)) { o.deal = 'sale'; o.dealSet = true; }
+    var b = t.match(/([0-9]{1,2})\s*(?:غرفه|غرف|اوضه|اوض|نوم)/) || t.match(/(?:غرفه|غرف|اوضه|اوض)\s*([0-9]{1,2})/);
+    if (b) o.beds = Number(b[1]);
+    else if (/غرفتين|غرفتان/.test(t)) o.beds = 2;
+    else if (/غرفه واحده|اوضه واحده/.test(t)) o.beds = 1;
+    var m = t.match(/([0-9]+(?:[.,][0-9]+)?)\s*(?:مليون|مليون جنيه)/);
+    if (m) o.max = Math.round(parseFloat(m[1].replace(',', '.')) * 1000000);
+    else {
+      var th = t.match(/([0-9]+)\s*(?:الف|الف جنيه)/);
+      if (th) o.max = Number(th[1]) * 1000;
+    }
+    o.ok = !!(o.area || o.beds || o.max || o.dealSet);
+    return o;
+  }
+
+  var VOICE = (function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var MSG = {
+      unsupported: ['الميك مش بيشتغل في المتصفح ده. جرّب Chrome، أو اكتب طلبك.', 'Voice does not work in this browser. Try Chrome, or type your request.'],
+      'not-allowed': ['محتاج إذن الميك. اسمح بالميك من إعدادات المتصفح وجرّب تاني.', 'Microphone permission is blocked. Allow the mic in your browser settings and try again.'],
+      'service-not-allowed': ['المتصفح رافض خدمة الصوت. اسمح بالميك من الإعدادات.', 'The browser refused the speech service. Allow the mic in settings.'],
+      'no-speech': ['مسمعتش حاجة. اتكلم وبعدين استنى لحظة.', 'I did not hear anything. Speak, then pause.'],
+      'audio-capture': ['مفيش ميك متاح على الجهاز ده.', 'No microphone was found on this device.'],
+      network: ['النت قطع وأنا بسمع. جرّب تاني.', 'The connection dropped while listening. Try again.'],
+      'language-not-supported': ['العربي مش مدعوم في المتصفح ده. اكتب طلبك.', 'Arabic speech is not supported in this browser. Type your request.'],
+      aborted: ['وقفت الاستماع.', 'Listening stopped.'],
+      empty: ['مسمعتش كلام. جرّب تاني.', 'I did not catch any words. Try again.']
+    };
+    return {
+      supported: function () { return !!SR; },
+      message: function (k) { var m = MSG[k] || MSG.empty; return L.t(m[0], m[1]); },
+      start: function (o) {
+        if (!SR) { o.onError('unsupported'); return null; }
+        var r = new SR(), said = '', got = false, failed = false;
+        r.lang = 'ar-EG'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+        r.onstart = function () { if (o.onStart) o.onStart(); };
+        r.onresult = function (e) {
+          var interim = '';
+          for (var i = e.resultIndex; i < e.results.length; i++) {
+            var t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) { said += ' ' + t; got = true; }
+            else interim += t;
+          }
+          if (interim && o.onInterim) o.onInterim(interim);
+        };
+        r.onerror = function (e) { failed = true; if (o.onError) o.onError(e.error || 'empty'); };
+        r.onend = function () {
+          if (got && said.trim()) { if (o.onFinal) o.onFinal(said.trim()); return; }
+          if (!failed && o.onError) o.onError('empty');
+        };
+        try { r.start(); } catch (err) { failed = true; if (o.onError) o.onError('empty'); }
+        return r;
+      }
+    };
+  })();
+
+  /* one mic behaviour for the assistant and both search boxes */
+  function bindVoice(btn, input, onText, note) {
+    if (!btn) return;
+    var rec = null, live = false;
+    function say(msg, kind) {
+      if (!note) return;
+      note.textContent = msg || '';
+      note.setAttribute('data-kind', kind || '');
+    }
+    function look(on) {
+      btn.setAttribute('data-rec', on ? '1' : '0');
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (!VOICE.supported()) {
+      btn.setAttribute('data-nosupport', '1');
+      btn.setAttribute('aria-label', VOICE.message('unsupported'));
+      say(VOICE.message('unsupported'), 'err');
+    }
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (live && rec) { try { rec.abort(); } catch (err) {} return; }
+      if (!VOICE.supported()) { say(VOICE.message('unsupported'), 'err'); return; }
+      var base = input ? input.value.trim() : '';
+      rec = VOICE.start({
+        onStart: function () { live = true; look(true); say(L.t('بسمع… اتكلم', 'Listening… speak')); },
+        onInterim: function (t) { if (input) input.value = (base ? base + ' ' : '') + t; },
+        onFinal: function (t) {
+          live = false; look(false); say('');
+          if (input) input.value = (base ? base + ' ' : '') + t;
+          onText(t);
+        },
+        onError: function (k) { live = false; look(false); say(VOICE.message(k), 'err'); }
+      });
+    });
+  }
+
+  /* a typed search and a spoken one end up in the same filters */
+  function searchHref(kw) {
+    var o = parseAsk(kw), sp = new URLSearchParams();
+    if (o.ok) {
+      if (o.area) sp.set('area', o.area);
+      if (o.dealSet) sp.set('deal', o.deal);
+      if (o.beds) sp.set('beds', o.beds);
+      if (o.max) sp.set('max', o.max);
+    } else if (kw) sp.set('q', kw);
+    return 'map.html' + (sp.toString() ? '?' + sp.toString() : '');
+  }
+
   /* ---------------- assistant ---------------- */
-  /* a helper for the two places a count of rooms or matches is spoken */
+  /* the same answer builder serves the canned question, a typed one and a spoken one.
+     a filter the person did not ask for is never added, and a count is always the matched count. */
   function bedWord(n) { return L.en() ? (n + ' bedrooms') : (n === 1 ? 'غرفة واحدة' : n === 2 ? 'غرفتين' : n + ' غرف'); }
   function countWord(n) {
     if (L.en()) return n === 0 ? 'Nothing matches' : n === 1 ? 'Found one matching unit' : 'Found ' + n + ' matching units';
     return n === 0 ? 'مفيش ولا وحدة مطابقة' : n === 1 ? 'لقيت وحدة واحدة مطابقة' : n === 2 ? 'لقيت وحدتين مطابقتين' : 'لقيت ' + n + ' وحدات مطابقة';
   }
-  function assistantScreen() {
-    var p = q();
-    var area = p.get('area') || 'newcairo';
-    var deal = p.get('deal') || 'sale';
-    var beds = Number(p.get('beds')) || 3;
-    var max = Number(p.get('max')) || 7000000;
-    var mil = max / 1000000;
-    var areaName = areaAr(area);
-    var base = U.filter(function (u) { return u.area === area && u.deal === deal; });
+  function milTxt(v) { return (v / 1000000).toString().replace(/\.0+$/, ''); }
+  function askSentence(o) {
+    if (o.beds && o.area && o.max && o.deal !== 'rent') {
+      return L.t('عايز شقة ' + o.beds + ' غرف في ' + areaAr(o.area) + ' لحد ' + milTxt(o.max) + ' مليون',
+        'I want a ' + o.beds + '-bedroom flat in ' + areaAr(o.area) + ' up to ' + milTxt(o.max) + 'M');
+    }
+    var bits = [];
+    if (o.beds) bits.push(bedWord(o.beds));
+    if (o.area) bits.push(areaAr(o.area));
+    if (o.dealSet || o.deal === 'rent') bits.push(o.deal === 'rent' ? L.t('إيجار', 'rent') : L.t('بيع', 'sale'));
+    if (o.max) bits.push(L.t('لحد ' + milTxt(o.max) + ' مليون', 'up to ' + milTxt(o.max) + 'M'));
+    return L.t('عايز ', 'I want ') + bits.join(' · ');
+  }
+  function critLine(o) {
+    var bits = [];
+    if (o.beds) bits.push(bedWord(o.beds));
+    bits.push(o.area ? areaAr(o.area) : L.t('كل المناطق', 'all areas'));
+    bits.push(o.deal === 'rent' ? L.t('إيجار', 'rent') : L.t('بيع', 'sale'));
+    if (o.max) bits.push(L.t('لحد ' + milTxt(o.max) + ' مليون', 'up to ' + milTxt(o.max) + 'M'));
+    return bits.join(' · ');
+  }
+  function answerHtml(o) {
+    var byPrice = function (a, b) { return a.price - b.price; };
+    var base = U.filter(function (u) { return (!o.area || u.area === o.area) && u.deal === o.deal; });
+    var hit = base.filter(function (u) {
+      if (o.beds && !(u.beds && u.beds >= o.beds)) return false;
+      if (o.max && u.price > o.max) return false;
+      return true;
+    }).sort(byPrice);
     /* a unit with no recorded room count is never assumed to have rooms */
-    var noBeds = base.filter(function (u) { return !u.beds; }).length;
-    var hit = base.filter(function (u) { return u.beds && u.beds >= beds && u.price <= max; })
-      .sort(function (a, b) { return a.price - b.price; });
-    var byBeds = base.filter(function (u) { return u.beds && u.beds >= beds; })
-      .sort(function (a, b) { return a.price - b.price; })[0];
-    var byPrice = base.filter(function (u) { return u.price <= max; })
-      .sort(function (a, b) { return a.price - b.price; })[0];
-    var ask = L.t('عايز شقة ' + beds + ' غرف في ' + areaName + ' لحد ' + mil + ' مليون',
-      'I want a ' + beds + '-bedroom flat in ' + areaName + ' up to ' + mil + 'M');
-    var crit = L.t(beds + ' غرف · ' + areaName + ' · بيع · لحد ' + mil + ' مليون',
-      beds + ' bedrooms · ' + areaName + ' · sale · up to ' + mil + 'M');
+    var noBeds = o.beds ? base.filter(function (u) { return !u.beds; }).length : 0;
+    var crit = critLine(o);
 
     function mini(u) {
       return '<a class="mini" href="' + url(u) + '"><img src="' + img(u) + '" width="56" height="44" loading="lazy" alt="">'
@@ -519,10 +686,7 @@
         + '<div class="altnote">' + note + '</div></div>';
     }
 
-    var out = '<div class="bub bot">' + L.t('مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بفريق R-TECH.',
-        'Evening. I am the R-TECH assistant. I can search for a unit, tell you prices in an area, or connect you to the R-TECH team.') + '</div>'
-      + '<div class="bub me">' + ask + '</div>';
-
+    var out = '';
     if (hit.length) {
       out += '<div class="bub bot"><b>' + countWord(hit.length) + '</b>' + L.t(' للطلب: ' + crit + '. أرخصهم ' + priceTxt(hit[0]) + '.',
         ' for: ' + crit + '. Cheapest ' + priceTxt(hit[0]) + '.')
@@ -531,32 +695,73 @@
       out += '<div class="bub bot"><b>' + countWord(0) + '</b>' + L.t(' — ' + crit + '. مش هعرضلك حاجة قريبة وأقولك إنها إجابتك.',
         ' — ' + crit + '. I will not show you something close and call it your answer.') + '</div>';
       var alts = [];
-      if (byBeds) alts.push(altCard(byBeds,
-        L.t(bedWord(beds) + ' · بس فوق السعر', bedWord(beds) + ' · but over budget'),
-        L.t('السعر ' + priceTxt(byBeds) + '، يعني فوق ' + mil + ' مليون. الغرف اللي طلبتها موجودة، السعر لأ.',
-          'Priced ' + priceTxt(byBeds) + ', over ' + mil + 'M. Your bedrooms are there, your price is not.')));
-      if (byPrice) alts.push(altCard(byPrice,
-        L.t('تحت ' + mil + ' مليون · بس ' + (byPrice.beds ? bedWord(byPrice.beds) : 'عدد الغرف مش مسجل'),
-          'Under ' + mil + 'M · but ' + (byPrice.beds ? bedWord(byPrice.beds) : 'no room count recorded')),
-        L.t('السعر داخل الحد، بس ' + (byPrice.beds ? 'فيها ' + bedWord(byPrice.beds) + ' مش ' + bedWord(beds) : 'عدد الغرف مش مسجل عندنا فمش أقدر أأكد إنها ' + bedWord(beds)) + '.',
-          'The price fits, but it ' + (byPrice.beds ? 'has ' + bedWord(byPrice.beds) + ', not ' + bedWord(beds) : 'has no recorded room count, so I cannot confirm ' + bedWord(beds)) + '.')));
-      out += '<div class="bub bot"><b>' + L.t('أقرب بديل', 'Nearest alternatives') + '</b>'
-        + L.t(' — وكل واحد مكتوب فوقه إيه اللي مش مطابق:', ' — each labelled with what it does not match:')
-        + '<div class="altlist">' + alts.join('') + '</div></div>';
+      if (o.beds) {
+        var byB = base.filter(function (u) { return u.beds && u.beds >= o.beds; }).sort(byPrice)[0];
+        if (byB) alts.push(altCard(byB,
+          L.t(bedWord(o.beds) + ' · بس فوق السعر', bedWord(o.beds) + ' · but over budget'),
+          L.t('السعر ' + priceTxt(byB) + (o.max ? '، يعني فوق ' + milTxt(o.max) + ' مليون' : '') + '. الغرف اللي طلبتها موجودة، السعر لأ.',
+            'Priced ' + priceTxt(byB) + (o.max ? ', over ' + milTxt(o.max) + 'M' : '') + '. Your bedrooms are there, your price is not.')));
+      }
+      if (o.max) {
+        var byP = base.filter(function (u) { return u.price <= o.max; }).sort(byPrice)[0];
+        if (byP) alts.push(altCard(byP,
+          L.t('تحت ' + milTxt(o.max) + ' مليون · بس ' + (byP.beds ? bedWord(byP.beds) : 'عدد الغرف مش مسجل'),
+            'Under ' + milTxt(o.max) + 'M · but ' + (byP.beds ? bedWord(byP.beds) : 'no room count recorded')),
+          L.t('السعر داخل الحد، بس ' + (byP.beds ? 'فيها ' + bedWord(byP.beds) + (o.beds ? ' مش ' + bedWord(o.beds) : '') : 'عدد الغرف مش مسجل عندنا فمش أقدر أأكد الغرف') + '.',
+            'The price fits, but it ' + (byP.beds ? 'has ' + bedWord(byP.beds) + (o.beds ? ', not ' + bedWord(o.beds) : '') : 'has no recorded room count, so I cannot confirm the bedrooms') + '.')));
+      }
+      if (alts.length) {
+        out += '<div class="bub bot"><b>' + L.t('أقرب بديل', 'Nearest alternatives') + '</b>'
+          + L.t(' — وكل واحد مكتوب فوقه إيه اللي مش مطابق:', ' — each labelled with what it does not match:')
+          + '<div class="altlist">' + alts.join('') + '</div></div>';
+      }
     }
     if (noBeds) {
-      out += '<div class="bub bot note">' + L.t('ملاحظة: ' + noBeds + ' وحدة من ' + base.length + ' في ' + areaName + ' من غير عدد غرف مسجّل، فمش دخلت في الفلتر ده.',
-        'Note: ' + noBeds + ' of the ' + base.length + ' units in ' + areaName + ' have no room count recorded, so they were left out of this filter.') + '</div>';
+      out += '<div class="bub bot note">' + L.t('ملاحظة: ' + noBeds + ' وحدة من ' + base.length + (o.area ? ' في ' + areaAr(o.area) : '') + ' من غير عدد غرف مسجّل، فمش دخلت في الفلتر ده.',
+        'Note: ' + noBeds + ' of the ' + base.length + ' units' + (o.area ? ' in ' + areaAr(o.area) : '') + ' have no room count recorded, so they were left out of this filter.') + '</div>';
     }
-    out += '<div class="bub bot">' + L.t('تحب أوسّع السعر أو أقلل عدد الغرف؟', 'Want me to raise the budget or lower the bedrooms?') + '</div>';
-    $('#thread').innerHTML = out;
+    out += '<div class="bub bot">' + (o.beds && o.max
+      ? L.t('تحب أوسّع السعر أو أقلل عدد الغرف؟', 'Want me to raise the budget or lower the bedrooms?')
+      : L.t('تحب أوسّع البحث؟', 'Want me to widen the search?')) + '</div>';
+    return out;
+  }
+
+  function assistantScreen() {
+    var p = q();
+    var asked = p.get('ask');
+    var o = asked ? parseAsk(asked) : { area: p.get('area') || 'newcairo', deal: p.get('deal') || 'sale',
+      beds: Number(p.get('beds')) || 3, max: Number(p.get('max')) || 7000000, ok: true, dealSet: true };
+    if (!o.deal) o.deal = 'sale';
+
+    function intro() {
+      return '<div class="bub bot">' + L.t('مساء الخير. أنا مساعد ريتيك. أقدر أدور لك على وحدة، أقولك الأسعار في منطقة، أو أوصلك بفريق R-TECH.',
+        'Evening. I am the R-TECH assistant. I can search for a unit, tell you prices in an area, or connect you to the R-TECH team.') + '</div>';
+    }
+    function question(o) { return '<div class="bub me">' + esc(asked || askSentence(o)) + '</div>'; }
+    $('#thread').innerHTML = intro() + question(o) + (o.ok ? answerHtml(o) : notUnderstood());
+
+    function notUnderstood() {
+      return '<div class="bub bot"><b>' + L.t('مفيش مطابقة', 'No match') + '</b>'
+        + L.t(' — مش فهمت الطلب ده. قوللي الغرف والمنطقة والسعر، مثلاً: «3 غرف في القاهرة الجديدة لحد 7 مليون».',
+          ' — I could not read that request. Say the bedrooms, the area and the price, for example: “3 bedrooms in New Cairo up to 7M”.') + '</div>';
+    }
+
+    /* the mic: speech to text, then the same parser and the same answer screen */
+    bindVoice($('#chatMic'), $('#chatText'), function (t) {
+      $('#chatText').value = '';
+      var o2 = parseAsk(t);
+      if (!o2.deal) o2.deal = 'sale';
+      $('#thread').insertAdjacentHTML('beforeend', '<div class="bub me">' + esc(t) + '</div>');
+      $('#thread').insertAdjacentHTML('beforeend', o2.ok ? answerHtml(o2) : notUnderstood());
+      window.scrollTo(0, document.body.scrollHeight);
+    }, $('#vNote'));
 
     var form = $('#chatForm');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = $('#chatText').value.trim();
       if (!v) return;
-      $('#thread').insertAdjacentHTML('beforeend', '<div class="bub me">' + v.replace(/[<>&]/g, '') + '</div>');
+      $('#thread').insertAdjacentHTML('beforeend', '<div class="bub me">' + esc(v) + '</div>');
       $('#chatText').value = '';
       $('#thread').insertAdjacentHTML('beforeend',
         '<div class="bub bot">ده عرض للشكل في الديمو. المساعد الحقيقي لسه مش متوصل — بنجهزه على نفس البيانات.</div>');
