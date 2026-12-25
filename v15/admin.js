@@ -272,7 +272,6 @@
       + '<div class="st"><b>' + S.leads.filter(function (l) { return !l.owner; }).length + '</b><span>مش متعيّن</span></div>'
       + '<div class="st"><b>' + S.leads.filter(function (l) { return l.state === 'معاينة'; }).length + '</b><span>معاينات</span></div>'
       + '</div>'
-      + '<div class="adm-sec"><div><span class="en">LEADS</span><h2>الليدز</h2></div></div>'
       + '<div class="panel adm-list">' + (rows || '<p class="mut adm-p">مفيش ليدز.</p>') + '</div>'
       + '<p class="legal adm-legal">كل ليد بيبدأ من واتساب R-TECH وهو شايل كود الوحدة، ومحدش بيشوف رقم حد. الحقيقي محتاج Supabase: جدول ليدز + عمود مسؤول + ربط بكود الوحدة.</p>';
   }
@@ -294,7 +293,6 @@
       return '<div class="lrow adm-logrow"><div><h4>' + esc(l.what) + '</h4><p>' + esc(l.who) + ' · ' + esc(l.at) + '</p></div></div>';
     }).join('');
     return tabsHtml('activity')
-      + '<div class="adm-sec"><div><span class="en">ACTIVITY</span><h2>سجل النشاط</h2></div></div>'
       + '<div class="panel adm-list">' + (rows || '<p class="mut adm-p">مفيش نشاط لسه.</p>') + '</div>'
       + '<p class="legal adm-legal">السجل ده محفوظ في المتصفح. الحقيقي محتاج Supabase: جدول تدقيق append-only، ومحدش يقدر يعدّل فيه ولا يمسح.</p>';
   }

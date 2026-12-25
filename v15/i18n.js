@@ -256,7 +256,11 @@
 
   function boot() {
     /* admin screens are Arabic-first for now: no switch, no English pass */
-    if (document.body.hasAttribute('data-no-lang')) { lang = 'ar'; setAttrs(); return; }
+    if (document.body.hasAttribute('data-no-lang')) {
+      /* admin screens are Arabic-only: no switch, no observer, and the Arabic pass
+         undoes anything app.js painted in English before this ran. */
+      lang = 'ar'; setAttrs(); apply(document.body); applyTitle(); return;
+    }
     mountSwitch();
     paint();
     var mo = new MutationObserver(function () {
