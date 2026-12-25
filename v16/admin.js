@@ -31,7 +31,9 @@
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     var d = JSON.parse(JSON.stringify(seed));
-    if (!s || typeof s !== 'object') return d;
+    /* a first visit starts from the seed and then fills the lists below, exactly
+       like a stored state does — returning the bare seed left the queue null */
+    if (!s || typeof s !== 'object') s = d;
     ['members', 'queue', 'leads', 'log', 'presence'].forEach(function (k) { if (!s[k]) s[k] = d[k]; });
     if (!s.queue) s.queue = U.slice(0, 5).map(function (u, i) {
       return { code: u.code, by: ['كريم', 'منة', 'كريم', 'سارة', 'يوسف'][i], at: ['اليوم ١:٣٠', 'اليوم ١:٠٥', 'أمس ٦:٤٠', 'أمس ٤:١٥', 'أمس ١١:٠٠'][i], state: 'review' };
@@ -169,7 +171,7 @@
   function tabsFor() {
     var t = ADMIN_TABS.slice();
     if (S.me && S.me.role === 'owner') {
-      t = [{ id: 'queue', ar: 'قائمة الوحدات', href: 'queue.html' },
+      t = [{ id: 'queue', ar: 'قائمة الوحدات', href: 'owner.html' },
            { id: 'dash', ar: 'نظرة عامة', href: 'dash.html' }]
         .concat(ADMIN_TABS.filter(function (x) { return x.id !== 'queue'; }));
     }
@@ -330,6 +332,7 @@
       S.me = { id: m.id, name: m.name, email: m.email, role: m.role, phone: m.phone || '' };
       save(S); beat();
       log(first ? 'دخل أول مرة وفعّل حسابه' : 'دخل على لوحة الفريق');
+      if (forceLogin) { location.href = m.role === 'owner' ? 'owner.html' : (ROLE[m.role].sees.indexOf('queue') > -1 ? 'queue.html' : 'activity.html'); return; }
       /* the platform owner lands on his own overview, the team lands on its own screen */
       if (m.role === 'owner' && area !== 'queue' && area !== 'dash') { location.href = 'queue.html'; return; }
       location.reload();
@@ -564,6 +567,9 @@
       + sec('', 'مستنية مراجعة')
       + '<div class="panel adm-list">' + (review.length ? review.map(function (q) { return queueCard(q, false); }).join('') : '<p class="adm-p">مفيش حاجة مستنية.</p>') + '</div>'
       + (done.length ? sec('', 'اتعتمدت') + '<div class="panel adm-list">' + done.map(function (q) { return queueCard(q, true); }).join('') + '</div>' : '')
+      + (S.me && S.me.role === 'owner'
+        ? '<p class="legal adm-legal"><a href="login.html" style="color:var(--gold);text-decoration:none">دخول الفريق</a> · شاشة دخول الفريق زي ما هي، للعرض</p>'
+        : '')
       + '<p class="legal adm-legal">الاعتماد هنا بيغيّر حالة في المتصفح بس. الحقيقي محتاج Supabase: جدول وحدات + عمود حالة + سجل مين اعتمد وامتى، وسياسة RLS تمنع غير المالك والأدمن من الاعتماد.</p>');
   }
   function wireQueue() {
@@ -781,7 +787,7 @@
 
       + sec('', 'كل التابات')
       + '<div class="panel adm-list adm-entries">'
-      + entry('queue.html', 'home', 'قائمة الوحدات', n(review.length) === 'مفيش' ? 'مفيش حاجة مستنية' : review.length + ' مستنية مراجعة')
+      + entry('owner.html', 'home', 'قائمة الوحدات', n(review.length) === 'مفيش' ? 'مفيش حاجة مستنية' : review.length + ' مستنية مراجعة')
       + entry('admin.html', 'user', 'الأعضاء والصلاحيات', active + ' عضو · ' + (invites ? invites + ' دعوة معلّقة' : 'مفيش دعوات معلّقة'))
       + entry('leads.html', 'msg', 'الليدز', leads.length ? leads.length + ' ليد' : 'مفيش ليدز')
       + entry('activity.html', 'cal', 'سجل النشاط', 'آخر اللي حصل على المنصة')
@@ -800,6 +806,9 @@
       + '</div>'
       + (done.length ? sec('', 'اتعتمدت')
         + '<div class="panel adm-list">' + done.map(function (q) { return queueCard(q, true); }).join('') + '</div>' : '')
+      + (S.me && S.me.role === 'owner'
+        ? '<p class="legal adm-legal"><a href="login.html" style="color:var(--gold);text-decoration:none">دخول الفريق</a> · شاشة دخول الفريق زي ما هي، للعرض</p>'
+        : '')
       + '<p class="legal adm-legal">الاعتماد هنا بيغيّر حالة في المتصفح بس. الحقيقي محتاج Supabase: جدول وحدات + عمود حالة + سجل مين اعتمد وامتى.</p>');
   }
   function wireOwner() {
@@ -822,6 +831,21 @@
   if (!box || !render) return;
 
   var bar = document.querySelector('.tabbar');
+  /* the team login also has its own page, so the owner can show that flow
+     without being signed out of his own */
+  var forceLogin = document.body.getAttribute('data-force-login') === '1';
+  if (forceLogin) S.me = null;
+  /* the owner's entry page is his template, not a login: in the demo he arrives
+     already signed in as the owner. The team side keeps its sign-in. */
+  if (!S.me && document.body.getAttribute('data-owner-entry') === '1') {
+    var own = S.members.filter(function (m) { return m.role === 'owner' && m.state !== 'revoked'; })[0];
+    if (own) {
+      S.me = { id: own.id, name: own.name, email: own.email, role: own.role, phone: own.phone || '' };
+      save(S);
+      var once = 'rtech.owner.entered';
+      try { if (!sessionStorage.getItem(once)) { sessionStorage.setItem(once, '1'); log('دخل على لوحة الفريق'); } } catch (e) {}
+    }
+  }
   if (!S.me) {
     if (bar) bar.hidden = true;
     box.innerHTML = hero('login') + loginPage();
