@@ -385,6 +385,10 @@
       + (u.district ? '<div><span>الحي · District</span><b dir="ltr">' + u.district + '</b></div>' : '')
       + '</div>'
       + '<div class="feesline">' + L.t('الرسوم: ', 'Fees: ') + fee + L.t(' · مفيش دفع على الموقع', ' · no payment on the site') + '</div>'
+      + '<a class="fin-block" href="finishing.html">'
+      + '<b>' + L.t('تشطيب أو صيانة الوحدة دي؟', 'Finishing or maintenance for this unit?') + '</b>'
+      + '<span>' + L.t('تنفيذ بإشراف R-TECH، بعقود وتقسيط موثّق قبل بدء العمل', 'Delivered under R-TECH supervision, with contracts and a documented instalment plan before work starts') + '</span>'
+      + '<em>' + L.t('اعرف أكتر', 'Learn more') + I.chevL + '</em></a>'
       + '</div></div>'
       + '</div>'
       + '<div class="pad">'

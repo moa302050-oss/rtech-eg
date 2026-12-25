@@ -994,3 +994,31 @@ body.rs-open{overflow:hidden}
 .vnote{min-height:15px;margin:6px 16px 0;font-size:10.5px;line-height:1.6;color:var(--mut2);text-align:center}
 .vnote[data-kind="err"]{color:var(--warn)}
 .chatin .micbtn{flex:0 0 34px;width:34px;height:34px}
+
+/* v16 — finishing and maintenance: one service page, one contact route, no prices */
+.fin-ic{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;
+  background:rgba(216,169,74,.12);border:1px solid rgba(216,169,74,.3);color:var(--gold2)}
+.fin-ic svg{width:20px;height:20px}
+.fin-hero{display:block;text-align:center;padding:20px 16px}
+.fin-hero .fin-ic{margin:0 auto 10px}
+.fin-hero b{display:block;font-family:var(--fd);font-size:15px;font-weight:600;line-height:1.6}
+.fin-hero p{margin:8px 0 0;font-size:12px;line-height:1.8;color:var(--gold2)}
+.fin-body{padding:14px 4px 4px}
+.fin-body p{margin:0 0 11px;font-size:12.5px;line-height:1.85;color:var(--mut)}
+.fin-cta{margin-block-start:6px}
+.fin-card{display:flex;align-items:center;gap:11px;padding:13px;border-radius:16px;
+  background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid rgba(216,169,74,.26)}
+.fin-card .ft{min-width:0;flex:1}
+.fin-card b{display:block;font-family:var(--fd);font-size:13px;font-weight:600}
+.fin-card i{display:block;font-style:normal;font-size:10.5px;line-height:1.7;color:var(--mut2);margin-block-start:3px}
+.fin-card .chev{color:var(--gold2);flex:0 0 14px}
+.fin-card .chev svg{width:14px;height:14px}
+.fin-block{display:block;margin-block-start:10px;padding:13px;border-radius:14px;
+  background:rgba(216,169,74,.07);border:1px solid rgba(216,169,74,.26)}
+.fin-block b{display:block;font-family:var(--fd);font-size:12.5px;font-weight:600}
+.fin-block span{display:block;font-size:10.5px;line-height:1.7;color:var(--mut);margin-block-start:4px}
+.fin-block em{display:inline-flex;align-items:center;gap:5px;margin-block-start:8px;font-style:normal;font-size:11px;color:var(--gold2)}
+.fin-block em svg{width:12px;height:12px}
+.fin-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.fin-cta .wai{display:grid;place-items:center}
+.fin-cta .wai svg{width:17px;height:17px}
