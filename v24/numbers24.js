@@ -188,7 +188,8 @@ window.RT_MONEY = (function () {
         + '<span class="n24-cl">عمولة متوقعة</span></span>'
         + '<b class="n24-cv is-gold' + sizeClass(T.expected) + '"><span data-n24num="' + T.expected + '">'
         + num(T.expected) + '</span><small>ج.م</small></b>'
-        + '<span class="n24-cd">' + DATA.ledger.length + ' صفقات · ' + num(T.collected) + ' اتحصّل</span>'
+        + '<span class="n24-cd n24-cd2">' + DATA.ledger.length + ' صفقات في الكشف</span>'
+        + '<span class="n24-cd">اتحصّل ' + num(T.collected) + '</span>'
         + '<span class="n24-ck">كشف العمولة</span></a>';
     }
     return html;
