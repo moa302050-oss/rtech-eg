@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الفلاتر · ريتيك</title>
+<meta name="description" content="فلتر الوحدات بالنوع والسعر والغرف والمنطقة.">
+<meta name="theme-color" content="#07101D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D8A94A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%2307101D' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css?v=19">
+<link rel="stylesheet" href="app.css">
+<script src="i18n.js"></script>
+</head>
+<body data-page="filters">
+<div class="app">
+  <header class="topbar">
+    <a class="icon-btn" href="map.html" aria-label="رجوع" data-icon="chevL"></a><a class="brand" href="index.html" data-logo data-h="24" aria-label="ريتيك — الرئيسية"></a>
+    <span class="sp"></span><nav class="topnav" aria-label="أقسام"><a href="map.html">الوحدات</a><a href="map.html?deal=rent">إيجار</a><a href="filters.html">الفلاتر</a><a href="assistant.html">المساعد</a><a href="add.html">أضف عقارك</a></nav>
+    <a class="icon-btn" href="notifications.html" aria-label="تنبيهات" data-icon="bell"></a>
+  </header>
+  <div class="pad page">
+    <div class="sec-h"><div><span class="en">FILTERS</span><h2>الفلاتر</h2></div><a href="map.html">إغلاق</a></div>
+    <div class="fgrid" id="typeGrid"></div>
+    <div class="seg" id="fDeal" style="margin-block-start:14px">
+      <button type="button" data-deal="sale" aria-pressed="true">بيع <i>Sale</i></button>
+      <button type="button" data-deal="rent" aria-pressed="false">إيجار <i>Rent</i></button>
+    </div>
+    <div class="sec-h" style="margin-block-start:16px"><div><span class="en">PRICE</span><h2>السعر</h2></div></div>
+    <div class="range2">
+      <div class="field"><label for="pMin">السعر من</label><select id="pMin"><option value="">أي سعر</option><option value="3000000">3 مليون</option><option value="6000000">6 مليون</option><option value="10000000">10 مليون</option><option value="20000000">20 مليون</option></select></div>
+      <div class="field"><label for="pMax">السعر لحد</label><select id="pMax"><option value="">أي سعر</option><option value="3000000">3 مليون</option><option value="6000000">6 مليون</option><option value="10000000">10 مليون</option><option value="20000000">20 مليون</option></select></div>
+    </div>
+    <div class="sec-h" style="margin-block-start:16px"><div><span class="en">BEDS</span><h2>الغرف</h2></div></div>
+    <div class="chips" id="fBeds">
+      <button class="chip" type="button" data-beds="any" aria-pressed="true">أي عدد</button>
+      <button class="chip" type="button" data-beds="1" aria-pressed="false">1+</button>
+      <button class="chip" type="button" data-beds="2" aria-pressed="false">2+</button>
+      <button class="chip" type="button" data-beds="3" aria-pressed="false">3+</button>
+      <button class="chip" type="button" data-beds="4" aria-pressed="false">4+</button>
+    </div>
+    <div class="sec-h" style="margin-block-start:16px"><div><span class="en">LOCATION</span><h2>المنطقة</h2></div></div>
+    <div class="field"><label for="fLoc">المنطقة</label><select id="fLoc"></select><span class="chev" data-icon="chevD" data-size="12"></span></div>
+    <div class="cta-dock"><button class="btn-gold btn-block" id="applyFilters">طبّق الفلاتر <i>Apply</i></button></div>
+  </div>
+  <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
+</div>
+<script src="../demo/data.js"></script>
+<script src="icons.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

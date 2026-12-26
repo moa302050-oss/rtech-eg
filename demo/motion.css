@@ -1,0 +1,115 @@
+/* R-TECH demo — motion layer.
+   Vocabulary taken from the references Mohamed sent: Motion Sites + 60FPS
+   (entrance reveals, card scale/morph, swipe interactions, page transitions).
+   Rules: transform and opacity only, nothing animates layout, everything
+   switches off under prefers-reduced-motion. */
+
+:root{
+  --mo-fast:150ms;
+  --mo-base:280ms;
+  --mo-slow:560ms;
+  --mo-out:cubic-bezier(.22,.61,.36,1);
+  --mo-inout:cubic-bezier(.65,.05,.36,1);
+}
+
+/* ---------- page to page (Chrome cross-document view transitions) ---------- */
+@media (prefers-reduced-motion: no-preference){
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root){
+    animation: mo-page-out 200ms var(--mo-inout) both;
+  }
+  ::view-transition-new(root){
+    animation: mo-page-in 300ms var(--mo-out) both;
+  }
+  /* the card image grows into the unit hero */
+  ::view-transition-group(*){animation-duration:420ms;animation-timing-function:var(--mo-out)}
+}
+@keyframes mo-page-out{ to{opacity:0;transform:translateY(-6px)} }
+@keyframes mo-page-in{ from{opacity:0;transform:translateY(8px)} }
+
+/* ---------- hero ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .mo-hero .hero-img{
+    animation: mo-hero-img 1400ms var(--mo-out) both;
+    will-change: transform;
+  }
+  .mo-hero .kicker,
+  .mo-hero h1,
+  .mo-hero .lead,
+  .mo-hero .tagline{
+    opacity:0;
+    animation: mo-rise 640ms var(--mo-out) both;
+  }
+  .mo-hero .kicker{animation-delay:90ms}
+  .mo-hero h1{animation-delay:170ms}
+  .mo-hero .lead{animation-delay:270ms}
+  .mo-hero .tagline{animation-delay:350ms}
+  .mo-hero .searchwrap,
+  .mo-hero .sbox{animation: mo-rise 620ms var(--mo-out) 430ms both}
+}
+@keyframes mo-hero-img{ from{transform:scale(1.12)} to{transform:scale(1.02)} }
+@keyframes mo-rise{ to{opacity:1;transform:none} }
+
+/* ---------- scroll reveal ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .mo-rv{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 520ms var(--mo-out), transform 520ms var(--mo-out);
+  }
+  .mo-rv.mo-in{opacity:1;transform:none}
+}
+
+/* ---------- cards ---------- */
+.mo-card{
+  transition:transform 220ms var(--mo-out), box-shadow 220ms var(--mo-out);
+  contain:paint;
+}
+@media (hover:hover){
+  .mo-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -26px rgba(10,21,38,.55)}
+}
+.mo-card:active{transform:scale(.995)}
+
+/* filter re-layout: cards glide to their new place */
+.mo-flip{transition:transform 380ms var(--mo-inout);will-change:transform}
+.mo-enter{animation:mo-card-in 340ms var(--mo-out) both}
+@keyframes mo-card-in{ from{opacity:0;transform:translateY(10px) scale(.99)} }
+
+/* ---------- gallery ---------- */
+.gal .main img{
+  transition:opacity 240ms var(--mo-out), transform 420ms var(--mo-out);
+  backface-visibility:hidden;
+}
+.gal .main img.mo-swap{opacity:0;transform:scale(1.04)}
+.gal .thumbs button{transition:transform 220ms var(--mo-out), opacity 200ms var(--mo-out)}
+.gal .thumbs button[aria-pressed="true"]{transform:translateY(-1px)}
+
+/* ---------- controls ---------- */
+.btn,.chip,.ibtn,.tabs button,.wsteps button{
+  transition:transform 140ms var(--mo-out), background-color 160ms var(--mo-out),
+             border-color 160ms var(--mo-out), color 160ms var(--mo-out);
+}
+.btn:active,.chip:active,.ibtn:active{transform:scale(.97)}
+
+/* filter chips row appearing */
+#activeFilters{transition:opacity 200ms var(--mo-out), transform 220ms var(--mo-out)}
+#activeFilters[hidden]{display:none}
+#activeFilters.mo-chips{animation:mo-chips 260ms var(--mo-out) both}
+@keyframes mo-chips{from{opacity:0;transform:translateY(-6px)}}
+
+/* toast */
+#toast{transition:opacity 200ms var(--mo-out), transform 240ms var(--mo-out)}
+
+/* the compare tray slides */
+.ctray{transition:transform 280ms var(--mo-out), opacity 200ms var(--mo-out)}
+
+/* ---------- nothing moves if the person asked for that ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .mo-rv{opacity:1 !important;transform:none !important}
+}

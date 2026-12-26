@@ -1,0 +1,116 @@
+{
+  "name": "R-TECH 04 — طلبات تعديل السعر/الوصف/الإيقاف تتحول مهمة داخلية",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "rtech/owner-edit",
+        "httpMethod": "POST",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "e1",
+      "name": "Webhook — طلب تعديل من المالك",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "rtech-owner-edit"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst b = $json.body ?? $json;\nconst kinds = ['price','description','pause','resume','media'];\nif (!kinds.includes(b.kind) || !b.property_code) return [{ json: { ok:false, code:'bad_request' } }];\n// التعديل مش بيتنفذ هنا. بيتحول مهمة داخلية لحد ما موظف يراجعها.\nreturn [{ json: { ok:true, property_code:String(b.property_code), kind:b.kind,\n  requested_value:String(b.value || '').slice(0,500), owner_note:String(b.note || '').slice(0,500),\n  idempotency_key:String(b.idempotency_key || '') } }];\n"
+      },
+      "id": "e2",
+      "name": "تصنيف الطلب",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into audit_logs (actor_role, actor_label, action, entity, entity_ref, detail)\nvalues ('owner','owner_portal','edit_request','property','{{$json[\"property_code\"]}}',\n        jsonb_build_object('kind','{{$json[\"kind\"]}}','requested_value','{{$json[\"requested_value\"].replace(/'/g,\"''\")}}','state','queued'))\non conflict do nothing\nreturning id",
+        "options": {}
+      },
+      "id": "e3",
+      "name": "Supabase — مهمة داخلية",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.WHATSAPP_API_URL}}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"messaging_product\":\"whatsapp\",\"to\":\"{{$env.INTAKE_TEAM_NUMBER}}\",\"type\":\"text\",\"text\":{\"body\":\"مهمة داخلية: تعديل {{$json[\"kind\"]}} على {{$json[\"property_code\"]}}. محتاجة مراجعة موظف.\"}}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "e4",
+      "name": "إشعار الفريق بمهمة جديدة",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        660,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — طلب تعديل من المالك": {
+      "main": [
+        [
+          {
+            "node": "تصنيف الطلب",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تصنيف الطلب": {
+      "main": [
+        [
+          {
+            "node": "Supabase — مهمة داخلية",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — مهمة داخلية": {
+      "main": [
+        [
+          {
+            "node": "إشعار الفريق بمهمة جديدة",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "description": "القسم ١٢: طلبات تعديل السعر/الوصف/الإيقاف تُحوَّل لمهمة داخلية، مش تنفيذ تلقائي. كل طلب بيتسجل في audit_logs بحالة queued."
+  }
+}

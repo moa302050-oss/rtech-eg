@@ -1,0 +1,226 @@
+{
+  "name": "R-TECH 03 — مراجعة بشرية وتحديث حالة (اعتماد / استكمال / رفض مسبب)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "rtech/review",
+        "httpMethod": "POST",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "m1",
+      "name": "Webhook — قرار من شاشة التشغيل",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "rtech-review"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst b = $json.body ?? $json;\nconst allowed = ['review','need_more','approved','rejected','published','paused'];\nif (!b.reference || !allowed.includes(b.state)) {\n  return [{ json: { ok:false, code:'bad_request' } }];\n}\nif (b.state === 'rejected' && !String(b.reason || '').trim()) {\n  return [{ json: { ok:false, code:'reason_required' } }];\n}\nreturn [{ json: {\n  ok:true, reference:String(b.reference), state:b.state,\n  reason:String(b.reason || '').slice(0,500),\n  actor:String(b.actor || 'intake_team').slice(0,80),\n  idempotency_key: String(b.idempotency_key || '')\n} }];\n"
+      },
+      "id": "m2",
+      "name": "تحقق القرار",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"ok\"]}}",
+              "value2": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m3",
+      "name": "IF — قرار صالح؟",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with upd as (\n  update search_requests\n     set status = '{{$json[\"state\"]}}'::search_request_status,\n         updated_at = now()\n   where reference = '{{$json[\"reference\"]}}'\n     and status <> '{{$json[\"state\"]}}'::search_request_status\n  returning id, reference, status\n), hist as (\n  insert into search_request_status_history (search_request_id, from_state, to_state, actor, reason)\n  select u.id, null, u.status, '{{$json[\"actor\"]}}', nullif('{{$json[\"reason\"].replace(/'/g,\"''\")}}','')\n  from upd u\n  returning 1\n)\nselect reference, status from upd",
+        "options": {}
+      },
+      "id": "m4",
+      "name": "Supabase — تحديث الحالة + التاريخ",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [
+        660,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// كل تحديث حالة يوصل للمالك. مفيش أي بيانات عميل في الرسالة.\nconst r = $json;\nconst map = {\n  review:'طلبك تحت المراجعة عندنا.',\n  need_more:'محتاجين منك بيانات ناقصة قبل النشر. هنبعتلك التفاصيل.',\n  approved:'تمت الموافقة على النشر. الوحدة هتظهر بعد المراجعة الأخيرة.',\n  rejected:'الطلب اترفض. السبب مكتوب في الرسالة اللي جاية.',\n  published:'الوحدة بقت منشورة ومتاحة للناس.',\n  paused:'الوحدة اتوقفت مؤقتًا. تقدر تطلب رجوعها في أي وقت.'\n};\nreturn [{ json: {\n  reference:r.reference, state:r.state,\n  text: (map[r.state] || 'تم تحديث حالة طلبك.') + (r.reason ? '\\nالسبب: ' + r.reason : '')\n} }];\n"
+      },
+      "id": "m5",
+      "name": "نص الرسالة للمالك",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.WHATSAPP_API_URL}}/messages",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"messaging_product\":\"whatsapp\",\"to\":\"{{$('Supabase — تحديث الحالة + التاريخ').item.json.owner_phone}}\",\"type\":\"text\",\"text\":{\"body\":\"{{$json[\"text\"]}}\"}}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "m6",
+      "name": "واتساب — تحديث للمالك",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into audit_logs (actor_role, actor_label, action, entity, entity_ref, detail)\nvalues ('staff','{{$json[\"actor\"]}}','status_update','search_request','{{$json[\"reference\"]}}',\n        jsonb_build_object('to_state','{{$json[\"state\"]}}','reason','{{$json[\"reason\"].replace(/'/g,\"''\")}}'))",
+        "options": {}
+      },
+      "id": "m7",
+      "name": "سجل تدقيق",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "error",
+              "value": "={{$json[\"code\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m8",
+      "name": "رفض — طلب غير صالح",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        660,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook — قرار من شاشة التشغيل": {
+      "main": [
+        [
+          {
+            "node": "تحقق القرار",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "تحقق القرار": {
+      "main": [
+        [
+          {
+            "node": "IF — قرار صالح؟",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF — قرار صالح؟": {
+      "main": [
+        [
+          {
+            "node": "Supabase — تحديث الحالة + التاريخ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "رفض — طلب غير صالح",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase — تحديث الحالة + التاريخ": {
+      "main": [
+        [
+          {
+            "node": "نص الرسالة للمالك",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "نص الرسالة للمالك": {
+      "main": [
+        [
+          {
+            "node": "واتساب — تحديث للمالك",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "واتساب — تحديث للمالك": {
+      "main": [
+        [
+          {
+            "node": "سجل تدقيق",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "description": "القسم ١٢: مراجعة بشرية وتحديث الحالة. الرفض بيحتاج سبب إلزامي. كل تغيير حالة بيكتب صف تاريخ (الفاعل، الوقت، السبب) وبيرسل رسالة للمالك من غير أي بيانات عميل، وبيدخل سجل التدقيق."
+  }
+}

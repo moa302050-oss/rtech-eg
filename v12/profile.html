@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حسابي · ريتيك</title>
+<meta name="description" content="بياناتك، وحداتك، والمحفوظات.">
+<meta name="theme-color" content="#07101D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D8A94A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%2307101D' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="profile">
+<div class="app">
+  <header class="topbar">
+    <a class="icon-btn" href="index.html" aria-label="رجوع" data-icon="chevL"></a><a class="brand" href="index.html" data-logo data-h="24" aria-label="ريتيك — الرئيسية"></a>
+    <span class="sp"></span><nav class="topnav" aria-label="أقسام"><a href="map.html">الوحدات</a><a href="map.html?deal=rent">إيجار</a><a href="filters.html">الفلاتر</a><a href="assistant.html">المساعد</a><a href="add.html">أضف عقارك</a></nav>
+    <a class="icon-btn" href="dashboard.html" aria-label="تنبيهات" data-icon="bell"></a>
+  </header>
+  <div class="pad">
+    <div class="profile-grid">
+    <div>
+    <div class="phead">
+      <div class="avatar">م</div>
+      <b>محمد أحمد</b>
+      <span dir="ltr">+20 109 269 4195</span>
+    </div>
+    <div class="panel">
+      <a class="row" href="dashboard.html"><span data-icon="home" data-size="18"></span><b>وحداتي<em class="sub" style="display:block;font-style:normal">My Properties</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <a class="row" href="saved.html"><span data-icon="heart" data-size="18"></span><b>المحفوظات<em class="sub" style="display:block;font-style:normal">Favorites</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <div class="row"><span data-icon="bell" data-size="18"></span><b>التنبيهات<em class="sub" style="display:block;font-style:normal">Notifications</em></b><button class="switch" id="notifSwitch" role="switch" aria-checked="true" aria-label="التنبيهات"></button></div>
+      <a class="row" href="#"><span data-icon="settings" data-size="18"></span><b>الإعدادات<em class="sub" style="display:block;font-style:normal">Settings</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <a class="row" href="#"><span data-icon="help" data-size="18"></span><b>المساعدة والدعم<em class="sub" style="display:block;font-style:normal">Help &amp; Support</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+      <a class="row" href="#"><span data-icon="info" data-size="18"></span><b>عن ريتيك<em class="sub" style="display:block;font-style:normal">About</em></b><span class="chev" data-icon="chevL" data-size="14"></span></a>
+    </div>
+    </div>
+    </div>
+    <p class="legal">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</p>
+  </div>
+  <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
+</div>
+<script src="../demo/data.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

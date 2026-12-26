@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المحفوظات | ريتيك</title>
+<meta name="description" content="الوحدات اللي حفظتها، البحوث المحفوظة، وسجل الوحدات اللي شوفتها.">
+<meta name="theme-color" content="#0A1526">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E0B44A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%230A1526' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v10.css">
+<link rel="stylesheet" href="v11.css">
+</head>
+<body data-page="saved">
+<a class="skip" href="#main">تخطّي إلى المحتوى</a>
+<header id="hdr"></header>
+<main id="main">
+  <div class="wrap">
+    <nav class="crumb" aria-label="مسار"><a href="index.html">الرئيسية</a>
+      <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg><span>المحفوظات</span></nav>
+    <div class="pagehead" style="padding-block-end:14px">
+      <h1>المحفوظات</h1>
+      <p>كل ده محفوظ على الجهاز ده. مفيش حساب ولا سيرفر لسه، فلو غيّرت الجهاز مش هتلاقيه.</p>
+    </div>
+    <div class="stabs" role="tablist" aria-label="أقسام المحفوظات">
+      <button type="button" data-stab="fav" aria-selected="true">المفضلة</button>
+      <button type="button" data-stab="search" aria-selected="false">بحوث محفوظة</button>
+      <button type="button" data-stab="seen" aria-selected="false">شوفتها</button>
+      <button class="btn ghost sm" type="button" id="clearSeen" style="margin-inline-start:auto">امسح السجل</button>
+    </div>
+    <div id="savedRoot"></div>
+  </div>
+</main>
+<footer id="ftr"></footer>
+<nav id="tabbar" aria-label="تنقل سريع"></nav>
+<script src="data.js"></script>
+<script src="v10.js"></script>
+<script src="v11.js"></script>
+</body>
+</html>

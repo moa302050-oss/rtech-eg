@@ -1,0 +1,5 @@
+#!/bin/sh
+# Keep .agents/skills in sync with .claude/skills before every commit.
+# Installed by `npm run prepare` (git config core.hooksPath .githooks).
+node scripts/sync-skills.mjs --quiet || exit 1
+git add -A .agents/skills
