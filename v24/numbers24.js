@@ -142,6 +142,11 @@ window.RT_MONEY = (function () {
     var l = num(v).length;
     return l >= 11 ? ' is-xl' : l >= 9 ? ' is-lg' : '';
   }
+  /* the three figures under the ring step down the same way the cards do */
+  function stepCls(v) {
+    var l = num(v || 0).length;
+    return l >= 11 ? ' class="is-s"' : l >= 9 ? ' class="is-m"' : '';
+  }
   function emptyCard(label, why) {
     return '<span class="n24-ch"><span class="n24-cl">' + label + '</span></span>'
       + '<b class="n24-cv is-empty">—</b><span class="n24-cd">' + why + '</span>';
@@ -259,9 +264,9 @@ window.RT_MONEY = (function () {
       + '<div class="n24-ringtx"><p>' + r.got + ' وحدة من ' + r.total
       + ' جابت ليد واحد على الأقل — يعني ' + r.p + '% من الوحدات بتحوّل مشاهدات لليد.</p></div></div>'
       + '<div class="n24-steps">'
-      + '<div><b>' + (p.views ? num(p.views) : '—') + '</b><span>مشاهدة</span></div><em>←</em>'
-      + '<div><b>' + (p.leads ? num(p.leads) : '—') + '</b><span>ليد</span></div><em>←</em>'
-      + '<div><b>' + (p.viewings ? num(p.viewings) : '—') + '</b><span>معاينة</span></div>'
+      + '<div><b' + stepCls(p.views) + '>' + (p.views ? num(p.views) : '—') + '</b><span>مشاهدة</span></div><em>←</em>'
+      + '<div><b' + stepCls(p.leads) + '>' + (p.leads ? num(p.leads) : '—') + '</b><span>ليد</span></div><em>←</em>'
+      + '<div><b' + stepCls(p.viewings) + '>' + (p.viewings ? num(p.viewings) : '—') + '</b><span>معاينة</span></div>'
       + '</div>';
   }
 
