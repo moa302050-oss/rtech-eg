@@ -378,7 +378,7 @@
     var opts = Object.keys(ROLE).map(function (k) {
       return '<option value="' + k + '"' + (m.role === k ? ' selected' : '') + '>' + ROLE[k].ar + '</option>';
     }).join('');
-    var phone = m.phone ? '<span dir="ltr">' + esc(m.phone) + '</span>' : '<span class="mut">مش متسجل</span>';
+    var phone = m.phone ? '<span dir="ltr">' + esc(m.phone) + '</span>' : '<span class="mut">مش مسجل</span>';
     return '<div class="panel adm-me">'
       + '<div class="adm-me-top">'
       + '<div class="adm-me-name"><b>' + esc(m.name) + '</b><span class="adm-me-role">' + meRole() + '</span></div>'
@@ -850,7 +850,7 @@
       + ratioRow('الوحدات الساحلية', coastal, total)
       + ratioRow('اعتماد الوحدات', done.length, done.length + review.length)
       + ratioRow('الليدز المتعيّنة', assigned, leads.length)
-      + '<p class="adm-ratio-s" style="margin-block-start:2px">مفيش نسبة مبيعات مقفولة: مفيش صفقة متسجلة في الديمو، فمكانها «مفيش» مش رقم.</p>'
+      + '<p class="adm-ratio-s" style="margin-block-start:2px">مفيش نسبة مبيعات مقفولة: مفيش صفقة مسجلة في الديمو، فمكانها «مفيش» مش رقم.</p>'
       + '</div>'
 
       /* who is on the team, by role */
