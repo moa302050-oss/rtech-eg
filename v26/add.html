@@ -7,7 +7,7 @@ nav{display:flex;gap:8px;margin:16px 0}button{font:inherit;min-height:48px;borde
 button[aria-pressed=true],.save{background:#D8A94A;color:#07101D;border-color:#D8A94A}button small{text-align:center;color:inherit}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 input,select{width:100%;min-height:44px;font:inherit;background:#0E1D33;color:inherit;border:1px solid #2B405C;border-radius:8px;padding:0 10px}
-h2,.save,#msg{grid-column:1/-1}h2{font-size:14px;margin:8px 0 0;color:#D8A94A}[hidden]{display:none}
+h2,.save,.msg{grid-column:1/-1}h2{font-size:14px;margin:8px 0 0;color:#D8A94A}[hidden]{display:none}
 .hint{font-size:10px;color:#9DB0C8;direction:rtl;text-align:right;margin-top:2px}
 </style></head><body><main>
 <h1>إضافة<small>ADD</small></h1><p id="banner"></p>
@@ -27,7 +27,7 @@ const inp=(n,ar,en,a='required')=>lab(ar,en,`<input name="${n}" ${a}>`);
 const sel=(n,ar,en,o)=>lab(ar,en,`<select name="${n}" required><option value="">اختار | Choose</option>${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`);
 const follow=(states,staff)=>`<h2>المتابعة<small>Follow-up</small></h2>`+sel('status','الحالة','State',states)+sel('responsible_id','المسؤول','Responsible',staff)+inp('next_step','الخطوة الجاية','Next step','required maxlength="120"')+
   lab('الميعاد','Due date',`<input name="next_step_due" placeholder="26/12/2026 18:00" inputmode="numeric" required><span class="hint">يوم/شهر/سنة والساعة · dd/mm/yyyy hh:mm</span>`);
-const end=(ar,en)=>`<button class="save" type="submit">${ar}<small>${en}</small></button><p id="msg" role="status"></p>`;
+const end=(ar,en,id)=>`<button class="save" type="submit">${ar}<small>${en}</small></button><p id="msg-${id}" class="msg" role="status"></p>`;
 const F={unit:document.getElementById('unit'),client:document.getElementById('client')};
 
 let SESSION=null, ROLE=null, STAFF=[['','من غير | None']];
@@ -47,8 +47,8 @@ document.getElementById('banner').innerHTML = SESSION
   ? `<small>محفوظ على القاعدة | Saving to the database</small>`
   : `<small>مفيش تسجيل دخول، مفيش حفظ · <a href="../v25/app.html">ادخل | Sign in</a> | Not signed in, nothing is saved</small>`;
 
-F.unit.innerHTML=sel('deal','بيع ولا إيجار','Deal',deals)+sel('area','المنطقة','Area',areas)+sel('sector','القطاع','Sector',sectors)+inp('unit_type','نوع الوحدة','Unit type')+inp('size_m2','المساحة م²','Size m²','type="number" min="1" step="0.01" required')+inp('price','السعر (الإيجار بالشهر)','Price (rent is monthly)','type="number" min="1" required')+inp('district','الحي','District','')+follow([['draft','مسودة | Draft'],['review','قيد المراجعة | In review']],STAFF)+end('احفظ الوحدة','Save unit');
-F.client.innerHTML=inp('full_name','الاسم','Name','required minlength="2" maxlength="120"')+inp('whatsapp_phone','واتساب','WhatsApp','type="tel" inputmode="tel" required placeholder="01012345678"')+sel('deal','شراء ولا إيجار','Buy or rent',[['sale','شراء | Buy'],['rent','إيجار | Rent']])+sel('area','المنطقة','Area',areas)+inp('budget_max','أقصى ميزانية','Max budget','type="number" min="0"')+sel('source','المصدر','Source',[['whatsapp','واتساب | WhatsApp'],['facebook','فيسبوك | Facebook'],['call','مكالمة | Call'],['referral','ترشيح | Referral']])+lab('الوحدة المطلوبة','Unit asked about',`<select name="property_id"><option value="">من غير | None</option></select>`)+follow([['received','جديد | New'],['contacting','تم التواصل | Contacted']],STAFF)+end('احفظ العميل','Save client');
+F.unit.innerHTML=sel('deal','بيع ولا إيجار','Deal',deals)+sel('area','المنطقة','Area',areas)+sel('sector','القطاع','Sector',sectors)+inp('unit_type','نوع الوحدة','Unit type')+inp('size_m2','المساحة م²','Size m²','type="number" min="1" step="0.01" required')+inp('price','السعر (الإيجار بالشهر)','Price (rent is monthly)','type="number" min="1" required')+inp('district','الحي','District','')+follow([['draft','مسودة | Draft'],['review','قيد المراجعة | In review']],STAFF)+end('احفظ الوحدة','Save unit','unit');
+F.client.innerHTML=inp('full_name','الاسم','Name','required minlength="2" maxlength="120"')+inp('whatsapp_phone','واتساب','WhatsApp','type="tel" inputmode="tel" required placeholder="01012345678"')+sel('deal','شراء ولا إيجار','Buy or rent',[['sale','شراء | Buy'],['rent','إيجار | Rent']])+sel('area','المنطقة','Area',areas)+inp('budget_max','أقصى ميزانية','Max budget','type="number" min="0"')+sel('source','المصدر','Source',[['whatsapp','واتساب | WhatsApp'],['facebook','فيسبوك | Facebook'],['call','مكالمة | Call'],['referral','ترشيح | Referral']])+lab('الوحدة المطلوبة','Unit asked about',`<select name="property_id"><option value="">من غير | None</option></select>`)+follow([['received','جديد | New'],['contacting','تم التواصل | Contacted']],STAFF)+end('احفظ العميل','Save client','client');
 
 const ddmm = s => {
   const m = String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2}))?$/);
@@ -61,7 +61,7 @@ for(const [kind,f] of Object.entries(F)){
   let key=crypto.randomUUID();
   f.onsubmit=async e=>{
     e.preventDefault();
-    const msg=f.querySelector('#msg'),btn=f.querySelector('.save');
+    const msg=f.querySelector('.msg'),btn=f.querySelector('.save');
     const r=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,String(v).trim()||null]));
     const bad=Object.entries(r).some(([k,v])=>!v&&f.elements[k]&&f.elements[k].required);
     if(bad){msg.textContent='كمّل الخانات المطلوبة | Fill the required fields';return}
