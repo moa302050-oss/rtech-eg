@@ -185,7 +185,7 @@
     panel.innerHTML = '';
     panel.appendChild(tree);
     panel.className = '';
-    var head = node('<p class="v21-evhead"><b>' + ar(logs.length) + '</b> حاجة خلصت · كلها متسجلة باسم صاحبها</p>');
+    var head = node('<p class="v21-evhead"><b>' + ar(logs.length) + '</b> حاجة خلصت · كلها مسجلة باسم صاحبها</p>');
     panel.parentNode.insertBefore(head, panel);
   }
 

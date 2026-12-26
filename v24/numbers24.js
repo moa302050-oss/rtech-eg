@@ -165,7 +165,7 @@ window.RT_MONEY = (function () {
     var p = period(kind), pv = kind === 'month' ? prevPeriod() : null, T = DATA.totals;
     var list = [
       { k: 'views', icon: I.eye, label: 'مشاهدات الوحدات', v: p.views, d: deltaLine(kind, p.views, pv && pv.views),
-        link: 'أكتر 5 وحدات اتشافت', why: 'مفيش مشاهدات متسجلة في الفترة دي' },
+        link: 'أكتر 5 وحدات اتشافت', why: 'مفيش مشاهدات مسجلة في الفترة دي' },
       { k: 'leads', icon: I.msg, label: 'ليدز جاهزة', v: p.leads, d: deltaLine(kind, p.leads, pv && pv.leads),
         link: '5 وحدات جابت ليدز', why: 'مفيش ليدز وصلت في الفترة دي' },
       { k: 'viewings', icon: I.cal, label: 'معاينات اتعملت', v: p.viewings, d: deltaLine(kind, p.viewings, pv && pv.viewings),
