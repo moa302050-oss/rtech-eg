@@ -3,6 +3,9 @@
 > **دليل تنظيم المنصة — المرجع الرسمي: [`docs/OPERATING-GUIDE.md`](docs/OPERATING-GUIDE.md)** — اقرأه قبل أي كود.  
 > **The official platform reference: [`docs/OPERATING-GUIDE.md`](docs/OPERATING-GUIDE.md)** — read it before any code.
 
+> **Engineering handover: [`docs/HANDOVER.md`](docs/HANDOVER.md)** — what exists, how to run it without secrets, the database contract, and how work comes back.  
+> **تسليم هندسي: [`docs/HANDOVER.md`](docs/HANDOVER.md)**
+
 
 # مهارات R-TECH
 
