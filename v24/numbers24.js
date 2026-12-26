@@ -255,6 +255,7 @@ window.RT_MONEY = (function () {
     if (!r.got) {
       return '<div class="n24-empty"><b>—</b><span>مفيش وحدة جابت ليد في الفترة دي، فمفيش نسبة تتحسب.</span></div>';
     }
+    var long3 = num(p.views).length >= 9 || num(p.leads).length >= 9 || num(p.viewings).length >= 9;
     return '<div class="n24-ringwrap">'
       + '<div class="n24-ring"><svg viewBox="0 0 100 100" aria-hidden="true">'
       + '<circle class="tr" cx="50" cy="50" r="44"/>'
@@ -263,7 +264,7 @@ window.RT_MONEY = (function () {
       + '<b>' + r.p + '<small>%</small></b></div>'
       + '<div class="n24-ringtx"><p>' + r.got + ' وحدة من ' + r.total
       + ' جابت ليد واحد على الأقل — يعني ' + r.p + '% من الوحدات بتحوّل مشاهدات لليد.</p></div></div>'
-      + '<div class="n24-steps">'
+      + '<div class="n24-steps' + (long3 ? ' is-long' : '') + '">'
       + '<div><b' + stepCls(p.views) + '>' + (p.views ? num(p.views) : '—') + '</b><span>مشاهدة</span></div><em>←</em>'
       + '<div><b' + stepCls(p.leads) + '>' + (p.leads ? num(p.leads) : '—') + '</b><span>ليد</span></div><em>←</em>'
       + '<div><b' + stepCls(p.viewings) + '>' + (p.viewings ? num(p.viewings) : '—') + '</b><span>معاينة</span></div>'
