@@ -19,17 +19,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install the Postgres client
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-
       - name: Dump
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
+          set -euo pipefail
           if [ -z "$DB_URL" ]; then echo "SUPABASE_DB_URL is not set"; exit 1; fi
           mkdir -p backups
-          pg_dump "$DB_URL" --no-owner --no-privileges --schema=public \
-            | gzip -9 > "backups/rtech-$(date -u +%Y-%m-%d).sql.gz"
+          F="backups/rtech-$(date -u +%Y-%m-%d).sql"
+          # The server runs Postgres 17. Dump with the same major, in that major's
+          # own image: an older pg_dump refuses a newer server, and piping it into
+          # gzip would hide the refusal behind gzip's exit code.
+          docker run --rm -e PGURL="$DB_URL" postgres:17 \
+            sh -c 'pg_dump "$PGURL" --no-owner --no-privileges --clean --if-exists --schema=public' > "$F"
+          # A dump that is empty, or holds no table, is a failed backup: fail loudly
+          # rather than commit a file that only looks like one.
+          test -s "$F"
+          grep -q 'CREATE TABLE' "$F"
+          test "$(wc -c < "$F")" -gt 1000
+          gzip -9 -f "$F"
           ls -lh backups
 
       - name: Keep the last fourteen days
