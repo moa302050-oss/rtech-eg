@@ -203,6 +203,10 @@
         + '<p>' + name + '<span>مستني موافقتك · ' + q.code + '</span></p><em>راجع</em></a>'));
     });
     list.parentNode.insertBefore(box, list);
+    /* this screen is drawn by admin.js, so the visitor's empty state needs a nudge:
+       nothing in the list means the empty card shows */
+    var empty = document.getElementById('notifEmpty');
+    if (empty) empty.hidden = !!(list.textContent || '').trim();
     list.parentNode.insertBefore(node('<p class="v21-plain-h">تنبيهات عادية</p>'), list);
   }
 

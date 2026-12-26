@@ -122,7 +122,7 @@
 
   /* ---------- roles ---------- */
   var ROLE = {
-    owner: { ar: 'مالك المنصة', en: 'Platform owner', sees: ['owner', 'dash', 'members', 'queue', 'leads', 'activity', 'team'] },
+    owner: { ar: 'مالك المنصة', en: 'Platform owner', sees: ['owner', 'dash', 'members', 'queue', 'leads', 'activity', 'team', 'notifications'] },
     /* the permission screen (الأعضاء والصلاحيات) is the owner's alone */
     admin: { ar: 'أدمن', en: 'Admin', sees: ['queue', 'leads', 'activity', 'team'] },
     sales: { ar: 'سيلز', en: 'Sales', sees: ['leads', 'queue'] },
@@ -156,6 +156,7 @@
     queue: { t: 'قائمة الوحدات', e: 'QUEUE' },
     leads: { t: 'الليدز', e: 'LEADS' },
     activity: { t: 'سجل النشاط', e: 'ACTIVITY' },
+    notifications: { t: 'التنبيهات', e: 'NOTIFICATIONS' },
     team: { t: 'خريطة الشركة', e: 'TEAM' }
   };
   var ADMIN_TABS = [
@@ -721,6 +722,20 @@
       + '<p class="legal adm-legal">كل سطر مكتوب فيه مين عمله وامتى. السجل ده ديمو محفوظ في المتصفح. على Supabase كل سطر بيتكتب باسم صاحبه، ومحدش يقدر يعدّل فيه ولا يمسحه.</p>');
   }
 
+  /* ---------- 4b. the owner's notifications ----------
+     the same shell as every other owner screen; the amber «مستني موافقتك» group
+     above the list is added by owner21.js from the queue */
+  function notifScreen() {
+    return page('notifications',
+      '<div id="notifList"></div>'
+      + '<div id="notifEmpty" class="empty" hidden>'
+      + '<b>مفيش تنبيهات</b>'
+      + '<p>لما تحفظ وحدة أو تبعت طلب، هتلاقي التنبيه هنا.</p>'
+      + '<a class="btn-line" href="map.html">شوف الوحدات</a>'
+      + '</div>'
+      + '<p class="legal adm-legal">التنبيهات دي من اللي انت عملته على الجهاز ده — مفيش إشعارات من السيرفر لسه.</p>');
+  }
+
   /* ---------- 5. the company map ---------- */
   function teamScreen() {
     var rows = Object.keys(ROLE).map(function (k) {
@@ -898,7 +913,7 @@
 
   /* ---------- boot ---------- */
   var area = document.body.getAttribute('data-admin');
-  var render = { owner: ownerScreen, dash: ownerScreen, members: membersScreen, queue: queueScreen, leads: leadsScreen, activity: activityScreen, team: teamScreen }[area];
+  var render = { owner: ownerScreen, dash: ownerScreen, members: membersScreen, queue: queueScreen, leads: leadsScreen, activity: activityScreen, team: teamScreen, notifications: notifScreen }[area];
   var box = $('#adm');
   if (!box || !render) return;
 
