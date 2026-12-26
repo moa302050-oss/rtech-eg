@@ -1,58 +1,62 @@
 name: db-backup
 
-# The free backup route: a nightly dump of the rtech-eg database into this repo.
-# It needs one repository secret, SUPABASE_DB_URL, holding the session-mode
-# connection string of a read-only role (see backend/supabase/BACKUP.md).
-# Nothing here runs until that secret exists.
+# A nightly dump of the rtech-eg database, written into a PRIVATE repository
+# (moa302050-oss/rtech-backups) and never into this one.
+#
+# Why: this repository is PUBLIC. A dump holds client names and phone numbers,
+# so it must not exist anywhere in this repo — not in a commit, not in history.
+# The dump needs two secrets in this repo's settings:
+#   SUPABASE_DB_URL       session-mode connection string of the read-only role
+#   BACKUP_DEPLOY_KEY     private half of an SSH deploy key that has WRITE
+#                         access to the private backup repo only
+# Setup and restore steps: backend/supabase/BACKUP.md
 
 on:
   schedule:
     - cron: '30 1 * * *'   # 03:30 Cairo
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   dump:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
       - name: Dump
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
           if [ -z "$DB_URL" ]; then echo "SUPABASE_DB_URL is not set"; exit 1; fi
-          mkdir -p backups
-          F="backups/rtech-$(date -u +%Y-%m-%d).sql"
+          mkdir -p /tmp/dump
+          F="/tmp/dump/rtech-$(date -u +%Y-%m-%d).sql"
           # The server runs Postgres 17. Dump with the same major, in that major's
           # own image: an older pg_dump refuses a newer server, and piping it into
           # gzip would hide the refusal behind gzip's exit code.
           docker run --rm -e PGURL="$DB_URL" postgres:17 \
             sh -c 'pg_dump "$PGURL" --no-owner --no-privileges --clean --if-exists --schema=public' > "$F"
           # A dump that is empty, or holds no table, is a failed backup: fail loudly
-          # rather than commit a file that only looks like one.
+          # rather than push a file that only looks like one.
           test -s "$F"
           grep -q 'CREATE TABLE' "$F"
           test "$(wc -c < "$F")" -gt 1000
           gzip -9 -f "$F"
-          ls -lh backups
+          ls -lh /tmp/dump
 
-      - name: Keep the last fourteen days
-        run: ls -1t backups/*.sql.gz | tail -n +15 | xargs -r rm -f
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rtech-db-dump
-          path: backups/
-          retention-days: 90
-
-      - name: Commit the dump
+      - name: Push it to the private backup repo
+        env:
+          DEPLOY_KEY: ${{ secrets.BACKUP_DEPLOY_KEY }}
         run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_KEY" ]; then echo "BACKUP_DEPLOY_KEY is not set"; exit 1; fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone --depth 1 git@github.com:moa302050-oss/rtech-backups.git /tmp/rb
+          cp /tmp/dump/*.sql.gz /tmp/rb/
+          cd /tmp/rb
+          ls -1t *.sql.gz | tail -n +15 | xargs -r rm -f
           git config user.name "rtech backup"
           git config user.email "backup@rtech.local"
-          git add backups
-          git commit -m "backup $(date -u +%F)" || echo "nothing changed"
+          git add -A
+          git commit -m "backup $(date -u +%F)" || echo "nothing new"
           git push

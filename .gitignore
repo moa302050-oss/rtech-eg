@@ -1,0 +1,3 @@
+
+# Never commit a database dump here: this repo is public and a dump holds client names and phones.
+backups/
