@@ -22,6 +22,20 @@ GitHub Actions: كل يوم الساعة ٣:٣٠ الفجر بيعمل `pg_dump`
    alter default privileges in schema public grant select on tables to backup_reader;
    grant select on all sequences in schema public to backup_reader;
    alter default privileges in schema public grant select on sequences to backup_reader;
+
+   -- الجداول اللي عليها RLS مش هتتقرأ من غير policy، فالـ dump بيقف عند أول جدول.
+   -- السطر ده بيعمل policy قراءة بس (select) للمستخدم ده على كل جداول public.
+   do $$
+   declare r record;
+   begin
+     for r in select tablename from pg_tables where schemaname='public' loop
+       begin
+         execute format('drop policy if exists backup_read on public.%I', r.tablename);
+         execute format('create policy backup_read on public.%I for select to backup_reader using (true)', r.tablename);
+       exception when others then null;
+       end;
+     end loop;
+   end $$;
    ```
 
 2. هات connection string من Supabase: Settings → Database → Connection string →
