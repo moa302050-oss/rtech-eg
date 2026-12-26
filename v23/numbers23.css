@@ -1,0 +1,174 @@
+/* R-TECH v23 — the money layer on the owner's side: four numbers with their
+   change, the year's shape, the conversion ring, and the commission ledger.
+   Same navy ground and gold accent as v20-v22; one steel blue for the leads line. */
+:root{
+  --n23-line:rgba(150,196,238,.16);
+  --n23-line2:rgba(150,196,238,.09);
+  --n23-mut:#8FA3BA;
+  --n23-blue:#6FA6D0;
+  --n23-up:#57C99A;
+  --n23-down:#D98A78;
+  --n23-r:14px;
+  --n23-shadow:0 16px 36px rgba(0,0,0,.34);
+}
+@keyframes n23in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+/* ---------- the strip ---------- */
+.n23{margin-block:14px 4px;padding:15px 14px 13px;border:1px solid var(--n23-line);
+  border-radius:16px;background:linear-gradient(180deg,rgba(19,39,65,.92),rgba(15,32,51,.94));
+  box-shadow:var(--n23-shadow);animation:n23in .45s ease}
+.n23-h{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap}
+.n23-ht{flex:1 1 170px;min-width:0}
+.n23-ht b{display:block;font-family:var(--fd);font-weight:600;font-size:14.5px;color:#fff;line-height:1.35}
+.n23-ht span{display:block;margin-block-start:3px;font-size:10px;color:var(--n23-mut);line-height:1.55}
+.n23-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-inline-start:auto;flex-wrap:nowrap}
+.n23-seg{display:flex;gap:3px;flex:0 0 auto;padding:3px;border-radius:11px;
+  border:1px solid var(--n23-line2);background:rgba(255,255,255,.04)}
+.n23-seg button{height:26px;padding:0 10px;border-radius:8px;font-size:10px;color:var(--n23-mut);white-space:nowrap}
+.n23-seg button[aria-pressed="true"]{background:rgba(216,169,74,.18);border:1px solid rgba(216,169,74,.42);
+  color:var(--gold2);font-weight:600}
+.n23-demo{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
+  border:1px dashed rgba(216,169,74,.4);font-size:9px;color:rgba(240,206,139,.9);margin-inline-start:6px}
+
+/* ---------- the four cards ---------- */
+.n23-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block-start:12px}
+.n23-card{display:block;width:100%;text-align:start;padding:11px 11px 10px;border-radius:13px;
+  border:1px solid var(--n23-line2);background:linear-gradient(180deg,var(--card2),var(--card));
+  transition:transform .18s,border-color .18s,box-shadow .18s}
+.n23-card:active{transform:translateY(1px)}
+.n23-ch{display:flex;align-items:center;gap:6px;margin-block-end:7px}
+.n23-ci{display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border-radius:7px;
+  background:rgba(216,169,74,.13);color:var(--gold2)}
+.n23-ci svg{width:12px;height:12px}
+.n23-cl{font-size:9.5px;color:var(--n23-mut);line-height:1.3}
+.n23-cv{display:flex;align-items:baseline;gap:3px;font-family:var(--fd);font-weight:600;font-size:21px;
+  line-height:1.1;color:#fff;direction:ltr;text-align:start;letter-spacing:-.01em;white-space:nowrap}
+.n23-cv small{font-family:var(--fb);font-size:9px;font-weight:400;color:var(--n23-mut);direction:rtl;letter-spacing:0}
+.n23-cd{display:block;margin-block-start:4px;font-size:9px;line-height:1.45;color:var(--n23-mut)}
+.n23-cd.up{color:var(--n23-up)}
+.n23-cd.down{color:var(--n23-down)}
+.n23-cd i{font-style:normal;font-size:7px;vertical-align:1px;margin-inline-end:2px}
+.n23-ck{display:block;margin-block-start:7px;padding-block-start:6px;border-block-start:1px solid var(--n23-line2);
+  font-size:9px;color:rgba(240,206,139,.92)}
+.n23-ck::after{content:"←";margin-inline-start:4px}
+@media (hover:hover){
+  .n23-card:hover{transform:translateY(-2px);border-color:rgba(216,169,74,.34);
+    box-shadow:0 10px 24px rgba(0,0,0,.3)}
+}
+
+/* ---------- الأداء ---------- */
+.n23-perf{margin-block-start:10px;padding:12px 12px 8px;border-radius:13px;border:1px solid var(--n23-line2);
+  background:rgba(255,255,255,.022)}
+.n23-perf-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.n23-perf-h b{font-family:var(--fd);font-weight:600;font-size:12px;color:#fff}
+.n23-legend{display:flex;align-items:center;gap:9px;margin-inline-start:auto;font-size:8.5px;color:var(--n23-mut)}
+.n23-legend span{display:inline-flex;align-items:center;gap:4px}
+.n23-legend i{width:6px;height:6px;border-radius:2px;display:inline-block}
+.n23-legend i.v{background:var(--gold)}
+.n23-legend i.l{background:var(--n23-blue);border-radius:50%}
+.n23-svg{display:block;width:100%;height:auto;margin-block-start:6px;overflow:visible}
+.n23-svg .grid{stroke:rgba(150,196,238,.10);stroke-width:.7}
+.n23-svg .bar{fill:rgba(216,169,74,.62)}
+.n23-svg .bar.now{fill:url(#n23g)}
+.n23-svg .line{fill:none;stroke:var(--n23-blue);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.n23-svg .dot{fill:var(--navy);stroke:var(--n23-blue);stroke-width:1.1}
+.n23-svg .lab{fill:var(--n23-mut);font-size:6.4px;font-family:var(--fb)}
+.n23-svg .lab.now{fill:var(--gold2)}
+
+/* ---------- التحويل ---------- */
+.n23-conv{margin-block-start:10px;padding:12px;border-radius:13px;border:1px solid var(--n23-line2);
+  background:rgba(255,255,255,.022)}
+.n23-conv-h{display:flex;align-items:center;gap:8px}
+.n23-conv-h b{font-family:var(--fd);font-weight:600;font-size:12px;color:#fff}
+
+.n23-ringwrap{display:flex;align-items:center;gap:12px;margin-block-start:9px}
+.n23-ring{position:relative;width:92px;height:92px;flex:0 0 92px}
+.n23-ring svg{display:block;width:92px;height:92px;transform:rotate(-90deg)}
+.n23-ring .tr{fill:none;stroke:rgba(255,255,255,.07);stroke-width:9}
+.n23-ring .fg{fill:none;stroke:var(--gold);stroke-width:9;stroke-linecap:round;
+  transition:stroke-dashoffset .8s ease}
+.n23-ring b{position:absolute;inset:0;display:flex;align-items:baseline;justify-content:center;font-family:var(--fd);font-weight:600;
+  font-size:20px;color:#fff;direction:ltr}
+.n23-ring b small{font-size:11px;color:var(--gold2);margin-inline-start:1px}
+.n23-ringtx{flex:1 1 auto;min-width:0}
+.n23-ringtx p{margin:0;font-size:10px;color:var(--n23-mut);line-height:1.6}
+.n23-steps{display:flex;align-items:center;gap:6px;margin-block-start:10px;padding-block-start:9px;
+  border-block-start:1px solid var(--n23-line2)}
+.n23-steps>div{flex:1 1 0;min-width:0;text-align:center}
+.n23-steps b{display:block;font-family:var(--fd);font-weight:600;font-size:13px;color:#fff;direction:ltr}
+.n23-steps span{font-size:8.5px;color:var(--n23-mut)}
+.n23-steps em{font-style:normal;color:rgba(150,196,238,.4);font-size:10px}
+.n23-note{margin:11px 0 0;font-size:9px;line-height:1.7;color:rgba(143,163,186,.82)}
+
+/* ---------- the units behind a number ---------- */
+.n23-ov{position:fixed;inset:0;z-index:92;display:flex;align-items:flex-end;justify-content:center;padding:10px;
+  background:rgba(4,10,18,0);transition:background .2s;overflow:hidden}
+.n23-ov.is-in{background:rgba(4,10,18,.66)}
+.n23-sheet{width:100%;max-width:460px;max-height:80svh;overflow:auto;padding:14px 14px 16px;
+  border:1px solid var(--n23-line);border-radius:18px 18px 14px 14px;
+  background:linear-gradient(180deg,#102338,#0B1828);box-shadow:0 24px 60px rgba(0,0,0,.55);
+  transform:translateY(24px);opacity:0;transition:.22s}
+.n23-ov.is-in .n23-sheet{transform:none;opacity:1}
+.n23-sheet-h{display:flex;align-items:center;gap:8px;margin-block-end:4px}
+.n23-sheet-h b{flex:1 1 auto;font-family:var(--fd);font-weight:600;font-size:13.5px;color:#fff}
+.n23-x{width:30px;height:30px;flex:0 0 30px;border-radius:9px;display:grid;place-items:center;
+  border:1px solid var(--n23-line2);background:rgba(255,255,255,.03);color:#C4D2E1}
+.n23-x svg{width:14px;height:14px}
+.n23-urow{display:flex;align-items:center;gap:9px;padding:9px 0;border-block-start:1px solid var(--n23-line2)}
+.n23-urow:first-of-type{border-block-start:0}
+.n23-urow img{width:52px;height:40px;border-radius:9px;object-fit:cover;flex:0 0 52px}
+.n23-urow .n23-ut{flex:1 1 auto;min-width:0}
+.n23-urow b{display:block;font-size:11.5px;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n23-urow span{font-size:9.5px;color:var(--n23-mut);direction:ltr;display:block}
+.n23-urow em{font-style:normal;font-family:var(--fd);font-weight:600;font-size:12px;color:var(--gold2);direction:ltr}
+
+/* ---------- كشف العمولة ---------- */
+.n23-sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-block-start:12px}
+.n23-sum{padding:11px 8px;border-radius:13px;border:1px solid var(--n23-line2);
+  background:linear-gradient(180deg,var(--card2),var(--card));text-align:center}
+.n23-sum b{display:block;font-family:var(--fd);font-weight:600;font-size:15px;color:#fff;direction:ltr;line-height:1.2}
+.n23-sum b{white-space:nowrap}
+.n23-sum b small{font-size:8.5px;font-weight:400;color:var(--n23-mut);margin-inline-start:2px}
+.n23-sum span{display:block;font-size:9px;color:var(--n23-mut);margin-block-start:3px}
+.n23-sum.gold b{color:var(--gold2)}
+.n23-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-block-start:11px;overflow:hidden}
+.n23-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));
+  transition:width .8s ease}
+.n23-bar-l{display:flex;justify-content:space-between;margin-block-start:5px;font-size:9px;color:var(--n23-mut)}
+.n23-rule{margin-block-start:10px;padding:11px 12px;border-radius:12px;border:1px solid rgba(216,169,74,.28);
+  background:linear-gradient(180deg,rgba(216,169,74,.1),rgba(216,169,74,.03))}
+.n23-rule b{display:block;font-family:var(--fd);font-weight:600;font-size:11.5px;color:var(--gold2);
+  margin-block-end:5px}
+.n23-rule p{margin:0;font-size:10.5px;color:#E3EBF5;line-height:1.75}
+.n23-rule p+p{margin-block-start:3px}
+.n23-deal{display:flex;align-items:center;gap:10px;padding:11px 0;border-block-start:1px solid var(--n23-line2)}
+.n23-deal:first-child{border-block-start:0;padding-block-start:2px}
+.n23-dthumb{width:56px;height:44px;border-radius:9px;object-fit:cover;flex:0 0 56px}
+.n23-dmain{flex:1 1 auto;min-width:0}
+.n23-dmain h4{margin:0;font-size:11.5px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n23-dcode{margin:1px 0 0;font-size:9px;color:var(--n23-mut)}
+.n23-dbasis{margin:2px 0 0;font-size:9px;color:rgba(143,163,186,.9);line-height:1.5}
+.n23-damts{flex:0 0 auto;text-align:end}
+.n23-damts b{display:flex;align-items:baseline;gap:3px;justify-content:flex-end;font-family:var(--fd);
+  font-weight:600;font-size:12.5px;color:#fff;direction:ltr;white-space:nowrap}
+.n23-damts b small{font-family:var(--fb);font-size:8px;font-weight:400;color:var(--n23-mut);direction:rtl}
+.n23-damts em{display:block;margin-block-start:3px;font-style:normal;font-size:8.5px;padding:2px 7px;
+  border-radius:999px;border:1px solid var(--n23-line2);color:var(--n23-mut)}
+.n23-damts em.collected{color:var(--n23-up);border-color:rgba(87,201,154,.36);background:rgba(87,201,154,.08)}
+.n23-damts em.late{color:var(--n23-down);border-color:rgba(217,138,120,.36);background:rgba(217,138,120,.08)}
+
+/* the same strip on a wide screen, laid out the way his mock draws it:
+   four across, then the chart wide with the ring beside it */
+@media (min-width:900px){
+  .n23{display:grid;grid-template-columns:1.4fr 1fr;column-gap:12px;align-items:start}
+  .n23-h,.n23-cards,.n23-note{grid-column:1/-1}
+  .n23-cards{grid-template-columns:repeat(4,1fr);gap:12px}
+  .n23-perf{grid-column:1}
+  .n23-conv{grid-column:2}
+  .n23-cv{font-size:24px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .n23,.n23-sheet,.n23-ov{animation:none!important;transition:none!important;transform:none!important;opacity:1!important}
+  .n23-ring .fg,.n23-bar i{transition:none!important}
+}
