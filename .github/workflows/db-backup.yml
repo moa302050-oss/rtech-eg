@@ -4,7 +4,7 @@ name: db-backup
 # (moa302050-oss/rtech-backups) and never into this one.
 #
 # Why: this repository is PUBLIC. A dump holds client names and phone numbers,
-# so it must not exist anywhere in this repo — not in a commit, not in history.
+# so it must not exist anywhere in this repo, not in a commit, not in history.
 # The dump needs two secrets in this repo's settings:
 #   SUPABASE_DB_URL       session-mode connection string of the read-only role
 #   BACKUP_DEPLOY_KEY     private half of an SSH deploy key that has WRITE

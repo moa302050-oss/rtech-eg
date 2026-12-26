@@ -1,4 +1,4 @@
-# Handover — R-TECH platform
+# Handover, R-TECH platform
 
 Read [`OPERATING-GUIDE.md`](OPERATING-GUIDE.md) first: it is the product reference, in Arabic, and it decides what gets built. This file is the engineering handover: what exists, how to run it, what you may touch, and how work comes back.
 
@@ -8,8 +8,8 @@ Read [`OPERATING-GUIDE.md`](OPERATING-GUIDE.md) first: it is the product referen
 | --- | --- | --- |
 | Public marketing site | `index.html`, `listings.html`, `unit.html`, `areas.html`, `about.html`, `contact.html`, `add.html`, `feed.html`, `owner.html` + `site.js`, `styles.css` | Real pages, static. Listings and prices are demo data. |
 | Sign-in + role lists | `v25/app.html` | **Real**: Supabase email/password sign-in, and three lists (المتأخر، الوحدات، العملاء) read live views with per-role filtering. **Demo**: the four one-tap buttons and the rows they sign in to. |
-| Earlier screens (admin, owner, numbers) | `v2/` … `v24/`, e.g. `v23/admin.js`, `v24/owner22.js` | Design references only. No database behind them; every number is invented. Do not extend them — read them to see the intended look. |
-| Database schema | `backend/supabase/migrations/*.sql` | Real, applied on the live project. Frozen — see §3. |
+| Earlier screens (admin, owner, numbers) | `v2/` … `v24/`, e.g. `v23/admin.js`, `v24/owner22.js` | Design references only. No database behind them; every number is invented. Do not extend them, read them to see the intended look. |
+| Database schema | `backend/supabase/migrations/*.sql` | Real, applied on the live project. Frozen, see §3. |
 | Backup | `.github/workflows/db-backup.yml`, `backend/supabase/BACKUP.md` | Real, runs nightly, writes to the private repo `moa302050-oss/rtech-backups`. Never into this repo. |
 
 `v25/app.html` holds `DEMO_PW`, the shared password for the four demo accounts. That is deliberate while the database holds only seed rows, and it is the reason the demo accounts and the one-tap buttons must be deleted before the first real unit lands.
@@ -25,7 +25,7 @@ python3 -m http.server 8000      # in the repo root
 
 Only `v25/app.html` reads the database. It loads `supabase-js` from a CDN and holds the project's **publishable** key, which is public by design and safe to commit.
 
-To work with no database at all, add a `MOCK` switch in `v25/app.html` that swaps the Supabase client for an in-memory stub returning the same three shapes (late units, units, clients). That stub is the intended way to build and screenshot a phase. Until it exists, the lists will fail without a live connection — that is expected, not a bug to fix by pointing at a database.
+To work with no database at all, add a `MOCK` switch in `v25/app.html` that swaps the Supabase client for an in-memory stub returning the same three shapes (late units, units, clients). That stub is the intended way to build and screenshot a phase. Until it exists, the lists will fail without a live connection, that is expected, not a bug to fix by pointing at a database.
 
 **The live Supabase project is off limits.** It holds the business's real rows, real phone numbers and the owner's accounts, and a wrong migration there is not recoverable by you. Do not point code at it, do not run SQL against it, do not create a second project to "test against production". Build against the stub.
 
@@ -35,23 +35,45 @@ Five roles in `profiles.app_role`: `platform_owner`, `admin`, `sales`, `unit_own
 
 Tables you may read and write (full definitions in `backend/supabase/migrations/`):
 
-- `profiles` — id, full_name, phone, phone_verified_at, role, app_role, active, created_at, updated_at
-- `owner_profiles` — profile_id, whatsapp_phone, verified_at, verified_by, internal_note
-- `properties` — id, code, owner_id, status, area, sector, deal, unit_type, size_m2, beds, baths, floor, year_built, price, price_period, district, compound, furnished, description, source, published_at, responsible_id, next_step, next_step_due, review_reason, updated_by
-- `property_media` — property_id, storage_path, position, mime_type, byte_size, alt_ar
-- `property_status_history` — property_id, from_status, to_status, actor_id, actor_role, reason, created_at
-- `search_requests` (the client) — reference_code, idempotency_key, profile_id, full_name, whatsapp_phone, deal, area, sector, budget_min, budget_max, beds_min, beds_max, pay_method, timing, note, status, assigned_to, close_reason, responsible_id, next_step, next_step_due, distributed_at, source, updated_by
-- `search_request_status_history` — the same shape as the unit history
-- `owner_requests` — tracking_code, full_name, whatsapp_phone, area, sector, deal, unit_type, size_m2, price, district, compound, description, status, assigned_to, rejection_reason
-- `internal_deals` — property_id, owner_id, deal, fee_percent, fee_amount, currency, closed_at, status, notes
-- `contact_consents` — profile_id, phone, scope, policy_version, granted, source, property_code
-- `audit_logs` — append-only: actor_id, actor_role, action, entity, entity_id, before, after, ip, created_at
+- `profiles`, id, full_name, phone, phone_verified_at, role, app_role, active, created_at, updated_at
+- `owner_profiles`, profile_id, whatsapp_phone, verified_at, verified_by, internal_note
+- `properties`, id, code, owner_id, status, area, sector, deal, unit_type, size_m2, beds, baths, floor, year_built, price, price_period, district, compound, furnished, description, source, published_at, responsible_id, next_step, next_step_due, review_reason, updated_by
+- `property_media`, property_id, storage_path, position, mime_type, byte_size, alt_ar
+- `property_status_history`, property_id, from_status, to_status, actor_id, actor_role, reason, created_at
+- `search_requests` (the client), reference_code, idempotency_key, profile_id, full_name, whatsapp_phone, deal, area, sector, budget_min, budget_max, beds_min, beds_max, pay_method, timing, note, status, assigned_to, close_reason, **property_id** (the unit he asked about, use this, never `note`), responsible_id, next_step, next_step_due, distributed_at, source, updated_by
+- `search_request_status_history`, the same shape as the unit history
+- `owner_requests`, tracking_code, full_name, whatsapp_phone, area, sector, deal, unit_type, size_m2, price, district, compound, description, status, assigned_to, rejection_reason
+- `internal_deals`, property_id, owner_id, deal, fee_percent, fee_amount, currency, closed_at, status, notes
+- `contact_consents`, profile_id, phone, scope, policy_version, granted, source, property_code
+- `audit_logs`, append-only: actor_id, actor_role, action, entity, entity_id, before, after, ip, created_at
 
-Views: `v_late` (everything with no state, no owner, or an overdue next step, filtered by role) and `v_clients` (the only door to a client's phone number). Read them; do not select a client's phone from the base table.
+Views: `v_late` (everything with no state, no owner, or an overdue next step, filtered by role) and `v_clients` (the only door to a client's phone number, and it now carries `property_id`). Read them; do not select a client's phone from the base table.
 
-States — unit (`properties.status`): `draft`, `received`, `contacting`, `confirmed`, `published`, `paused`, `rejected`, `sold_rented`. Client (`search_requests.status`): `received`, `contacting`, `matched`, `closed`, `cancelled`. Every row also carries one responsible person and one next step with a due date; anything missing one of the three appears in المتأخر.
+A unit owner can insert his own unit, policy `units_owner_insert`: only rows with `owner_id = auth.uid()` and only in `draft` or `received`. He cannot move a unit past the review door; that is staff work.
 
-**The schema is frozen.** Adding a column, changing a state, or editing a policy is a written proposal in [`PROPOSALS.md`](PROPOSALS.md) — never a migration, never an `alter`, never a new policy. If a screen seems to need a new column, say so in the proposal and build the screen against what exists.
+States, unit (`properties.status`), with the guide's own word for the label:
+
+| Value | Label |
+| --- | --- |
+| `draft` | مسودة |
+| `review` | قيد المراجعة |
+| `rejected` | ناقصة أو مرفوضة |
+| `published` | منشورة |
+| `reserved` | محجوزة |
+| `sold_rented` | اتباعت أو اتأجرت |
+| `paused` | موقوفة |
+
+The enum also carries blueprint-era values that are not in the guide (`received`, `contacting`, `confirmed`, `closed`). They exist; do not use them for new screens.
+
+Client (`search_requests.status`): `received` (جديد), `contacting` (تم التواصل), `viewing` (معاينة محددة), `after_viewing` (بعد المعاينة), `negotiating` (تفاوض أو حجز), `won` (تمت الصفقة), `closed` (مغلق). `matched` and `cancelled` are blueprint-era extras, do not use them for new screens.
+
+Every row also carries one responsible person and one next step with a due date; anything missing one of the three appears in المتأخر.
+
+Unit codes: `properties.code` is generated by the database (`RT-` plus a sequence). Do not send a code on insert and do not invent one, omit the column and read the value the insert returns. Existing codes keep their numbers.
+
+**The schema is frozen.** Adding a column, changing a state, or editing a policy is a written proposal in [`PROPOSALS.md`](PROPOSALS.md), never a migration, never an `alter`, never a new policy. If a screen seems to need a new column, say so in the proposal and build the screen against what exists.
+
+The five gaps the first phase raised were approved and closed on 2026-12-26, see `backend/supabase/migrations/20261226000002_guide_alignment.sql`. That is the record of what the live database now has; it is not a precedent for editing the schema yourself.
 
 ## 4. How work comes back
 
@@ -59,13 +81,13 @@ Clone this public repo, work on your own branch, push to your own fork, and hand
 
 ## 5. What "done" means for a phase
 
-1. It opens — the page loads with no console errors at 375 px and on desktop.
-2. It writes — the action saves to the stub, or to the database when you are working against one.
+1. It opens, the page loads with no console errors at 375 px and on desktop.
+2. It writes, the action saves to the stub, or to the database when you are working against one.
 3. It is screenshotted at 375 px and on desktop, and the screenshots are attached to the report.
 4. The report says what was **not** built, in plain words.
 
 ## 6. Three things that get a phase rejected
 
-1. **A changed schema** — any migration, `alter`, or new policy that was not asked for.
-2. **Invented numbers on a screen** — every figure either comes from the data or is visibly labelled as demo.
-3. **A redesign of a screen that was already approved** — the sign-in screen and the three role lists in `v25/app.html` are approved as they are. Build the next screens; do not restyle these.
+1. **A changed schema**, any migration, `alter`, or new policy that was not asked for.
+2. **Invented numbers on a screen**, every figure either comes from the data or is visibly labelled as demo.
+3. **A redesign of a screen that was already approved**, the sign-in screen and the three role lists in `v25/app.html` are approved as they are. Build the next screens; do not restyle these.
