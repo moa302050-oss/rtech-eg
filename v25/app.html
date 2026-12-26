@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ريتيك · الدخول والصلاحيات</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --navy:#07101D; --card:#0F2033; --card2:#132741; --line:rgba(255,255,255,.08);
+    --gold:#D8A94A; --gold2:#F0CE8B; --ink:#F6F1E7; --tx:#C9D5E2; --mut:#A9B9CA;
+    --up:#6FD3A5; --down:#E39B88;
+    --r1:8px; --r2:14px; --r3:18px;
+    --fd:"Alexandria","Alexandria AR",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--navy);color:var(--ink);font-family:var(--fd);font-size:13px}
+  body{min-height:100dvh;padding:16px 16px 40px}
+  .wrap{max-width:560px;margin:0 auto}
+  header.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.02em}
+  .brand b{font-size:15px}
+  .brand span{font-size:12px;color:var(--mut);letter-spacing:.08em}
+  .logo{width:34px;height:34px;border-radius:var(--r1);background:linear-gradient(140deg,var(--gold),var(--gold2));display:grid;place-items:center;color:#07101D;font-weight:700}
+  .spacer{flex:1}
+  .card{background:var(--card);border-radius:var(--r3);padding:20px}
+  h1{font-size:19px;margin:0 0 6px}
+  p.sub{margin:0 0 18px;color:var(--mut);font-size:12.5px;line-height:1.8}
+  label{display:block;font-size:12.5px;color:var(--tx);margin:0 0 6px}
+  input{width:100%;min-height:46px;border-radius:var(--r2);border:0;background:var(--card2);
+    color:var(--ink);font-family:var(--fd);font-size:14px;padding:0 14px;margin-bottom:14px}
+  input:focus{outline:2px solid var(--gold);outline-offset:1px}
+  button{font-family:var(--fd);font-size:14px;font-weight:600;border:0;border-radius:var(--r2);
+    min-height:46px;padding:0 18px;cursor:pointer;background:var(--card2);color:var(--ink)}
+  button.primary{background:var(--gold);color:#07101D;width:100%}
+  button.ghost{background:transparent;color:var(--tx);border:0;min-height:44px}
+  .err{margin:12px 0 0;font-size:12.5px;color:var(--down);line-height:1.7;min-height:18px}
+  .hint{margin:16px 0 0;font-size:12px;color:var(--mut);line-height:1.8}
+  .who{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .chip{font-size:12px;padding:7px 12px;border-radius:999px;background:var(--card2);color:var(--tx)}
+  .chip.owner{background:rgba(216,169,74,.16);color:var(--gold2)}
+  h2{font-size:15px;margin:22px 0 10px;display:flex;align-items:baseline;gap:8px}
+  h2 small{font-size:12px;color:var(--mut);font-weight:400}
+  .row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r2);
+    padding:14px;margin-bottom:10px}
+  .row .id{font-size:12px;color:var(--mut);direction:ltr}
+  .row .t{flex:1;min-width:0}
+  .row .t b{display:block;font-size:13px;font-weight:500}
+  .row .t span{display:block;font-size:12px;color:var(--mut);margin-top:4px;line-height:1.7}
+  .row .v{font-size:14px;font-weight:600;direction:ltr;white-space:nowrap}
+  .tag{font-size:12px;padding:6px 10px;border-radius:var(--r1);background:var(--card2);color:var(--tx);white-space:nowrap}
+  .tag.late{background:rgba(227,155,136,.14);color:var(--down)}
+  .tag.ok{background:rgba(111,211,165,.14);color:var(--up)}
+  .empty{background:var(--card);border-radius:var(--r2);padding:22px 16px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.8}
+  .empty b{display:block;font-size:22px;color:var(--mut);margin-bottom:8px}
+  .foot{margin-top:22px;font-size:12px;color:var(--mut);line-height:1.9}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">R</div><div><b>ريتيك</b><br><span>R-TECH</span></div></div>
+    <div class="spacer"></div>
+    <button class="ghost" id="out" hidden>خروج</button>
+  </header>
+
+  <section id="signin" class="card">
+    <h1>الدخول</h1>
+    <p class="sub">سجّل بإيميلك وكلمة السر. كل دور بيشوف اللي يخصه بس — الأدمن بيشوف كل العملاء وأرقامهم، والسيلز بيشوف عملاءه هو بس.</p>
+    <label for="em">الإيميل</label>
+    <input id="em" type="email" inputmode="email" autocomplete="username" placeholder="name@rtech.eg">
+    <label for="pw">كلمة السر</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="primary" id="go">دخول</button>
+    <p class="err" id="err"></p>
+    <p class="hint">بيانات تجريبية: owner@rtech.eg (المالك) · sara@rtech.eg (أدمن) · karim@rtech.eg و mona@rtech.eg (سيلز) — كلمة السر للكل Rtech#2026</p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="who">
+      <div class="chip" id="role">—</div>
+      <div class="chip" id="name">—</div>
+    </div>
+
+    <h2>المتأخر <small id="lateN"></small></h2>
+    <div id="late"></div>
+
+    <h2>الوحدات <small id="unitN"></small></h2>
+    <div id="units"></div>
+
+    <h2>العملاء <small id="clientN"></small></h2>
+    <div id="clients"></div>
+
+    <p class="foot">الأرقام دي بيانات تجريبية عشان تجرب الصلاحيات. القاعدة نفسها فيها الوحدات والعملاء الحقيقيين أول ما تبدأ.</p>
+  </section>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
+const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
+const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const $ = (id) => document.getElementById(id);
+const ROLE = { platform_owner: 'المالك', admin: 'أدمن', sales: 'سيلز', unit_owner: 'صاحب وحدة', customer: 'عميل' };
+const STATE = { draft:'مسودة', received:'مستلم', contacting:'تواصل', confirmed:'مؤكد', review:'قيد المراجعة',
+  incomplete:'ناقص', published:'منشور', reserved:'محجوز', paused:'موقوف', rejected:'مرفوض', sold_rented:'اتباع', closed:'مقفول' };
+const WHY = { 'no responsible':'مفيش مسؤول', 'no next step':'مفيش خطوة جاية', 'no due date':'مفيش ميعاد', 'overdue':'متأخر' };
+const esc = (s) => String(s ?? '').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const money = (n) => Number(n || 0).toLocaleString('en-US');
+const when = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso), days = Math.round((d - Date.now()) / 86400000);
+  const date = d.toLocaleDateString('en-GB', { day:'2-digit', month:'2-digit' });
+  return days < 0 ? `فات ${date}` : days === 0 ? `النهاردة ${date}` : `${date}`;
+};
+
+function signinScreen(on) {
+  $('signin').hidden = !on;
+  $('app').hidden = on;
+  $('out').hidden = on;
+}
+
+async function load() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) { signinScreen(true); return; }
+
+  const { data: prof } = await sb.from('profiles').select('full_name, app_role').eq('id', user.id).single();
+  const role = prof?.app_role || 'customer';
+  $('role').textContent = ROLE[role] || role;
+  $('role').className = 'chip' + (role === 'platform_owner' ? ' owner' : '');
+  $('name').textContent = prof?.full_name || user.email;
+  signinScreen(false);
+
+  const [late, units, clients] = await Promise.all([
+    sb.from('v_late').select('kind,code,state,why,next_step,next_step_due,responsible'),
+    sb.from('properties').select('code,status,deal,area,unit_type,price,district,next_step,next_step_due,responsible_id').order('code'),
+    sb.from('v_clients').select('reference_code,full_name,whatsapp_phone,deal,area,budget_max,status,next_step,next_step_due,assigned_to')
+  ]);
+
+  const L = late.data || [], U = units.data || [], C = clients.data || [];
+
+  $('lateN').textContent = L.length ? `${L.length}` : '';
+  $('late').innerHTML = L.length ? L.map(r => `
+    <div class="row">
+      <span class="tag late">${esc(WHY[r.why] || r.why)}</span>
+      <div class="t"><b>${esc(r.code)}</b><span>${r.kind === 'unit' ? 'وحدة' : 'عميل'} · ${esc(STATE[r.state] || r.state)}${r.next_step ? ' · ' + esc(r.next_step) : ''}</span></div>
+      <div class="v">${esc(when(r.next_step_due))}</div>
+    </div>`).join('')
+    : `<div class="empty"><b>—</b>مفيش حاجة متأخرة. كل وحدة وكل عميل معاه مسؤول وخطوة جاية وميعاد.</div>`;
+
+  $('unitN').textContent = U.length ? `${U.length}` : '';
+  $('units').innerHTML = U.length ? U.map(u => `
+    <div class="row">
+      <div class="t"><b>${esc(u.district || u.area)} · ${esc(u.unit_type)}</b><span class="id">${esc(u.code)} · ${u.deal === 'rent' ? 'إيجار' : 'بيع'} · ${esc(STATE[u.status] || u.status)}</span></div>
+      <div class="v">${money(u.price)}</div>
+    </div>`).join('')
+    : `<div class="empty"><b>—</b>مفيش وحدات ظاهرة لدورك.</div>`;
+
+  $('clientN').textContent = C.length ? `${C.length}` : '';
+  $('clients').innerHTML = C.length ? C.map(c => `
+    <div class="row">
+      <div class="t"><b>${esc(c.full_name)}</b><span class="id">${esc(c.reference_code)} · ${c.deal === 'rent' ? 'إيجار' : 'بيع'}${c.area ? ' · ' + esc(c.area) : ''}${c.budget_max ? ' · لحد ' + money(c.budget_max) : ''}</span>
+      <span class="id">${c.whatsapp_phone ? esc(c.whatsapp_phone) : 'الرقم مخفي عن دورك'}</span></div>
+      <span class="tag">${esc(STATE[c.status] || c.status)}</span>
+    </div>`).join('')
+    : `<div class="empty"><b>—</b>مفيش عملاء متوزعين عليك.</div>`;
+}
+
+$('go').addEventListener('click', async () => {
+  $('err').textContent = '';
+  const email = $('em').value.trim(), password = $('pw').value;
+  if (!email || !password) { $('err').textContent = 'اكتب الإيميل وكلمة السر.'; return; }
+  $('go').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $('go').disabled = false;
+  if (error) { $('err').textContent = 'الدخول مرفوض: ' + (error.message === 'Invalid login credentials' ? 'الإيميل أو كلمة السر غلط' : error.message); return; }
+  await load();
+});
+
+$('out').addEventListener('click', async () => { await sb.auth.signOut(); signinScreen(true); });
+
+sb.auth.onAuthStateChange((evt) => { if (evt === 'SIGNED_OUT') signinScreen(true); });
+load();
+</script>
+</body>
+</html>
