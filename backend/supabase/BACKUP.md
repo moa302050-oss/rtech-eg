@@ -20,6 +20,8 @@ GitHub Actions: كل يوم الساعة ٣:٣٠ الفجر بيعمل `pg_dump`
    grant usage on schema public to backup_reader;
    grant select on all tables in schema public to backup_reader;
    alter default privileges in schema public grant select on tables to backup_reader;
+   grant select on all sequences in schema public to backup_reader;
+   alter default privileges in schema public grant select on sequences to backup_reader;
    ```
 
 2. هات connection string من Supabase: Settings → Database → Connection string →
