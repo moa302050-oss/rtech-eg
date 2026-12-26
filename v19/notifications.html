@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>التنبيهات · ريتيك</title>
+<meta name="description" content="آخر اللي حصل على حسابك: طلبات، محفوظات، ووحدات جديدة.">
+<meta name="theme-color" content="#07101D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D8A94A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%2307101D' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css?v=20">
+<link rel="stylesheet" href="app.css">
+<script src="i18n.js"></script>
+</head>
+<body data-page="notifications">
+<div class="app">
+  <header class="topbar">
+    <a class="icon-btn" href="map.html" aria-label="رجوع" data-icon="chevL"></a><a class="brand" href="index.html" data-logo data-h="24" aria-label="ريتيك — الرئيسية"></a>
+    <span class="sp"></span><nav class="topnav" aria-label="أقسام"><a href="map.html">الوحدات</a><a href="map.html?deal=rent">إيجار</a><a href="filters.html">الفلاتر</a><a href="assistant.html">المساعد</a><a href="add.html">أضف عقارك</a></nav>
+    <a class="icon-btn" href="notifications.html" aria-label="تنبيهات" data-icon="bell"></a>
+  </header>
+  <div class="pad">
+    <div class="sec-h"><div><span class="en">NOTIFICATIONS</span><h2>التنبيهات</h2></div><a href="map.html">تصفّح</a></div>
+    <div id="notifList"></div>
+    <div id="notifEmpty" class="empty" hidden>
+      <span data-icon="bell" data-size="26"></span>
+      <b>مفيش تنبيهات</b>
+      <p>لما تحفظ وحدة أو تبعت طلب، هتلاقي التنبيه هنا.</p>
+      <a class="btn-line" href="map.html">شوف الوحدات</a>
+    </div>
+    <p class="legal">التنبيهات دي من اللي انت عملته على الجهاز ده — مفيش إشعارات من السيرفر لسه.</p>
+  </div>
+  <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
+</div>
+<script src="../demo/data.js"></script>
+<script src="icons.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
