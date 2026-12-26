@@ -1,5 +1,9 @@
 # rtech-eg
 
+> **دليل تنظيم المنصة — المرجع الرسمي: [`docs/OPERATING-GUIDE.md`](docs/OPERATING-GUIDE.md)** — اقرأه قبل أي كود.  
+> **The official platform reference: [`docs/OPERATING-GUIDE.md`](docs/OPERATING-GUIDE.md)** — read it before any code.
+
+
 # مهارات R-TECH
 
 دي قواعد التشغيل بتاعة ريتيك، مكتوبة كملفات مهارات لـ Claude Code. هي ملكك: عدّل أي واحدة، امسح أي واحدة، وزوّد اللي ناقص. أي تعديل في الشكل أو الكلام أو الرسوم لازم يتعمل هنا كمان، عشان المهارات تفضل مطابقة للموقع.
