@@ -47,7 +47,7 @@ Tables you may read and write (full definitions in `backend/supabase/migrations/
 - `contact_consents`, profile_id, phone, scope, policy_version, granted, source, property_code
 - `audit_logs`, append-only: actor_id, actor_role, action, entity, entity_id, before, after, ip, created_at
 
-Views: `v_late` (everything with no state, no owner, or an overdue next step, filtered by role) and `v_clients` (the only door to a client's phone number, and it now carries `property_id`). Read them; do not select a client's phone from the base table.
+Views: `v_late` (everything with no state, no owner, or an overdue next step, filtered by role, excluding units that are `closed` or `sold_rented` and clients that are `closed` or `won`) and `v_clients` (the only door to a client's phone number, and it now carries `property_id`). Read them; do not select a client's phone from the base table.
 
 A unit owner can insert his own unit (policy `units_owner_insert`): only rows with `owner_id = auth.uid()` and only in `draft` or `received`.
 
@@ -65,7 +65,7 @@ States, unit (`properties.status`), with the guide's own word for the label:
 | `sold_rented` | اتباعت أو اتأجرت |
 | `paused` | موقوفة |
 
-The enum also carries blueprint-era values that are not in the guide (`received`, `contacting`, `confirmed`, `closed`). They exist; do not use them for new screens.
+`review` is the review state. The enum also carries blueprint-era values that are not in the guide (`received`, `contacting`, `confirmed`, `closed`); `received` in particular is legacy and unused, since it was a second name for the review door. Do not use any of them for new screens.
 
 Client (`search_requests.status`): `received` (جديد), `contacting` (تم التواصل), `viewing` (معاينة محددة), `after_viewing` (بعد المعاينة), `negotiating` (تفاوض أو حجز), `won` (تمت الصفقة), `closed` (مغلق). `matched` and `cancelled` are blueprint-era extras, do not use them for new screens.
 

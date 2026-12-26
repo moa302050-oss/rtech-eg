@@ -24,3 +24,12 @@ Approved and applied on the live database. The record is `backend/supabase/migra
 5. **The client's unit.** `search_requests.property_id` added, indexed, exposed on `v_clients`, and backfilled from any `RT-###` written in `note` (none existed).
 
 The freeze rule stands for everything else.
+
+
+## Closed 2026-12-26 (second batch, phase 2)
+
+Record: `backend/supabase/migrations/20261226000003_viewings_and_review_state.sql`.
+
+1. **`review` is the review state.** Rows sitting on `received` were moved to `review`, and both owner policies now allow `review` instead of `received`. The enum keeps `received` because dropping a value rewrites rows, but it is legacy: nothing writes it, no policy allows it.
+2. **`v_late` excludes sold and rented units**, not only closed ones. Clients still exclude `closed` and `won`.
+3. **`viewings` table**, with the five facts the guide needs (client, unit, time, companion, result) plus `created_by`, `created_at`, `updated_at`, and the audit trigger. RLS: admin all; sales only on his own clients; a unit owner reads viewings on his unit and learns nothing about the client, because the client's row is not readable to him.
