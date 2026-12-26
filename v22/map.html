@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الخريطة · ريتيك</title>
+<meta name="description" content="شوف الوحدات على الخريطة وافلتر بالسعر والغرف.">
+<meta name="theme-color" content="#07101D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D8A94A'/%3E%3Cpath d='M9 23V14a7 7 0 0 1 14 0v9' fill='none' stroke='%2307101D' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css?v=23">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+<script src="i18n.js"></script>
+</head>
+<body data-page="map">
+<div class="app">
+  <header class="topbar">
+    <a class="icon-btn" href="index.html" aria-label="رجوع" data-icon="chevL"></a><a class="brand" href="index.html" data-logo data-h="24" aria-label="ريتيك — الرئيسية"></a>
+    <span class="sp"></span><nav class="topnav" aria-label="أقسام"><a href="map.html">الوحدات</a><a href="map.html?deal=rent">إيجار</a><a href="filters.html">الفلاتر</a><a href="assistant.html">المساعد</a><a href="add.html">أضف عقارك</a></nav>
+    <a class="icon-btn" href="notifications.html" aria-label="تنبيهات" data-icon="bell"></a>
+  </header>
+  <div class="pad" style="padding-block-start:2px">
+    <div class="seg" id="mapTabs">
+      <button type="button" data-deal="sale" aria-pressed="true">بيع <i>Buy</i></button>
+      <button type="button" data-deal="rent" aria-pressed="false">إيجار <i>Rent</i></button>
+      <button type="button" data-deal="invest" aria-pressed="false">استثمار <i>Invest</i></button>
+    </div>
+    <div class="searchbox">
+      <div class="inp"><span data-icon="search" data-size="16"></span>
+        <input id="mapSearch" type="search" dir="auto" placeholder="ابحث أو اتكلم" aria-label="ابحث في المنطقة">
+        <button class="micbtn" type="button" id="mapMic" aria-label="ابحث بالصوت" data-icon="mic" data-size="17"></button></div>
+      <span class="citysel" id="mapArea">كل المناطق</span>
+    </div>
+    <p class="vnote" id="mapNote" role="status" aria-live="polite"></p>
+    <div class="chips" style="margin-block-start:10px">
+      <a class="chip" href="filters.html"><span data-icon="sliders" data-size="12"></span>السعر <i>Price</i></a>
+      <a class="chip" href="filters.html"><span data-icon="bed" data-size="12"></span>الغرف <i>Beds</i></a>
+      <a class="chip" href="filters.html">فلاتر <i>More Filters</i></a>
+    </div>
+    <div class="mapwrap">
+      <div id="rtMap" role="region" aria-label="خريطة مناطق ريتيك"></div>
+      <div class="mappill" id="mapCount">—</div>
+    </div>
+    <div class="sheet" style="position:relative">
+      <div id="mapSheet"></div>
+      <div class="shotcount" id="shotCount">1/3</div>
+    </div>
+  </div>
+  <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
+</div>
+<script src="../demo/data.js"></script>
+<script src="icons.js"></script>
+<script src="store.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

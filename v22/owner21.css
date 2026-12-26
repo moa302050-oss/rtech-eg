@@ -1,0 +1,105 @@
+/* R-TECH v21 — the owner's dashboard layer on top of v20.
+   Today's line and done list, the approve/reject pair on every review card,
+   the members org chart, the activity done-tree, and the amber approvals group.
+   Navy and gold only: hairlines, 14px radius, 16–20px padding, one muted count
+   colour, 16px line icons, one soft shadow layer, and a build-in on every screen. */
+:root{
+  --v21-line:rgba(150,196,238,.16);
+  --v21-line2:rgba(150,196,238,.09);
+  --v21-mut:#8FA3BA;
+  --v21-amber:#E3A94F;
+  --v21-r:14px;
+  --v21-shadow:0 16px 36px rgba(0,0,0,.34);
+}
+@keyframes v21in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes v21rail{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* ---- 1. النهاردة ---- */
+.v21-today{margin-block:14px 4px;padding:16px;border:1px solid var(--v21-line);border-radius:var(--v21-r);
+  background:linear-gradient(180deg,rgba(19,39,65,.92),rgba(15,32,51,.92));box-shadow:var(--v21-shadow);
+  animation:v21in .45s both}
+.v21-today-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.v21-today-top b{font-family:var(--fd);font-weight:600;font-size:15px;color:#fff;letter-spacing:.2px}
+.v21-today-top span{font-size:11px;color:var(--v21-mut)}
+.v21-done{list-style:none;margin:13px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.v21-done li{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--v21-mut);line-height:1.45}
+.v21-done li i{width:17px;height:17px;flex:0 0 17px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(87,201,154,.13);border:1px solid rgba(87,201,154,.3);color:#57C99A;font-style:normal;font-size:9px}
+.v21-done li p{margin:0}
+.v21-done li b{font-family:var(--fd);font-weight:600;font-size:13px;color:#fff;margin-inline:1px}
+
+/* ---- 2. اعتماد / رفض ---- */
+.v21-dec{display:flex;align-items:center;gap:8px;margin-block-start:10px}
+.v21-dec .adm-ok{flex:1 1 auto;justify-content:center;min-width:0}
+.v21-no{flex:0 0 auto;height:34px;padding-inline:15px;border-radius:11px;font-family:var(--fb);font-size:12px;
+  color:#C9D6E4;background:transparent;border:1px solid rgba(214,226,240,.22);cursor:pointer;transition:.18s}
+.v21-no:hover{border-color:rgba(214,226,240,.34)}
+.v21-no:active{background:rgba(255,255,255,.06)}
+.adm-uchips .pill.v21-rej{color:var(--v21-mut);border-color:var(--v21-line)}
+
+/* ---- 3. الأعضاء — the org chart ---- */
+.v21-org{position:relative;margin-block-start:10px;padding-inline-start:20px}
+.v21-org::before{content:"";position:absolute;inset-inline-start:9px;inset-block-start:54px;inset-block-end:30px;width:1px;
+  background:linear-gradient(180deg,rgba(216,169,74,.55),rgba(150,196,238,.16));transform-origin:top;
+  animation:v21rail .55s .12s both}
+.v21-you{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:var(--v21-r);
+  border:1px solid rgba(216,169,74,.42);background:linear-gradient(135deg,rgba(216,169,74,.16),rgba(216,169,74,.04));
+  animation:v21in .45s both}
+.v21-you .v21-av{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(216,169,74,.18);color:var(--gold2)}
+.v21-you .v21-av svg{width:17px;height:17px}
+.v21-you-t{flex:1 1 auto;min-width:0}
+.v21-you-t b{display:block;font-family:var(--fd);font-size:14px;font-weight:600;color:#fff;line-height:1.3}
+.v21-you-t span{display:block;font-size:10.5px;color:var(--v21-mut)}
+.v21-you em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:600;color:#0A1526;padding:5px 12px;
+  border-radius:999px;background:linear-gradient(160deg,var(--gold2),var(--gold))}
+.v21-dept{position:relative;margin-block-start:12px;border:1px solid var(--v21-line);border-radius:var(--v21-r);
+  background:var(--card);animation:v21in .5s both;transition:.2s}
+.v21-dept::before{content:"";position:absolute;inset-inline-start:-20px;inset-block-start:26px;width:20px;height:1px;
+  background:rgba(150,196,238,.22)}
+.v21-dept.is-open{border-color:rgba(216,169,74,.38);box-shadow:0 10px 26px rgba(0,0,0,.28);transform:translateY(-2px)}
+.v21-dept-h{display:flex;align-items:center;gap:9px;padding:13px 15px}
+.v21-dept-h>svg{width:16px;height:16px;flex:0 0 16px;color:var(--gold2)}
+.v21-dept-h b{font-family:var(--fd);font-size:13.5px;font-weight:600;color:#fff}
+.v21-dept-h span{margin-inline-start:auto;font-size:10.5px;color:var(--v21-mut)}
+.v21-dept-b{border-block-start:1px solid var(--v21-line2);padding:7px 9px 9px}
+.v21-dept-b .adm-mwrap{margin:0}
+.v21-dept-b .adm-mrow{background:transparent;border:0;padding:9px 7px;margin:0;animation:v21in .4s both}
+.v21-dept-b .adm-mmain span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v21-dept-b .adm-mchips{flex-wrap:nowrap}
+.v21-dept-b .adm-mrow.is-you{background:rgba(216,169,74,.1);border-radius:10px}
+.v21-empty{font-size:11px;color:var(--v21-mut);padding:11px 8px;text-align:center}
+
+/* ---- 4. السجل — a done-tree, not a table ---- */
+.v21-evhead{display:flex;align-items:center;gap:8px;margin-block:2px 9px;font-size:11px;color:var(--v21-mut)}
+.v21-evhead b{font-family:var(--fd);font-size:13px;font-weight:600;color:#fff}
+.v21-tree{border:1px solid var(--v21-line);border-radius:var(--v21-r);background:var(--card);padding:4px 6px}
+.v21-ev{display:flex;align-items:center;gap:10px;padding:11px 8px;border-block-end:1px solid var(--v21-line2);
+  animation:v21in .4s both}
+.v21-ev:last-child{border-block-end:0}
+.v21-ev i{width:18px;height:18px;flex:0 0 18px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(87,201,154,.12);border:1px solid rgba(87,201,154,.28);color:#57C99A;font-style:normal;font-size:10px}
+.v21-ev p{margin:0;flex:1 1 auto;min-width:0;font-size:11.5px;color:#DCE6F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v21-ev p b{font-weight:600;color:#fff}
+.v21-ev time{flex:0 0 auto;font-size:10px;color:var(--v21-mut)}
+
+/* ---- 5. التنبيهات — what waits for him, in amber ---- */
+.v21-alerts{margin-block:0 16px;padding:14px 15px;border:1px solid rgba(227,169,79,.34);border-radius:var(--v21-r);
+  background:linear-gradient(180deg,rgba(227,169,79,.1),rgba(227,169,79,.03));animation:v21in .45s both}
+.v21-alerts-h{display:flex;align-items:center;gap:8px;margin-block-end:8px}
+.v21-alerts-h b{font-family:var(--fd);font-size:13.5px;font-weight:600;color:var(--v21-amber)}
+.v21-alerts-h span{margin-inline-start:auto;font-size:10.5px;color:var(--v21-amber)}
+.v21-alert{display:flex;align-items:center;gap:10px;padding:10px 0;border-block-start:1px solid rgba(227,169,79,.16);
+  color:inherit;text-decoration:none}
+.v21-alert:first-of-type{border-block-start:0}
+.v21-alert p{margin:0;flex:1 1 auto;min-width:0;font-size:11.5px;color:#EAF1F9;line-height:1.5}
+.v21-alert p span{display:block;font-size:10px;color:rgba(227,169,79,.88)}
+.v21-alert em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:600;color:#0A1526;padding:5px 11px;
+  border-radius:999px;background:linear-gradient(160deg,var(--gold2),var(--gold))}
+.v21-plain-h{display:flex;align-items:center;gap:8px;margin-block:0 8px;font-size:11px;color:var(--v21-mut)}
+
+/* motion is a courtesy, not a requirement: with reduced motion every screen is
+   simply there, complete, with nothing left at zero opacity */
+@media (prefers-reduced-motion: reduce){
+  .v21-today,.v21-you,.v21-dept,.v21-dept-b .adm-mrow,.v21-ev,.v21-alerts,.v21-org::before{animation:none!important}
+}
