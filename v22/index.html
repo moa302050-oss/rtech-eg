@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ريتيك · وحدات استلام فوري للبيع والايجار</title>
+<meta name="description" content="ريتيك: وحدات استلام فوري للبيع والايجار، 0% عمولة من المالك، 1% على المشتري، ونص شهر على المستأجر.">
+<meta name="theme-color" content="#061220">
+<link rel="icon" href="img/logo-mark.png">
+<link rel="stylesheet" href="fonts.css?v=23">
+<link rel="stylesheet" href="app.css">
+<script src="i18n.js"></script>
+</head>
+<body data-page="home">
+<div class="app">
+
+  <header class="topbar">
+    <a class="brand13" href="index.html" aria-label="ريتيك — الرئيسية">
+      <img class="mk" src="img/logo-mark.png" alt="شعار ريتيك" width="46" height="41">
+      <span class="rule" aria-hidden="true"></span>
+      <span class="word">R-TECH<small>REAL ESTATE · SMARTER</small></span>
+    </a>
+    <a class="add-btn" href="add.html"><span data-icon="plus" data-size="14"></span>أضف عقارك</a>
+  </header>
+
+  <section class="h13-his">
+    <img src="img/hero-his.webp" width="756" height="440"
+         alt="ريتيك — Resale &amp; Rent، وحدات استلام فوري للبيع والايجار، 0% عمولة من المالك، المشتري 1%، المستأجر نص شهر" fetchpriority="high">
+  </section>
+
+  <div class="sectors"><div class="srow" id="tiles"></div></div>
+
+  <nav class="gates" aria-label="نوع التعامل">
+    <a class="gate" href="map.html?deal=sale"><span data-icon="home"></span><span class="gt"><b>بيع</b><i class="en">Buy</i></span></a>
+    <a class="gate on" href="map.html?deal=rent" aria-current="page"><span data-icon="cal"></span><span class="gt"><b>إيجار</b><i class="en">Rent</i></span></a>
+    <a class="gate" href="map.html?deal=invest"><span data-icon="chart"></span><span class="gt"><b>استثمار</b><i class="en">Invest</i></span></a>
+  </nav>
+
+  <form class="s13" id="searchForm" role="search">
+    <span class="pin" data-icon="pin" data-size="18"></span>
+    <input id="kw" type="search" dir="rtl" placeholder="ابحث بالمنطقة أو المشروع" aria-label="ابحث بالمنطقة أو المشروع">
+    <button class="micbtn s13mic" type="button" id="kwMic" aria-label="ابحث بالصوت" data-icon="mic" data-size="18"></button>
+    <button class="go" type="submit" aria-label="بحث" data-icon="search" data-size="20"></button>
+  </form>
+  <p class="vnote" id="kwNote" role="status" aria-live="polite"></p>
+
+  <section class="sec13">
+    <div class="sec13-h">
+      <h2>عقارات مختارة لك</h2>
+      <a class="all" href="listings.html?deal=sale">عرض الكل <span data-icon="chevL" data-size="12"></span></a>
+    </div>
+    <div class="cgrid" id="featured"></div>
+  </section>
+
+  <section class="sec13">
+    <a class="fin-card" href="finishing.html">
+      <span class="fin-ic" data-icon="sparkle" data-size="20"></span>
+      <span class="ft"><b>تشطيبات وصيانة بالتقسيط</b><i>تنفيذ بإشراف R-TECH، بعقود وتقسيط موثّق قبل بدء العمل</i></span>
+      <span class="chev" data-icon="chevL" data-size="14"></span>
+    </a>
+  </section>
+
+  <nav class="tabbar" aria-label="التنقل"><div class="tabbar-in"></div></nav>
+</div>
+<script src="../demo/data.js"></script>
+<script src="icons.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
