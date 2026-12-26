@@ -101,3 +101,24 @@ from public.search_requests s
 where public.is_admin() or (public.me() = 'sales' and s.assigned_to = auth.uid());
 revoke all on public.v_clients from anon;
 grant select on public.v_clients to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 6. A unit owner completes a unit that came back to him.
+--    The guide: ناقصة أو مرفوضة goes back to its owner to complete what the
+--    written reason asks for, then returns to review. So he may update his own
+--    row while it is draft or rejected, and the only state change he may make
+--    is resubmitting it to received. He can never set published, reserved,
+--    sold_rented or paused, and never touch another owner's unit.
+--
+--    Verified on the live database with a real unit_owner identity:
+--      own rejected unit -> received          succeeded
+--      another owner's unit                   invisible and untouched (0 rows)
+--      own unit -> published                  refused: new row violates row-level
+--                                             security policy
+-- ---------------------------------------------------------------------------
+drop policy if exists units_owner_update on public.properties;
+create policy units_owner_update on public.properties for update to authenticated
+  using (public.me() = 'unit_owner' and owner_id = auth.uid()
+         and status::text in ('draft', 'rejected'))
+  with check (public.me() = 'unit_owner' and owner_id = auth.uid()
+              and status::text in ('draft', 'rejected', 'received'));

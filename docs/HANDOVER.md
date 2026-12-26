@@ -49,7 +49,9 @@ Tables you may read and write (full definitions in `backend/supabase/migrations/
 
 Views: `v_late` (everything with no state, no owner, or an overdue next step, filtered by role) and `v_clients` (the only door to a client's phone number, and it now carries `property_id`). Read them; do not select a client's phone from the base table.
 
-A unit owner can insert his own unit, policy `units_owner_insert`: only rows with `owner_id = auth.uid()` and only in `draft` or `received`. He cannot move a unit past the review door; that is staff work.
+A unit owner can insert his own unit (policy `units_owner_insert`): only rows with `owner_id = auth.uid()` and only in `draft` or `received`.
+
+He can also edit his own unit while it is `draft` or `rejected`, to complete what the written review reason asks for, and the only state change he may make is resubmitting it to `received` (policy `units_owner_update`). He can never set `published`, `reserved`, `sold_rented` or `paused`, and never touch another owner's unit. Everything past the review door is staff work.
 
 States, unit (`properties.status`), with the guide's own word for the label:
 
