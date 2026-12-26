@@ -3,46 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ريتيك · الدخول والصلاحيات</title>
+<title>ريتيك · الدخول</title>
 <link rel="stylesheet" href="fonts.css">
 <style>
   :root{
-    --navy:#07101D; --card:#0F2033; --card2:#132741; --line:rgba(255,255,255,.08);
-    --gold:#D8A94A; --gold2:#F0CE8B; --ink:#F6F1E7; --tx:#C9D5E2; --mut:#A9B9CA;
+    --navy:#050E1B; --card:#092042; --card2:#0C2A52;
+    --cyan:#00CCEB; --cyan2:#6FE6FA;
+    --gold:#FAC843; --gold2:#FFDE7A;
+    --ink:#F6F1E7; --tx:#C9D5E2; --mut:#8FA6C0;
     --up:#6FD3A5; --down:#E39B88;
     --r1:8px; --r2:14px; --r3:18px;
     --fd:"Alexandria","Alexandria AR",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--navy);color:var(--ink);font-family:var(--fd);font-size:13px}
-  body{min-height:100dvh;padding:16px 16px 40px}
-  .wrap{max-width:560px;margin:0 auto}
+  html,body{margin:0;background:var(--navy);color:var(--ink);font-family:var(--fd);font-size:13px;overflow-x:hidden;max-width:100%}
+  body{min-height:100dvh}
+  .wrap{max-width:560px;margin:0 auto;position:relative;overflow-x:clip}
+
+  /* ---------- the photo band ---------- */
+  .hero{position:relative;height:34vh;min-height:230px;max-height:300px;
+    background:#061224 url("login-hero.jpg") center 30%/cover no-repeat;
+    border-radius:0 0 26px 26px;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(5,14,27,.55) 0%,rgba(5,14,27,.12) 45%,rgba(5,14,27,.92) 100%)}
+  .brand{position:absolute;top:14px;right:16px;left:16px;display:flex;align-items:center;gap:10px;z-index:2}
+  .brand .txt{flex:1;text-align:right;line-height:1.1}
+  .brand .txt b{display:block;font-size:20px;font-weight:600;color:#fff}
+  .brand .txt span{display:block;font-size:11px;letter-spacing:.22em;color:#DCE9F5;margin-top:3px}
+  .brand .div{width:1px;height:30px;background:rgba(255,255,255,.35)}
+  .brand .mark{width:44px;height:44px;border-radius:12px;background:var(--cyan);display:grid;place-items:center;
+    color:#04202E;font-weight:700;font-size:24px;box-shadow:0 8px 24px rgba(0,204,235,.35)}
+
+  /* ---------- the glow + card ---------- */
+  .glow{position:absolute;top:calc(34vh - 150px);left:50%;transform:translateX(-50%);
+    width:min(520px,118vw);aspect-ratio:1;border-radius:50%;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(0,204,235,.22),rgba(0,204,235,.06) 55%,transparent 72%)}
+  .cardwrap{position:relative;margin-top:-64px;padding:0 14px 28px}
+  .card{position:relative;background:linear-gradient(180deg,#0B2547 0%,var(--card) 55%,#081A34 100%);
+    border-radius:22px;padding:22px 18px 20px;
+    box-shadow:0 0 0 1px rgba(0,204,235,.38), 0 0 34px rgba(0,204,235,.18), 0 24px 60px rgba(0,0,0,.5)}
+  .card h1{display:flex;align-items:center;gap:10px;margin:0;font-size:24px;font-weight:600;color:#fff}
+  .card h1 svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.7}
+  .u{width:64px;height:3px;border-radius:2px;background:var(--cyan);margin:10px 0 0}
+  .welcome{font-size:12px;letter-spacing:.16em;color:var(--cyan2);text-transform:uppercase;margin:0 0 6px}
+  .login-en{font-size:11px;letter-spacing:.18em;color:var(--mut);margin:8px 0 0}
+  .card p.desc{margin:14px 0 18px;font-size:13px;line-height:1.9;color:var(--tx)}
+
+  .field{margin-bottom:14px}
+  .field label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--tx);margin-bottom:7px}
+  .field label svg{width:15px;height:15px;stroke:var(--cyan2);fill:none;stroke-width:1.6}
+  .inp{position:relative}
+  .inp input{width:100%;min-height:52px;border-radius:var(--r2);border:1px solid rgba(0,204,235,.22);
+    background:rgba(255,255,255,.045);color:#fff;font-family:var(--fd);font-size:14px;padding:0 46px 0 14px}
+  .inp input::placeholder{color:#7E96B2}
+  .inp input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,204,235,.16)}
+  .inp svg{position:absolute;top:50%;transform:translateY(-50%);right:14px;width:19px;height:19px;
+    stroke:var(--cyan2);fill:none;stroke-width:1.6;pointer-events:none}
+
+  button.go{width:100%;min-height:56px;border:0;border-radius:999px;cursor:pointer;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#08203A;
+    font-family:var(--fd);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 10px 26px rgba(250,200,67,.28)}
+  button.go .arw{width:26px;height:26px;border-radius:50%;background:#08203A;display:grid;place-items:center}
+  button.go .arw svg{width:14px;height:14px;stroke:var(--gold);fill:none;stroke-width:2.2}
+  button.go .lbl{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+  button.go .lbl small{font-size:10px;letter-spacing:.16em;font-weight:600;opacity:.72;margin-top:2px}
+  button.go:disabled{opacity:.6}
+
+  .err{margin:12px 0 0;font-size:12.5px;color:var(--down);line-height:1.7;min-height:18px}
+
+  .sky{display:flex;justify-content:center;margin:18px 0 10px;color:rgba(0,204,235,.55)}
+  .sky svg{width:120px;height:16px;stroke:currentColor;fill:none;stroke-width:1.4}
+  .foot-note{margin:0;text-align:center;font-size:11.5px;line-height:1.9;color:var(--mut)}
+
+  /* ---------- demo block ---------- */
+  .demo{margin:16px 14px 0;background:rgba(255,255,255,.03);border:1px solid rgba(0,204,235,.18);
+    border-radius:var(--r3);padding:16px}
+  .demo .dt{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:13px;font-weight:600;color:#fff}
+  .demo .dt i{font-style:normal;font-size:10.5px;letter-spacing:.08em;padding:3px 8px;border-radius:999px;
+    background:rgba(0,204,235,.14);color:var(--cyan2)}
+  .demo p.dn{margin:0 0 12px;font-size:12px;color:var(--mut);line-height:1.85}
+  .demo .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .demo button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);color:var(--tx);
+    font-family:var(--fd);font-weight:500;font-size:13px;min-height:48px;border-radius:12px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:7px}
+  .demo button b{color:#fff;font-weight:600}
+  .demo .sep{margin:14px 0 0;text-align:center;font-size:11.5px;color:var(--mut)}
+
+  /* ---------- the signed-in app (unchanged behaviour) ---------- */
+  .wrap.app{padding:16px 16px 40px}
   header.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-  .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.02em}
-  .brand b{font-size:15px}
-  .brand span{font-size:12px;color:var(--mut);letter-spacing:.08em}
+  .brandline{display:flex;align-items:center;gap:8px;font-weight:600}
+  .brandline b{font-size:15px}
+  .brandline span{font-size:12px;color:var(--mut);letter-spacing:.08em}
   .logo{width:34px;height:34px;border-radius:var(--r1);background:linear-gradient(140deg,var(--gold),var(--gold2));display:grid;place-items:center;color:#07101D;font-weight:700}
   .spacer{flex:1}
-  .card{background:var(--card);border-radius:var(--r3);padding:20px}
-  h1{font-size:19px;margin:0 0 6px}
-  p.sub{margin:0 0 18px;color:var(--mut);font-size:12.5px;line-height:1.8}
-  label{display:block;font-size:12.5px;color:var(--tx);margin:0 0 6px}
-  input{width:100%;min-height:46px;border-radius:var(--r2);border:0;background:var(--card2);
-    color:var(--ink);font-family:var(--fd);font-size:14px;padding:0 14px;margin-bottom:14px}
-  input:focus{outline:2px solid var(--gold);outline-offset:1px}
-  button{font-family:var(--fd);font-size:14px;font-weight:600;border:0;border-radius:var(--r2);
-    min-height:46px;padding:0 18px;cursor:pointer;background:var(--card2);color:var(--ink)}
-  button.primary{background:var(--gold);color:#07101D;width:100%}
-  button.ghost{background:transparent;color:var(--tx);border:0;min-height:44px}
-  .err{margin:12px 0 0;font-size:12.5px;color:var(--down);line-height:1.7;min-height:18px}
-  .hint{margin:16px 0 0;font-size:12px;color:var(--mut);line-height:1.8}
+  button.ghost{font-family:var(--fd);font-size:13px;background:transparent;color:var(--tx);border:0;min-height:44px;cursor:pointer}
   .who{display:flex;align-items:center;gap:10px;margin-bottom:14px}
   .chip{font-size:12px;padding:7px 12px;border-radius:999px;background:var(--card2);color:var(--tx)}
-  .chip.owner{background:rgba(216,169,74,.16);color:var(--gold2)}
+  .chip.owner{background:rgba(250,200,67,.16);color:var(--gold2)}
   h2{font-size:15px;margin:22px 0 10px;display:flex;align-items:baseline;gap:8px}
   h2 small{font-size:12px;color:var(--mut);font-weight:400}
-  .row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r2);
-    padding:14px;margin-bottom:10px}
+  .row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r2);padding:14px;margin-bottom:10px}
   .row .id{font-size:12px;color:var(--mut);direction:ltr}
   .row .t{flex:1;min-width:0}
   .row .t b{display:block;font-size:13px;font-weight:500}
@@ -50,72 +112,89 @@
   .row .v{font-size:14px;font-weight:600;direction:ltr;white-space:nowrap}
   .tag{font-size:12px;padding:6px 10px;border-radius:var(--r1);background:var(--card2);color:var(--tx);white-space:nowrap}
   .tag.late{background:rgba(227,155,136,.14);color:var(--down)}
-  .tag.ok{background:rgba(111,211,165,.14);color:var(--up)}
   .empty{background:var(--card);border-radius:var(--r2);padding:22px 16px;text-align:center;color:var(--mut);font-size:12.5px;line-height:1.8}
   .empty b{display:block;font-size:22px;color:var(--mut);margin-bottom:8px}
-  .demo{margin-top:18px;background:var(--card);border-radius:var(--r3);padding:18px}
-  .demo .dt{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:13px;font-weight:600}
-  .demo .dt i{font-style:normal;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(216,169,74,.16);color:var(--gold2)}
-  .demo p.dn{margin:0 0 12px;font-size:12px;color:var(--mut);line-height:1.8}
-  .demo .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .demo button{background:var(--card2);color:var(--tx);font-weight:500;font-size:13px;
-    min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
-  .demo button:hover{color:var(--ink)}
-  .demo button b{font-weight:600;color:var(--ink)}
-  .demo .sep{margin:16px 0 0;font-size:12px;color:var(--mut);line-height:1.8;text-align:center}
   .foot{margin-top:22px;font-size:12px;color:var(--mut);line-height:1.9}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<!-- ============ sign in ============ -->
+<div class="wrap" id="signin">
+  <div class="hero">
+    <div class="brand">
+      <div class="mark">R</div>
+      <div class="div"></div>
+      <div class="txt"><b>ريتيك</b><span>R-TECH</span></div>
+    </div>
+  </div>
+  <div class="glow"></div>
+
+  <div class="cardwrap">
+    <div class="card">
+      <p class="welcome">Welcome</p>
+      <h1><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg> الدخول</h1>
+      <div class="u"></div>
+      <p class="login-en">LOGIN</p>
+
+      <div class="field">
+        <label for="em"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg> الإيميل</label>
+        <div class="inp">
+          <input id="em" type="email" inputmode="email" autocomplete="username" placeholder="name@rtech.eg">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pw"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg> كلمة السر</label>
+        <div class="inp">
+          <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+        </div>
+      </div>
+
+      <button class="go" id="go">
+        <span class="lbl">دخول<small>LOGIN</small></span>
+        <span class="arw"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <p class="err" id="err"></p>
+
+      <div class="sky">
+        <svg viewBox="0 0 120 16"><path d="M2 15h116"/><path d="M34 15V9h6v6M44 15V6h7v9M55 15V9h6v6"/><path d="M28 15v-3h2v3M70 15v-3h2v3"/><path d="M78 15V8h6v7M88 15V5h7v10M99 15V10h6v5"/></svg>
+      </div>
+    </div>
+
+    <section class="demo" id="demo">
+      <p class="dt">دخول تجريبي</p>
+      <div class="btns">
+        <button type="button" data-demo="owner@rtech.eg"><b>محمد</b> المالك</button>
+        <button type="button" data-demo="sara@rtech.eg"><b>سارة</b> أدمن</button>
+        <button type="button" data-demo="karim@rtech.eg"><b>كريم</b> سيلز</button>
+        <button type="button" data-demo="mona@rtech.eg"><b>منى</b> سيلز</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ signed in ============ -->
+<div class="wrap app" id="app" hidden>
   <header class="top">
-    <div class="brand"><div class="logo">R</div><div><b>ريتيك</b><br><span>R-TECH</span></div></div>
+    <div class="brandline"><div class="logo">R</div><div><b>ريتيك</b><br><span>R-TECH</span></div></div>
     <div class="spacer"></div>
-    <button class="ghost" id="out" hidden>خروج</button>
+    <button class="ghost" id="out">خروج</button>
   </header>
-
-  <section id="signin" class="card">
-    <h1>الدخول</h1>
-    <p class="sub">سجّل بإيميلك وكلمة السر. كل دور بيشوف اللي يخصه بس — الأدمن بيشوف كل العملاء وأرقامهم، والسيلز بيشوف عملاءه هو بس.</p>
-    <label for="em">الإيميل</label>
-    <input id="em" type="email" inputmode="email" autocomplete="username" placeholder="name@rtech.eg">
-    <label for="pw">كلمة السر</label>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
-    <button class="primary" id="go">دخول</button>
-    <p class="err" id="err"></p>
-    <p class="hint">للمعاينة مش محتاج إيميل ولا كلمة سر — الأزرار تحت بتدخلك بأي دور على طول.</p>
-  </section>
-
-  <section class="demo" id="demo">
-    <p class="dt">دخول تجريبي <i>للمعاينة بس</i></p>
-    <p class="dn">دوس على أي دور وتشوف الشاشة اللي بيشوفها — من غير إيميل ولا كلمة سر. الحسابات دي تجريبية على نفس القاعدة، وبتتشال أول ما حسابات فريقك الحقيقية تتعمل.</p>
-    <div class="btns">
-      <button type="button" data-demo="owner@rtech.eg"><b>محمد</b> المالك</button>
-      <button type="button" data-demo="sara@rtech.eg"><b>سارة</b> أدمن</button>
-      <button type="button" data-demo="karim@rtech.eg"><b>كريم</b> سيلز</button>
-      <button type="button" data-demo="mona@rtech.eg"><b>منى</b> سيلز</button>
-    </div>
-    <p class="sep">الدخول الحقيقي بحسابك فوق.</p>
-  </section>
-
-  <section id="app" hidden>
-    <div class="who">
-      <div class="chip" id="role">—</div>
-      <div class="chip" id="name">—</div>
-    </div>
-
-    <h2>المتأخر <small id="lateN"></small></h2>
-    <div id="late"></div>
-
-    <h2>الوحدات <small id="unitN"></small></h2>
-    <div id="units"></div>
-
-    <h2>العملاء <small id="clientN"></small></h2>
-    <div id="clients"></div>
-
-    <p class="foot">الأرقام دي بيانات تجريبية عشان تجرب الصلاحيات. القاعدة نفسها فيها الوحدات والعملاء الحقيقيين أول ما تبدأ.</p>
-  </section>
+  <div class="who">
+    <div class="chip" id="role">—</div>
+    <div class="chip" id="name">—</div>
+  </div>
+  <h2>المتأخر <small id="lateN"></small></h2>
+  <div id="late"></div>
+  <h2>الوحدات <small id="unitN"></small></h2>
+  <div id="units"></div>
+  <h2>العملاء <small id="clientN"></small></h2>
+  <div id="clients"></div>
+  <p class="foot">الأرقام دي بيانات تجريبية عشان تجرب الصلاحيات. القاعدة نفسها فيها الوحدات والعملاء الحقيقيين أول ما تبدأ.</p>
 </div>
 
 <script type="module">
