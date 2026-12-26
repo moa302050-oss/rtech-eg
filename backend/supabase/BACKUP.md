@@ -2,8 +2,12 @@
 
 النسخة المجانية من Supabase مالهاش نسخ احتياطي تلقائي، فالنسخة عندنا بتيجي من
 GitHub Actions: كل يوم الساعة ٣:٣٠ الفجر بيعمل `pg_dump` لقاعدة `rtech-eg`،
-بيضغطه، وبيحفظه في مجلد `backups/` جوه الريبو نفسه (آخر ١٤ يوم)، وكمان بيرفعه
-كـ artifact بيتحفظ ٩٠ يوم.
+بيضغطه، وبيبعته على **ريبو خاص منفصل**: `moa302050-oss/rtech-backups`
+(آخر ١٤ يوم). الريبو ده Private.
+
+**مهم:** الـ dump ما بيتحفظش أبداً في ريبو `rtech-eg`، لأن الريبو ده Public
+والـ dump فيه أسماء عملاء وأرقام تليفونات. مفيش نسخة في الريبو العام ولا في
+تاريخه، وممنوع ترجع تحطها هناك. `backups/` في `.gitignore` للأمان ده.
 
 النسخة بتشمل schema `public` بس (الجداول والـ views والـ functions). والـ workflow
 بيتأكد إن الملف فيه `CREATE TABLE` قبل ما يحفظه — لو `pg_dump` فشل، الـ run بيفشل
@@ -42,20 +46,27 @@ GitHub Actions: كل يوم الساعة ٣:٣٠ الفجر بيعمل `pg_dump`
    **Session mode** (البورت ٥٤٣٢)، وبدّل اسم المستخدم بـ `backup_reader` وكلمة
    السر باللي حطيتها فوق.
 
-3. في GitHub: Settings → Secrets and variables → Actions → New repository secret
-   باسم `SUPABASE_DB_URL`، والقيمة هي الـ connection string كامل.
+3. اعمل ريبو **خاص** اسمه `rtech-backups` تحت نفس الحساب.
 
-4. شغّل الـ workflow مرة باليد من تبويب Actions (db-backup → Run workflow) عشان
-   تتأكد إن أول نسخة اتحفظت.
+4. اعمل SSH key جديد (من غير passphrase)، وحط النص العام بتاعه Deploy key في
+   `rtech-backups` → Settings → Deploy keys، وفعّل **Allow write access**.
+
+5. في ريبو `rtech-eg`: Settings → Secrets and variables → Actions، وضيف سرّين:
+   - `SUPABASE_DB_URL` = الـ connection string الكامل من خطوة ٢.
+   - `BACKUP_DEPLOY_KEY` = النص الخاص (private key) بتاع الـ deploy key من خطوة ٤.
+
+6. شغّل الـ workflow مرة باليد من تبويب Actions (db-backup → Run workflow) عشان
+   تتأكد إن أول نسخة اتحفظت في `rtech-backups`.
 
 ## الاسترجاع
 
 ```bash
-# نزّل آخر نسخة من الريبو
-git pull
+# نزّل الريبو الخاص بالنسخ (لازم يكون عندك صلاحية عليه)
+git clone git@github.com:moa302050-oss/rtech-backups.git
+cd rtech-backups
 
 # استرجع على قاعدة جديدة (مش على rtech-eg مباشرة قبل ما تجرب)
-gunzip -c backups/rtech-YYYY-MM-DD.sql.gz | psql "<connection string للقاعدة الجديدة>"
+gunzip -c rtech-YYYY-MM-DD.sql.gz | psql "<connection string للقاعدة الجديدة>"
 ```
 
 الترتيب اللي بيشتغل مع بعضه: الدالة `pgcrypto`، ثم الأنواع (enums)، ثم الجداول،
