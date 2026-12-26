@@ -115,6 +115,12 @@
 .n24-steps b.is-s{font-size:12px}
 .n24-steps span{display:block;margin-block-start:3px;font-size:12px;color:var(--n24-mut)}
 .n24-steps em{font-style:normal;color:rgba(150,196,238,.45);font-size:13px;flex:0 0 auto}
+.n24-steps.is-long{flex-wrap:wrap;gap:6px}
+.n24-steps.is-long>div{flex:1 1 100%;display:flex;align-items:baseline;justify-content:space-between;
+  text-align:start;padding:12px 14px;gap:10px}
+.n24-steps.is-long em{display:none}
+.n24-steps.is-long b{font-size:16px}
+.n24-steps.is-long span{margin-block-start:0}
 .n24-note{margin:14px 0 0;font-size:12px;line-height:1.85;color:var(--n24-mut)}
 
 /* ---------- a card with nothing in it ---------- */
