@@ -22,13 +22,11 @@
   function txt(n) { return n ? String(n.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
   function esc(t) { return String(t == null ? '' : t).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
   function n(v) { return String(v == null ? 0 : v); }
-  /* the noun follows the number: 1 وحدة · 2 وحدتين · 3-10 وحدات · 11+ وحدة */
-  function pl(v, one, two, many) {
+  /* the noun follows the number the way his own today band writes it
+     («2 معاينة · 3 منشورين · 5 وحدات»): 3-10 take the plural, the rest the singular */
+  function pl(v, one, many) {
     var k = Number(v) || 0;
-    if (k === 1) return one;
-    if (k === 2) return two;
-    if (k >= 3 && k <= 10) return many;
-    return one;
+    return (k >= 3 && k <= 10) ? many : one;
   }
   var UNITS = ['وحدة', 'وحدتين', 'وحدات'];
   var LEADS = ['ليد', 'ليدين', 'ليدز'];
@@ -87,9 +85,9 @@
           : d.todayOut
             ? '<i class="v22-dot"></i>خرج ' + T.fmt(d.todayOut) + ' · دخل ' + T.fmt(d.todayIn)
             : '<i class="v22-dot"></i>' + seenShort(p) + ' · دخل ' + T.fmt(d.todayIn);
-      var nums = '<span class="v22-nums"><b>' + n(d.nums.rev) + '</b> ' + pl(d.nums.rev, UNITS[0], UNITS[1], UNITS[2])
-        + ' · <b>' + n(d.nums.leads) + '</b> ' + pl(d.nums.leads, LEADS[0], LEADS[1], LEADS[2])
-        + ' · <b>' + n(d.nums.view) + '</b> ' + pl(d.nums.view, VIEWS[0], VIEWS[1], VIEWS[2]) + '</span>';
+      var nums = '<span class="v22-nums"><b>' + n(d.nums.rev) + '</b> ' + pl(d.nums.rev, UNITS[0], UNITS[2])
+        + ' · <b>' + n(d.nums.leads) + '</b> ' + pl(d.nums.leads, LEADS[0], LEADS[2])
+        + ' · <b>' + n(d.nums.view) + '</b> ' + pl(d.nums.view, VIEWS[0], VIEWS[2]) + '</span>';
       var perf = node('<div class="v22-perf">'
         + '<span class="v22-live">' + state + '</span>'
         + nums
@@ -160,9 +158,9 @@
       + '<div class="v22-block">'
       + '<h4>شغله النهاردة</h4>'
       + '<div class="v22-numrow">'
-      + '<span><b>' + n(d.nums.rev) + '</b> ' + pl(d.nums.rev, UNITS[0], UNITS[1], UNITS[2]) + ' راجعها</span>'
-      + '<span><b>' + n(d.nums.leads) + '</b> ' + pl(d.nums.leads, LEADS[0], LEADS[1], LEADS[2]) + ' رد عليها</span>'
-      + '<span><b>' + n(d.nums.view) + '</b> ' + pl(d.nums.view, VIEWS[0], VIEWS[1], VIEWS[2]) + '</span>'
+      + '<span><b>' + n(d.nums.rev) + '</b> ' + pl(d.nums.rev, UNITS[0], UNITS[2]) + ' راجعها</span>'
+      + '<span><b>' + n(d.nums.leads) + '</b> ' + pl(d.nums.leads, LEADS[0], LEADS[2]) + ' رد عليها</span>'
+      + '<span><b>' + n(d.nums.view) + '</b> ' + pl(d.nums.view, VIEWS[0], VIEWS[2]) + '</span>'
       + '</div>'
       + work
       + '</div>'
