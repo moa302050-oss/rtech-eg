@@ -87,11 +87,24 @@ window.RT_MONEY = (function () {
       unitCount: U.length
     };
   }
-  var DATA;
-  try { DATA = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { DATA = null; }
-  if (!DATA || !DATA.series || !DATA.ledger || !DATA.units || DATA.mi !== new Date().getMonth()) {
-    DATA = build();
-    try { localStorage.setItem(KEY, JSON.stringify(DATA)); } catch (e) {}
+  /* the numbers and the ledger are the owner's alone. The seat in the store
+     decides, and it is read when the screen is drawn rather than when this file
+     loads: his entry page signs him in a moment after the script runs. */
+  var DATA = null;
+  function isOwner() {
+    try {
+      var s = JSON.parse(localStorage.getItem('rtech.admin.v16') || 'null');
+      return !!(s && s.me && s.me.role === 'owner');
+    } catch (e) { return false; }
+  }
+  function ensure() {
+    if (DATA) return DATA;
+    try { DATA = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { DATA = null; }
+    if (!DATA || !DATA.series || !DATA.ledger || !DATA.units || DATA.mi !== new Date().getMonth()) {
+      DATA = build();
+      try { localStorage.setItem(KEY, JSON.stringify(DATA)); } catch (e) {}
+    }
+    return DATA;
   }
 
   /* ---------- the period ---------- */
@@ -321,6 +334,8 @@ window.RT_MONEY = (function () {
 
   function mountStrip() {
     if (document.body.getAttribute('data-admin') !== 'dash') return;
+    if (!isOwner()) return;              /* a member never sees the numbers */
+    ensure();
     var body = document.querySelector('.adm-body');
     if (!body || body.querySelector('.n23')) return;
     var el = node(stripHTML());
@@ -338,6 +353,8 @@ window.RT_MONEY = (function () {
 
   /* ---------- كشف العمولة ---------- */
   function screen() {
+    if (!isOwner()) return '';           /* the statement is his alone */
+    ensure();
     var L = DATA.ledger, T = DATA.totals;
     var p = T.expected ? Math.round(T.collected * 100 / T.expected) : 0;
     var rows = L.map(function (r) {
@@ -365,5 +382,6 @@ window.RT_MONEY = (function () {
       + 'الحقيقي محتاج جدول deals على Supabase: الوحدة، نوع الصفقة، المبلغ، المرحلة، تاريخ التحصيل — وسجل مين حصّل وامتى.</p>';
   }
 
-  return { data: DATA, screen: screen, period: period, totals: DATA.totals };
+  return { owner: isOwner, screen: screen, period: period, get data() { return DATA; },
+    get totals() { return DATA ? DATA.totals : null; } };
 })();
