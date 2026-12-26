@@ -1,0 +1,49 @@
+# النسخ الاحتياطي — R-TECH
+
+النسخة المجانية من Supabase مالهاش نسخ احتياطي تلقائي، فالنسخة عندنا بتيجي من
+GitHub Actions: كل يوم الساعة ٣:٣٠ الفجر بيعمل `pg_dump` لقاعدة `rtech-eg`،
+بيضغطه، وبيحفظه في مجلد `backups/` جوه الريبو نفسه (آخر ١٤ يوم)، وكمان بيرفعه
+كـ artifact بيتحفظ ٩٠ يوم.
+
+## الإعداد مرة واحدة
+
+1. في Supabase: SQL Editor، شغّل السطر اللي تحت. بيعمل مستخدم قاعدة بيانات
+   **قراءة فقط** اسمه `backup_reader` — مش بيقدر يكتب ولا يمسح حاجة.
+
+   ```sql
+   create role backup_reader with login password '<كلمة سر عشوائية طويلة>';
+   grant connect on database postgres to backup_reader;
+   grant usage on schema public to backup_reader;
+   grant select on all tables in schema public to backup_reader;
+   alter default privileges in schema public grant select on tables to backup_reader;
+   ```
+
+2. هات connection string من Supabase: Settings → Database → Connection string →
+   **Session mode** (البورت ٥٤٣٢)، وبدّل اسم المستخدم بـ `backup_reader` وكلمة
+   السر باللي حطيتها فوق.
+
+3. في GitHub: Settings → Secrets and variables → Actions → New repository secret
+   باسم `SUPABASE_DB_URL`، والقيمة هي الـ connection string كامل.
+
+4. شغّل الـ workflow مرة باليد من تبويب Actions (db-backup → Run workflow) عشان
+   تتأكد إن أول نسخة اتحفظت.
+
+## الاسترجاع
+
+```bash
+# نزّل آخر نسخة من الريبو
+git pull
+
+# استرجع على قاعدة جديدة (مش على rtech-eg مباشرة قبل ما تجرب)
+gunzip -c backups/rtech-YYYY-MM-DD.sql.gz | psql "<connection string للقاعدة الجديدة>"
+```
+
+الترتيب اللي بيشتغل مع بعضه: الدالة `pgcrypto`، ثم الأنواع (enums)، ثم الجداول،
+ثم الـ policies. ملف `backend/supabase/migrations/` فيه نفس الترتيب لو احتجت
+تبني القاعدة من الصفر بدل ما تسترجع dump.
+
+## تجربة الاسترجاع
+
+مرة كل شهر: استرجع آخر نسخة على مشروع تجريبي (مش على `rtech-eg`)، واتأكد إن
+الجداول والصلاحيات رجعت، وبعدها امسح المشروع التجريبي. نسخة ما اتجربتش
+استرجاعها مش نسخة.

@@ -1,0 +1,50 @@
+name: db-backup
+
+# The free backup route: a nightly dump of the rtech-eg database into this repo.
+# It needs one repository secret, SUPABASE_DB_URL, holding the session-mode
+# connection string of a read-only role (see backend/supabase/BACKUP.md).
+# Nothing here runs until that secret exists.
+
+on:
+  schedule:
+    - cron: '30 1 * * *'   # 03:30 Cairo
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Postgres client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Dump
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then echo "SUPABASE_DB_URL is not set"; exit 1; fi
+          mkdir -p backups
+          pg_dump "$DB_URL" --no-owner --no-privileges --schema=public \
+            | gzip -9 > "backups/rtech-$(date -u +%Y-%m-%d).sql.gz"
+          ls -lh backups
+
+      - name: Keep the last fourteen days
+        run: ls -1t backups/*.sql.gz | tail -n +15 | xargs -r rm -f
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtech-db-dump
+          path: backups/
+          retention-days: 90
+
+      - name: Commit the dump
+        run: |
+          git config user.name "rtech backup"
+          git config user.email "backup@rtech.local"
+          git add backups
+          git commit -m "backup $(date -u +%F)" || echo "nothing changed"
+          git push
