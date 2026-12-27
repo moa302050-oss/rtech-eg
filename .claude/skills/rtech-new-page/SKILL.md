@@ -39,6 +39,10 @@ Both pages that v5 was missing now exist in v13, so this is history: the unit pa
 
 Update `rtech-page-structure` and `rtech-deploy` in the same commit: the file list changes, and the deploy check should cover the new URL too. Then run the audit and the QA checklist on both pages.
 
+## If the design arrives as a Figma file
+
+A Figma file is read, not eyeballed. Open the frame at 390 and at 1440, take the fill and text styles (family, size, line-height, letter-spacing), the auto-layout gaps and the corner radii, and map each value to the `DESIGN.md` token that already holds it. Where a Figma value has no token, stop and add it to `DESIGN.md` in the same commit (`rtech-design-system`), then use it. Never rebuild from the exported PNG: the PNG has no line-height, no gap and no token names, and that is where "close enough" pages come from.
+
 ## Naming
 
 Lowercase, one word or hyphenated: `unit.html`, `listings.html`. No dates, no `v6`, no `new-`. A version lives in its directory, not in the filename.

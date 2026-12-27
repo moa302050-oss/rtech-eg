@@ -38,6 +38,28 @@ If a change pushes the file past the budget, the change is wrong, not the budget
 3. **Web fonts.** Two families, five weights requested in the Google Fonts URL. Do not add a third family or extra weights for one heading.
 4. **Long transitions on large elements.** A full-bleed image scaling for 1.1s is fine; five of them at once is not.
 
+## Layout shift (CLS)
+
+Budget: **CLS at or under 0.05** at 390 on the home, unit, map and assistant pages, measured at Fast 3G with the cache disabled. Google's "good" line is 0.1; we take half, because the page is image-heavy and the phone is mid-range.
+
+The causes, and the fix for each:
+
+| Cause | Fix |
+| --- | --- |
+| An `<img>` with no dimensions (card, gallery, similar rail) | `width` and `height` on the element, or `aspect-ratio` on its box with `object-fit: cover`. The slot is reserved before the bytes arrive |
+| Font swap | Alexandria and IBM Plex Sans Arabic land after first paint and their metrics differ from the fallback. Keep `h1`/`h2` in a line box that cannot grow (fixed line-height), and never size a container to its text when the text is still in the fallback font |
+| The hero | A `background-image` cannot shift. An `<img>` hero can, so its box is reserved in CSS and the image fills it |
+| The map | Leaflet needs a height before init. A container that grows when the tiles arrive shifts the whole page under it |
+| The assistant thread | Messages appended above the input push the input down. Reserve the thread's `min-height` and scroll inside it; the page never grows |
+| The tab bar and the WhatsApp bar | `position: fixed` with `padding-block-end` reserved on `.app`. Never inserted into the flow after load |
+| Late labels | The sample sentence, «قيد المراجعة» and the deal badge render with the card, never after a fetch or a timer |
+
+How to check, and what to write down:
+
+1. Devtools, Performance, Experience, layout shifts. Or in the console: a `PerformanceObserver` on `layout-shift`, summing `value` for entries where `hadRecentInput` is false, and reading `sources` to name the element that moved.
+2. Record the number in the change report. A shift at 8 seconds still counts if it lands inside a session window that opened before it, so measure the whole page, not the first screen.
+3. Re-measure after the fix on the same throttle. A CLS that moved from 0.2 to 0.04 is the evidence; a description of the fix is not.
+
 ## Before you call it done
 
 - Load the page with the network throttled to Fast 3G in devtools and confirm the hero text is readable before the images finish.

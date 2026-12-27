@@ -35,6 +35,38 @@ If a task needs a value that is not in `DESIGN.md`, stop: add it to `DESIGN.md` 
 
 `lang="ar" dir="rtl"`, logical properties only (`inset-inline-start`, `margin-block-start`, `padding-inline`) — never `left` / `right`. Direction-carrying icons are mirrored; unit codes, prices, the Latin tagline and `MARKET DATA` are pinned `dir="ltr"`. A physical `left` in a new rule is a bug even when it looks right.
 
+## Fluid typography
+
+The shipped scale in `DESIGN.md` §2 is fixed px, and that is correct for the app shell: it is 480px wide, the phone is the target, and a value that changes with the window there is a value nobody can review. Do not "improve" those numbers into `clamp()` in passing.
+
+When a page is built outside the 480px shell (a desktop marketing page, a share page, anything that has to hold at 1356), one size per role may be fluid, and it is written like this:
+
+```css
+/* h2_section: 16.5px in DESIGN.md. One step up at 1356 for a page wider than the app. */
+font-size: clamp(16.5px, 14.1px + 0.62vw, 22.5px);
+```
+
+The two ends are the rule: **the minimum is the `DESIGN.md` value at 390 and the maximum is that value (or the next one on the ladder) at 1356.** Compute the middle term, do not guess it: for a 390 to 1356 range, `slope = (max - min) / 9.66` and `intercept = min - 0.39 * slope`, which is where the `vw` and the `px` above come from.
+
+Why no fixed breakpoint sizes instead:
+
+- A px value behind `@media` is a jump the eye sees the moment the window crosses it, and every role needs its own query, so the scale drifts between roles.
+- A `clamp()` is one declaration per role and it cannot drift, because the two ends are tokens.
+
+Two limits that keep it honest: no more than two fluid roles on one page, and never on `card_title` or the micro labels. Below 12px the sub-pixel rounding hurts Arabic hinting, and those two roles only ever live inside the 480px app. Line-height stays unitless (`1.7` on body) and letter-spacing stays fixed: neither is fluid, and a `clamp()` on either is a bug.
+
+## Tokens are the single source
+
+Every colour, space, radius, shadow, border and type size a page uses comes from the `:root` block in `app.css` (or the `<style>` block in a single-file build). A literal in a page file is a second palette, and the repo has already paid for one: two conflicting palettes between `v5` and `v11` is why `DESIGN.md` opens with a warning.
+
+- No hex in a page file. `#D8A94A` in a page is `var(--gold)`.
+- No hand-typed spacing. `padding: 13px` is a value that is not on the ladder; take the nearest step (`12px` or `16px`) or add the step to `DESIGN.md` first.
+- No `rgba()` typed by hand where a token exists (`--line`, `--line2`), and no shadow written out when `--resting` / `--raised` / `--gold` covers it.
+- No `!important` to beat a token. If a rule needs it, the cascade is wrong, not the token.
+- A value you need and no token holds is a `DESIGN.md` change in the same commit, named in the change report. This is the rule above, restated for spacing and shadow, because those are the two that get hand-typed.
+
+The check is four greps over the page files: `#` hex, `rgba(`, `px` values that are not on the ladder, and `!important`. Any hit is a defect, not a style preference.
+
 ## Before you call it done
 
 At **390px wide** first, then 1356px:

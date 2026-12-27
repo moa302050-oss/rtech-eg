@@ -48,6 +48,21 @@ Read the changed text out loud. Egyptian Arabic, no banned phrase, no claim the 
 
 Only after 1–7: publish per `rtech-deploy`, then compare byte size and MD5 of the live file against the local one. Record the new values in `rtech-deploy`.
 
+## 11. CSS cleanup and layout shift
+
+Run both before step 9 on any commit that touches CSS.
+
+**Cleanup.** Four checks, and each one is a defect, not a preference:
+
+- **Duplicate rules**: the same selector declared twice in one file, or once in `app.css` and again in a page's inline style. The second one wins and nobody knows which is live.
+- **Unused selectors**: a selector in the CSS that matches nothing in the DOM of any page in the current folder. Check every page in the version, not only the one you touched, or you delete a rule the next page needs.
+- **`!important`**: zero in any rule you wrote. An existing one gets a comment saying what it is fighting, or it goes.
+- **Magic numbers**: a length that is not on the `DESIGN.md` ladder, a colour literal that is not a token, a `z-index` above the documented stack (`rtech-design-system`).
+
+Cleanup is its own commit and it changes no pixel. Prove it: a screenshot at 390 and at 900 before and after, and the MD5 of the page when the CSS is inline.
+
+**Layout shift.** Run the CLS check from `rtech-performance` on the page you touched, at Fast 3G with the cache disabled, and put the number in the report. The budget is 0.05; anything above it means a slot was not reserved.
+
 ## 10. Report
 
 Tell the owner in Arabic what changed, in five lines or fewer, per `rtech-change-report`. If any step above was skipped, say which one.

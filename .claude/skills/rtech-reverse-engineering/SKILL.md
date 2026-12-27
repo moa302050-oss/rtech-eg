@@ -164,6 +164,21 @@ Four, at 390: the home page, one listing, the vendor or owner form, and the page
 - They stay out of the repo. The repo is public and their pages are their property.
 - A screenshot is evidence for a line in the study, not decoration. If no line needs it, do not take it.
 
+## 10. Screenshot to code
+
+A different mode, for when the input is an image and the output is a rebuilt page rather than a study: his own mockup, a designer's frame, another site's screen he wants the structure of. It is the only mode in this file that ends in code, and it still follows the discipline above.
+
+Read the image before writing a line of markup:
+
+- **The width first.** 390 or 1440. If it is neither, ask, because a measurement without a scale is a guess. The scale factor is `390 / image width`, and every measurement is taken in image pixels then multiplied.
+- **Measure in this order**: the content column and the gutters, the vertical rhythm (the gap that repeats), the type scale (cap height divided by 0.7 approximates the font size), the radii, the border weights, and the one accent colour. Write the numbers down as a list before touching the repo.
+- **Then map, do not copy.** Each measured value goes to the nearest `DESIGN.md` token. A value with no token is flagged, not invented, and the flag goes in the report (`rtech-design-system`).
+- **Then build** with `rtech-new-page`: tokens, the shared stylesheet, no inline style, no new component shape.
+
+What is never done: pasting the image into the page, using it as a `background-image`, slicing it into pieces, or tracing it. A screenshot of another site's page is their property and does not enter the repo (section 9). A screenshot of his own mockup is his, and it still stays out of the repo, because the repo is public and a mockup can carry a phone number or a client's name.
+
+Two limits: a photo of a screen taken at an angle is not measurable, so ask for a straight export instead of correcting the perspective and guessing; and say what could not be read, which is usually a font that is not identifiable, a colour under a gradient, and any state the screenshot does not show.
+
 ## The fixed skeleton
 
 Every study comes back in this order, with these headings. Two studies in the same shape are comparable; two studies in different shapes are two essays.

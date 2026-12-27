@@ -39,6 +39,23 @@ A visible `<label>` for every field — a placeholder is not a label. Inputs use
 
 Arabic is the document language. Inline Latin runs — prices, codes, English labels — get `direction:ltr` and `unicode-bidi:isolate` so a screen reader and the bidi algorithm both keep them intact. The `.en` class already does this.
 
+## Alt text
+
+Every `<img>` carries `alt`. On a unit photo the alt says what the photo shows and which unit it is, in Arabic: «صالة وحدة RT-104 في التجمع الأول». The shape is «<what the photo shows> وحدة <code> في <area>», and when the room is not identifiable, the sector does the work: «شقة وحدة RT-104 في التجمع الأول».
+
+What a unit photo's alt must not carry:
+
+- The owner's name, or any number (`rtech-security`).
+- A claim: «موثقة», «مراجعة», «مضمونة», «صورة احترافية». The review is never a promise (`COPY.md` rule 7).
+- The price or the size. Both are already text in the same card or the same link, and a screen reader would read them twice.
+- «صورة لـ» as a filler opening, English, or a keyword list (`rtech-seo-social`).
+
+Decorative images take `alt=""` and nothing else: icons drawn with `<img>`, the mascot, dividers, the diagonal hatch that replaces a failed photo. An icon-only button keeps its `aria-label` on the button and its image `alt=""`, never the same words twice.
+
+The gallery on the unit page names the room and the code on every image. When the owner's photos are unnamed, number them: «صورة ٢ من ٥ لوحدة RT-104». A card thumbnail may take `alt=""` when the card's own text inside the same link already names the unit and the price, which is what the assistant's mini cards do; the main image on the unit page may not.
+
+Two limits: 125 characters, and no full stop. The alt is a label, not copy. In the record, the field is `property_media.alt_ar`, written by the reviewer at publish time, never by the owner and never by the model (`rtech-ai-agent`).
+
 ## Contrast and size
 
 Measured on the shipped palette: `--tx` `#FAF8F4` on `--bg` `#08090B` is 18.8:1, headline white `#FFFDF8` is 19.6:1, `--mut` `#918E88` is 6.1:1, the sand accent `#E7C9A5` is 12.6:1, and `--mut2` `#6C6964` is 3.6:1 so it is limited to uppercase Latin micro labels and never carries Arabic or running text. Body copy is `--tx` at 15.5px. Never put `--mut` text over photography without the scrim; the hero plate is deliberately darkened so type sits on it without one.
