@@ -47,6 +47,8 @@ Tables you may read and write (full definitions in `backend/supabase/migrations/
 - `contact_consents`, profile_id, phone, scope, policy_version, granted, source, property_code
 - `audit_logs`, append-only: actor_id, actor_role, action, entity, entity_id, before, after, ip, created_at
 
+**Anonymous readers.** A visitor with no session reads `public_properties` and nothing else: that view is filtered to published rows and carries only public columns. The base `properties` table requires a session, because it also holds `owner_id`, `responsible_id`, `next_step`, `next_step_due`, `review_reason`, `created_by` and `updated_by`. Never expose the base table to a visitor, and never add one of those columns to the public view.
+
 Views: `v_late` (everything with no state, no owner, or an overdue next step, filtered by role, excluding units that are `closed` or `sold_rented` and clients that are `closed` or `won`) and `v_clients` (the only door to a client's phone number, and it now carries `property_id`). Read them; do not select a client's phone from the base table.
 
 A unit owner can insert his own unit (policy `units_owner_insert`): only rows with `owner_id = auth.uid()` and only in `draft` or `received`.
