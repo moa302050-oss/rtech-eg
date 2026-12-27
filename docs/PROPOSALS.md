@@ -33,3 +33,21 @@ Record: `backend/supabase/migrations/20261226000003_viewings_and_review_state.sq
 1. **`review` is the review state.** Rows sitting on `received` were moved to `review`, and both owner policies now allow `review` instead of `received`. The enum keeps `received` because dropping a value rewrites rows, but it is legacy: nothing writes it, no policy allows it.
 2. **`v_late` excludes sold and rented units**, not only closed ones. Clients still exclude `closed` and `won`.
 3. **`viewings` table**, with the five facts the guide needs (client, unit, time, companion, result) plus `created_by`, `created_at`, `updated_at`, and the audit trigger. RLS: admin all; sales only on his own clients; a unit owner reads viewings on his unit and learns nothing about the client, because the client's row is not readable to him.
+
+
+## Closed 2026-12-27: the viewings table could not be read or written by anyone
+
+Approved by the owner's agent (smallest fix, no helper functions) and applied on the live database. Record: `backend/supabase/migrations/20261227000001_viewings_grants.sql`.
+
+**Why:** the v27 viewings screen. On the live project, select, insert and delete on `viewings` all failed with `42501 permission denied for table search_requests`, for admin, sales and unit owner alike. The cause was not the policies' scope but the privilege under them: `search_requests` is revoked from authenticated on purpose, and every viewings policy reads it in an `exists (...)` subquery, so Postgres refused the statement at plan time.
+
+**Tables:** `viewings` (privileges only), `search_requests` (two column privileges).
+
+**Migration:**
+
+```sql
+grant select (id, assigned_to) on public.search_requests to authenticated;
+grant delete on public.viewings to authenticated;
+```
+
+**Effect on existing rows:** none. No policy, column, enum or row changes. Phone numbers stay behind `v_clients`; RLS on `search_requests` still decides whose id and assignment a sales user can read, and the existing `viewings` policies still decide which viewings he may write or delete. A unit owner gains no access to a client.
