@@ -21,6 +21,8 @@ All skills live in **`.claude/skills/<name>/SKILL.md`** — one copy, no duplica
 
 Three skills touch how a page looks, and they are not interchangeable: `rtech-design-system` owns the tokens and the hard rules; `rtech-taste` owns the bar and the composition; `rtech-motion-craft` owns whether and how something moves. Values always come from `DESIGN.md`.
 
+`rtech-ai-coding-rules` is the working floor for every code change: 22 rules on AI-written code, permissions, queries and git, each one an action — read it before you write, review, commit or push.
+
 ## Before you call work done
 
 - Check the page at 390px first, then 1356px: no horizontal scroll, no dead links, every icon visible, and every label still carries its English line.
