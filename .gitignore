@@ -1,3 +1,24 @@
-
 # Never commit a database dump here: this repo is public and a dump holds client names and phones.
 backups/
+
+# Secrets and local env. The project URL and the publishable key are public by
+# design and may be committed; the service role key, the DB password and the
+# connection string may never be.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Build output and dependencies
+node_modules/
+.next/
+out/
+.vercel/
+
+# Local noise
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
