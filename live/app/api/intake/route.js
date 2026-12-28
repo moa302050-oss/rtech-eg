@@ -37,9 +37,12 @@ export async function POST(req) {
     return Response.json({ ok: false, error: msg, detail: error.message }, { status: 502 });
   }
 
-  // Anon may insert but not select, so the reference code is read back with the
-  // service key — the code is the visitor's own row, matched by its own key.
-  let code = kind === 'owner' ? built.row.tracking_code : null;
+  // Anon may insert but not select, and the code is issued by the database, so
+  // the only way to read it back is the service key, matched by the visitor's
+  // own idempotency key. If that read fails the answer is null, never a code
+  // the browser made up: a wrong code is worse than none, it fails silently at
+  // the status page.
+  let code = null;
   try {
     const admin = service();
     if (kind === 'owner') {

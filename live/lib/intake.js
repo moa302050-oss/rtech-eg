@@ -31,13 +31,6 @@ function pickSector(v) {
   return SECTORS.has(k) ? k : null;
 }
 
-export function ownerTrackingCode() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let s = '';
-  for (let i = 0; i < 6; i += 1) s += alphabet[Math.floor(Math.random() * alphabet.length)];
-  return 'RT-O-' + s;
-}
-
 // owner_requests: the wizard's payload, mapped onto the table.
 export function buildOwner(data, idempotencyKey) {
   const d = data || {};
@@ -52,7 +45,8 @@ export function buildOwner(data, idempotencyKey) {
   if (!size || size <= 0) return { error: 'المساحة لازم تكون موجودة.' };
   return {
     row: {
-      tracking_code: ownerTrackingCode(),
+      // no tracking_code: the database issues it (owner_requests_00_guard), so
+      // the code a visitor receives is one he could not have chosen
       idempotency_key: idempotencyKey,
       profile_id: null,
       full_name: name,
