@@ -1,4 +1,4 @@
-import { anon, service } from '../../../lib/supabase';
+import { anon } from '../../../lib/supabase';
 import { buildOwner, buildSearch } from '../../../lib/intake';
 
 export const dynamic = 'force-dynamic';
@@ -38,28 +38,18 @@ export async function POST(req) {
   }
 
   // Anon may insert but not select, and the code is issued by the database, so
-  // the only way to read it back is the service key, matched by the visitor's
-  // own idempotency key. If that read fails the answer is null, never a code
-  // the browser made up: a wrong code is worse than none, it fails silently at
-  // the status page.
+  // it is read back through one narrow function that answers only the caller
+  // who knows the idempotency key and the phone number on that row. If the read
+  // fails the answer is null, never a code the browser made up: a wrong code
+  // fails silently at the status page, a missing one is honest.
   let code = null;
   try {
-    const admin = service();
-    if (kind === 'owner') {
-      const { data } = await admin
-        .from('owner_requests')
-        .select('tracking_code,created_at')
-        .eq('idempotency_key', idempotencyKey)
-        .maybeSingle();
-      if (data) code = data.tracking_code;
-    } else {
-      const { data } = await admin
-        .from('search_requests')
-        .select('reference_code,created_at')
-        .eq('idempotency_key', idempotencyKey)
-        .maybeSingle();
-      if (data) code = data.reference_code;
-    }
+    const { data } = await sb.rpc('claim_intake_code', {
+      p_kind: kind,
+      p_idempotency_key: idempotencyKey,
+      p_phone: built.phone,
+    });
+    if (data) code = data;
   } catch (e) {
     // The row is in. The code is a nicety; the WhatsApp handoff still works.
   }
