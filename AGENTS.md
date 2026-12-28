@@ -23,6 +23,8 @@ Three skills touch how a page looks, and they are not interchangeable: `rtech-de
 
 `rtech-ai-coding-rules` is the working floor for every code change: 22 rules on AI-written code, permissions, queries and git, each one an action — read it before you write, review, commit or push.
 
+`security-audit` (vendored from `cloudflare/security-audit-skill`, MIT) is the security reviewer: run it before any deploy. It needs Node 18+ and git; a full audit costs money and needs the owner's approval first.
+
 ## Before you call work done
 
 - Check the page at 390px first, then 1356px: no horizontal scroll, no dead links, every icon visible, and every label still carries its English line.
