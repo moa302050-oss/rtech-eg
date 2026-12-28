@@ -25,6 +25,8 @@ Three skills touch how a page looks, and they are not interchangeable: `rtech-de
 
 `security-audit` (vendored from `cloudflare/security-audit-skill`, MIT) is the security reviewer: run it before any deploy. It needs Node 18+ and git; a full audit costs money and needs the owner's approval first.
 
+Source designs live in **`design/`** as PNG exports from Figma, one subfolder per screen (`design/home/`, `design/units/`, ...); Claude reads the screens from there, and the export steps and naming are in `design/README.md`.
+
 ## Before you call work done
 
 - Check the page at 390px first, then 1356px: no horizontal scroll, no dead links, every icon visible, and every label still carries its English line.
