@@ -14,6 +14,12 @@ Read [`OPERATING-GUIDE.md`](OPERATING-GUIDE.md) first: it is the product referen
 
 The one-tap demo-account sign-in has been removed. Use an authorized Supabase account to access this page.
 
+### Production launch blocker: test Auth accounts
+
+The `owner`, `sara`, `karim`, and `mona` Auth accounts are for testing only. Delete all four before adding any real units or business data, then create accounts for actual team members with their required roles.
+
+The former shared demo password was committed to Git history. The current app files no longer contain it, but copies may remain in repository history indefinitely. Treat it as permanently exposed and never reuse it.
+
 ## 2. Running it locally
 
 It is a static site. There is no build step and no secret is needed:
