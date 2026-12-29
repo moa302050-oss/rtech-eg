@@ -166,15 +166,7 @@
       </div>
     </div>
 
-    <section class="demo" id="demo">
-      <p class="dt">دخول تجريبي</p>
-      <div class="btns">
-        <button type="button" data-demo="owner@rtech.eg"><b>محمد</b> المالك</button>
-        <button type="button" data-demo="sara@rtech.eg"><b>سارة</b> أدمن</button>
-        <button type="button" data-demo="karim@rtech.eg"><b>كريم</b> سيلز</button>
-        <button type="button" data-demo="mona@rtech.eg"><b>منى</b> سيلز</button>
-      </div>
-    </section>
+
   </div>
 </div>
 
@@ -195,7 +187,7 @@
   <div id="units"></div>
   <h2>العملاء <small id="clientN"></small></h2>
   <div id="clients"></div>
-  <p class="foot">الأرقام دي بيانات تجريبية عشان تجرب الصلاحيات. القاعدة نفسها فيها الوحدات والعملاء الحقيقيين أول ما تبدأ.</p>
+  <p class="foot">البيانات المعروضة حسب صلاحية حسابك.</p>
 </div>
 
 <script type="module">
@@ -203,9 +195,6 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
-// Demo accounts only. They hold nothing but the seed rows, and they are deleted
-// the moment his real team's accounts exist.
-const DEMO_PW = 'Rtech#2026';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
 const $ = (id) => document.getElementById(id);
@@ -224,7 +213,6 @@ const when = (iso) => {
 
 function signinScreen(on) {
   $('signin').hidden = !on;
-  $('demo').hidden = !on;
   $('app').hidden = on;
   $('out').hidden = on;
 }
@@ -284,17 +272,6 @@ $('go').addEventListener('click', async () => {
   $('go').disabled = false;
   if (error) { $('err').textContent = 'الدخول مرفوض: ' + (error.message === 'Invalid login credentials' ? 'الإيميل أو كلمة السر غلط' : error.message); return; }
   await load();
-});
-
-document.querySelectorAll('[data-demo]').forEach(btn => {
-  btn.addEventListener('click', async () => {
-    $('err').textContent = '';
-    btn.disabled = true;
-    const { error } = await sb.auth.signInWithPassword({ email: btn.dataset.demo, password: DEMO_PW });
-    btn.disabled = false;
-    if (error) { $('err').textContent = 'الدخول التجريبي مش شغال دلوقتي: ' + error.message; return; }
-    await load();
-  });
 });
 
 $('out').addEventListener('click', async () => { await sb.auth.signOut(); signinScreen(true); });
