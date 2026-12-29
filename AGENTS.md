@@ -25,6 +25,12 @@ Three skills touch how a page looks, and they are not interchangeable: `rtech-de
 
 `security-audit` (vendored from `cloudflare/security-audit-skill`, MIT) is the security reviewer: run it before any deploy. It needs Node 18+ and git; a full audit costs money and needs the owner's approval first.
 
+`design-taste-frontend` (vendored from `Leonxlnx/taste-skill`, MIT) is the taste bar for new frontend work: art direction, reference images and a local responsive browser check. It needs Node 22+ and Chrome or Edge on the machine. Its `SKILL.md` also carries a Claude Code `Stop` hook that runs its gate after a turn, but only where a build has written `.taste-skill/build.json`.
+
+`impeccable` (vendored from `pbakaus/impeccable`, Apache-2.0) is the design vocabulary for polish, critique, audit, typeset and motion. It runs on its own engine binary, downloaded once on first use; nothing is added to `.claude/settings.json` unless someone asks for its hooks.
+
+`floorplan` (vendored from `haydenschmitty/floorplan`, MIT) draws an interactive map of this repo into `floorplan/` when someone asks for one. Node only, no install step, and it writes nothing until it is run.
+
 Source designs live in **`design/`** as PNG exports from Figma, one subfolder per screen (`design/home/`, `design/units/`, ...); Claude reads the screens from there, and the export steps and naming are in `design/README.md`.
 
 ## Before you call work done
