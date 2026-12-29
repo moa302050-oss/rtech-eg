@@ -51,3 +51,11 @@ grant delete on public.viewings to authenticated;
 ```
 
 **Effect on existing rows:** none. No policy, column, enum or row changes. Phone numbers stay behind `v_clients`; RLS on `search_requests` still decides whose id and assignment a sales user can read, and the existing `viewings` policies still decide which viewings he may write or delete. A unit owner gains no access to a client.
+
+## Closed 2026-12-29: the six database fixes from the full security review
+
+Applied on the live database. Record: `backend/supabase/migrations/20261229000001_security_review.sql`.
+
+Why: he asked for a complete adversarial pass over the public site, `live/`, the database, storage and secrets before the first real unit goes in.
+Tables: no column and no table changed. Grants on `service_role` narrowed; `next_search_reference()` and `app_role_of(uuid)` closed to the API roles; `profiles_guard` tightened on two fields; `owner_request_guard` gained the same per-number limit `search_requests` already had; a `contact_consents` ceiling added.
+Effect on existing rows: none. No row was rewritten, no state changed.

@@ -11,8 +11,11 @@ export async function POST(req) {
   } catch (e) {
     return Response.json({ ok: false, error: 'bad json' }, { status: 400 });
   }
-  const code = String(body.code || '').slice(0, 20);
-  if (!code) return Response.json({ ok: false, error: 'code required' }, { status: 400 });
+  const code = String(body.code || '').trim().slice(0, 20);
+  // the only codes that exist: RT-401 style unit codes
+  if (!/^RT-[A-Za-z0-9-]{1,16}$/.test(code)) {
+    return Response.json({ ok: false, error: 'code required' }, { status: 400 });
+  }
   const { error } = await anon().from('contact_consents').insert({
     profile_id: null,
     phone: e164Egypt(body.phone),

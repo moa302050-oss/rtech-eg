@@ -34,7 +34,9 @@ export async function POST(req) {
     const msg = /rate/i.test(error.message)
       ? 'استنى شوية قبل ما تبعت طلب تاني.'
       : 'مش قادرين نسجل الطلب دلوقتي. جرب تاني بعد شوية.';
-    return Response.json({ ok: false, error: msg, detail: error.message }, { status: 502 });
+    // the database's own words stay on the server: a constraint name or a
+    // policy message is a map of the schema for whoever reads the answer
+    return Response.json({ ok: false, error: msg }, { status: 502 });
   }
 
   // Anon may insert but not select, and the code is issued by the database, so

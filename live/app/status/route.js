@@ -12,10 +12,7 @@ export async function GET() {
   } catch (e) {
     error = e && e.message ? e.message : String(e);
   }
-  return Response.json({
-    env,
-    count: units.length,
-    sample: units.slice(0, 3).map((u) => ({ code: u.code, price: u.price, area: u.area, deal: u.deal, imgs: u.imgs[0] })),
-    error,
-  });
+  // public endpoint: it answers whether the deployment is wired, not what the
+  // database said when it was not. An error message here is a schema map.
+  return Response.json({ env, ok: !error, count: units.length });
 }
