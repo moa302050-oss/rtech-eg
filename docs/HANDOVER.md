@@ -7,12 +7,12 @@ Read [`OPERATING-GUIDE.md`](OPERATING-GUIDE.md) first: it is the product referen
 | Piece | File | Real or demo |
 | --- | --- | --- |
 | Public marketing site | `index.html`, `listings.html`, `unit.html`, `areas.html`, `about.html`, `contact.html`, `add.html`, `feed.html`, `owner.html` + `site.js`, `styles.css` | Real pages, static. Listings and prices are demo data. |
-| Sign-in + role lists | `v25/app.html` | **Real**: Supabase email/password sign-in, and three lists (المتأخر، الوحدات، العملاء) read live views with per-role filtering. **Demo**: the four one-tap buttons and the rows they sign in to. |
+| Sign-in + role lists | `v25/app.html` | **Real**: Supabase email/password sign-in; the three lists (المتأخر، الوحدات، العملاء) read live views with per-role filtering. |
 | Earlier screens (admin, owner, numbers) | `v2/` … `v24/`, e.g. `v23/admin.js`, `v24/owner22.js` | Design references only. No database behind them; every number is invented. Do not extend them, read them to see the intended look. |
 | Database schema | `backend/supabase/migrations/*.sql` | Real, applied on the live project. Frozen, see §3. |
 | Backup | `.github/workflows/db-backup.yml`, `backend/supabase/BACKUP.md` | Real, runs nightly, writes to the private repo `moa302050-oss/rtech-backups`. Never into this repo. |
 
-`v25/app.html` holds `DEMO_PW`, the shared password for the four demo accounts. That is deliberate while the database holds only seed rows, and it is the reason the demo accounts and the one-tap buttons must be deleted before the first real unit lands.
+The one-tap demo-account sign-in has been removed. Use an authorized Supabase account to access this page.
 
 ## 2. Running it locally
 
