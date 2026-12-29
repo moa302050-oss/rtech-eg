@@ -1,5 +1,6 @@
 import { anon } from '../../../lib/supabase';
 import { buildOwner, buildSearch } from '../../../lib/intake';
+import { rejectForeignOrigin, rejectNonJson } from '../../../lib/origin';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +9,11 @@ function bad(message, status = 400) {
 }
 
 export async function POST(req) {
+  const foreign = rejectForeignOrigin(req);
+  if (foreign) return foreign;
+  const notJson = rejectNonJson(req);
+  if (notJson) return notJson;
+
   let body;
   try {
     body = await req.json();

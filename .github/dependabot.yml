@@ -1,0 +1,20 @@
+version: 2
+# Weekly, so a fixed dependency arrives on its own instead of waiting for
+# someone to read a changelog. See docs/SECURITY-CHECKLIST.md, ب14.
+updates:
+  - package-ecosystem: "npm"
+    directory: "/live"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "04:00"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "04:00"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 5

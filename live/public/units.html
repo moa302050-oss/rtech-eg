@@ -2,6 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- security:start — generated, see docs/SECURITY-CHECKLIST.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://zatusueldzfqyhtvhazp.supabase.co; connect-src 'self' https://zatusueldzfqyhtvhazp.supabase.co wss://zatusueldzfqyhtvhazp.supabase.co; form-action 'self' https://wa.me">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- security:end -->
+<script defer src="../../security.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الوحدات | ريتيك</title>
 <meta name="description" content="ابحث في وحدات ريتيك: فلتر بالمنطقة والسعر والمساحة والغرف، وشوف النتائج على الخريطة.">
@@ -173,17 +178,7 @@
 <script src="data.js"></script>
 <script src="v10.js"></script>
 <script src="v11.js"></script>
-<script>
-(function(){
-  var apply=document.getElementById("fapply"),close=document.getElementById("fclose");
-  if(apply)apply.addEventListener("click",function(){if(close)close.click();});
-  var vl=document.getElementById("vlist"),vm=document.getElementById("vmap"),rg=document.getElementById("rgrid");
-  if(vl&&vm&&rg){
-    vl.addEventListener("click",function(){rg.classList.remove("mapview");});
-    vm.addEventListener("click",function(){rg.classList.add("mapview");});
-  }
-})();
-</script>
+<script src="units-inline.js"></script>
 <script src="motion.js" defer></script>
 <script src="supa.js"></script>
 </body>

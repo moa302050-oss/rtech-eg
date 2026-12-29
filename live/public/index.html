@@ -2,6 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- security:start — generated, see docs/SECURITY-CHECKLIST.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://zatusueldzfqyhtvhazp.supabase.co; connect-src 'self' https://zatusueldzfqyhtvhazp.supabase.co wss://zatusueldzfqyhtvhazp.supabase.co; form-action 'self' https://wa.me">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- security:end -->
+<script defer src="../../security.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ريتيك | وحدات استلام فوري من المالك مباشرة</title>
 <meta name="description" content="ريتيك: بيع وإيجار وحدات استلام فوري في تسع مناطق، من المالك مباشرة. بدون عمولة على المالك، والسعر ظاهر على كل وحدة.">
@@ -195,19 +200,7 @@
 <script src="data.js"></script>
 <script src="v10.js"></script>
 <script src="v11.js"></script>
-<script>
-(function(){
-  var tabs=document.getElementById("htabs"),inp=document.getElementById("dealInput"),note=document.getElementById("projNote");
-  if(!tabs)return;
-  tabs.addEventListener("click",function(e){
-    var b=e.target.closest("[data-htab]");if(!b)return;
-    var k=b.getAttribute("data-htab");
-    [].forEach.call(tabs.querySelectorAll("[data-htab]"),function(x){x.setAttribute("aria-selected",String(x===b));});
-    inp.value=(k==="projects")?"sale":k;
-    note.style.display=(k==="projects")?"block":"none";
-  });
-})();
-</script>
+<script src="home-tabs.js"></script>
 <script src="motion.js" defer></script>
 <script src="supa.js"></script>
 </body>

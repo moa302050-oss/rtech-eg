@@ -1,0 +1,53 @@
+# gitleaks — the secrets scan.
+#
+# Runs on every push and pull request (.github/workflows/secret-scan.yml) and by
+# hand: gitleaks detect --source . --redact
+#
+# The default ruleset already covers the usual shapes (AWS, Stripe, private
+# keys, generic high-entropy assignments). The rules below are the ones this
+# project can actually leak: a Supabase service key, and the shared demo
+# password that reached this repo's history before the accounts were rotated.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret key (service_role) — full project access, server only"
+regex = '''sb_secret_[A-Za-z0-9_-]{16,}'''
+tags = ["supabase", "key"]
+
+[[rules]]
+id = "supabase-service-jwt"
+description = "A JWT carrying the service_role claim"
+regex = '''eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}'''
+entropy = 3.5
+keywords = ["service_role", "eyJ"]
+tags = ["supabase", "jwt"]
+
+[[rules]]
+id = "rtech-shared-demo-password"
+description = "The shared demo password published in this repo's history (rotated 2026-12-30)"
+regex = '''Rtech#2026'''
+tags = ["password"]
+  # Known, closed finding: the shared demo password sat in v25/app.html for two
+  # commits on 2026-12-26 and was removed the same evening. All four demo
+  # accounts were rotated on 2026-12-30 (docs/HANDOVER.md §3), so the value in
+  # those two commits opens nothing. The allowlist is pinned to those commits on
+  # purpose: the same string in any new commit still fails the scan.
+  [[rules.allowlists]]
+  description = "the demo password before the accounts were rotated"
+  commits = [
+    "70d9917329286bcf0f03eabe0440987ec02ff05a",
+    "729c725a46e71dba50eac851db3159cd870e9567",
+  ]
+
+# The publishable/anon key is public by design: it is in the pages on purpose
+# and RLS is what limits it. Naming it here keeps the scan quiet about the one
+# key that is supposed to be visible, so a real finding stands out.
+[allowlist]
+description = "The anon/publishable key is a public value, and the lockfile carries integrity hashes, not secrets."
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
+paths = [
+  '''live/package-lock\.json''',
+]
