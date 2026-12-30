@@ -139,10 +139,8 @@
     if (!phone) return Promise.reject(new Error('رقم التليفون لازم 11 رقم ويبدأ بـ 01.'));
     var name = String(p.name || '').trim().slice(0, 120);
     if (name.length < 2) return Promise.reject(new Error('اكتب اسمك.'));
-    // the owner's own asking price: owner_requests.price is the column the team
-    // reads in the queue, so a request without one is refused here
     var price = Number(p.price);
-    if (!(price > 0)) return Promise.reject(new Error('اكتب السعر المطلوب، رقم أكبر من صفر.'));
+    if (!(price > 0)) return Promise.reject(new Error('اكتب السعر المطلوب.'));
     var key = uuid();
     var row = {
       idempotency_key: key,
