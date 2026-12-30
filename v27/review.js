@@ -2,6 +2,22 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+import { loadCaps } from '../console/capabilities.js';
+
+// The moves the guide allows, and the permission each one needs. A screen that
+// offered a move the database refuses would be a lie, so the buttons are built
+// from this table and from the account's capabilities, never from its role name.
+const NEXT = {
+  review:    [['published','اعتماد ونشر','Approve and publish','ok','unit.approve'],
+              ['rejected','رفض','Reject','no','unit.reject']],
+  published: [['reserved','حجز','Reserve','','unit.close'],
+              ['sold_rented','اتباعت أو اتأجرت','Sold or rented','','unit.close'],
+              ['paused','وقف','Pause','no','unit.pause']],
+  reserved:  [['published','إلغاء الحجز','Release the reservation','','unit.close'],
+              ['sold_rented','اتباعت أو اتأجرت','Sold or rented','','unit.close'],
+              ['paused','وقف','Pause','no','unit.pause']],
+  paused:    [['review','رجوع للمراجعة','Back to review','','unit.approve']],
+};
 
 const COLS = 'id,code,status,area,sector,deal,price,price_period,unit_type,size_m2,beds,baths,floor,year_built,furnished,district,compound,description,source,review_reason,next_step,next_step_due,created_at,owner_id,owner:profiles!properties_owner_id_fkey(full_name)';
 const AREA={newcairo:'القاهرة الجديدة | New Cairo',capital:'العاصمة الإدارية | New Capital',mostakbal:'المستقبل | Mostakbal',zayed:'الشيخ زايد | Zayed',october:'أكتوبر | October',shorouk:'الشروق | Shorouk',obour:'العبور | Obour',coast:'الساحل | North Coast',sokhna:'السخنة | Sokhna'};
@@ -18,7 +34,7 @@ const demo={units:[
  {id:'d1',code:'RT-902',status:'review',area:'newcairo',sector:'residential',deal:'sale',price:5400000,price_period:'total',unit_type:'شقة',size_m2:160,beds:3,baths:2,district:'التجمع الخامس',compound:'—',furnished:false,description:'وحدة تجريبية للمعاينة',review_reason:null,next_step:'مراجعة الأوراق',next_step_due:new Date(Date.now()-864e5).toISOString(),created_at:new Date().toISOString(),owner:{full_name:'مالك تجريبي | Demo owner'}},
  {id:'d2',code:'RT-903',status:'review',area:'coast',sector:'coastal',deal:'rent',price:32000,price_period:'monthly',unit_type:'شاليه',size_m2:90,beds:2,baths:1,district:'سيدي عبد الرحمن',compound:'—',furnished:true,description:'وحدة تجريبية للمعاينة',review_reason:null,next_step:'مكالمة المالك',next_step_due:null,created_at:new Date(Date.now()-36e5).toISOString(),owner:{full_name:'مالك تجريبي | Demo owner'}}]};
 
-let SESSION=null, ROLE=null, NAME=null, LIVE=false, U=[], NOTE='';
+let SESSION=null, ROLE=null, NAME=null, LIVE=false, U=[], NOTE='', CAPS=new Set(), MODE='review';
 const out=document.getElementById('out');
 const banner=()=>LIVE?'':'<small>بيانات تجريبية · مفيش تسجيل دخول، مفيش حفظ | Demo data, not signed in, nothing is saved</small>';
 
@@ -32,8 +48,25 @@ function rowHtml(u){
 }
 
 function list(){
-  const h=`<h2>مستنية المراجعة (${U.length})<small>Waiting for review</small></h2>`;
-  return h+(U.length?U.map(rowHtml).join(''):'<p class="hint">مفيش وحدات مستنية المراجعة | Nothing is waiting for review</p>');
+  const tabs=`<div class="bar">
+    <button type="button" data-mode="review" aria-pressed="${MODE==='review'}">مستنية المراجعة<small>Review queue</small></button>
+    <button type="button" data-mode="all" aria-pressed="${MODE==='all'}">كل الوحدات<small>All units</small></button>
+  </div>`;
+  const h=MODE==='review'
+    ? `<h2>مستنية المراجعة (${U.length})<small>Waiting for review</small></h2>`
+    : `<h2>كل الوحدات (${U.length})<small>Everything your account can see</small></h2>`;
+  const empty=MODE==='review'?'<p class="hint">مفيش وحدات مستنية المراجعة | Nothing is waiting for review</p>'
+                             :'<p class="hint">مفيش وحدات | No units</p>';
+  return tabs+h+(U.length?U.map(rowHtml).join(''):empty);
+}
+
+function decisions(u){
+  const moves=(NEXT[u.status]||[]).filter(m=>CAPS.has(m[4]));
+  if(!moves.length) return `<p class="hint">مفيش قرار متاح لدورك على الوحدة دي في حالتها الحالية | No move is open to your role in this state</p>`;
+  return `<h2>القرار<small>Decision</small></h2>
+  <label>سبب الرفض<small>Rejection reason, written, required for «رفض»</small><textarea id="why" maxlength="400" placeholder="اكتب السبب اللي المالك هيقراه"></textarea></label>
+  <div class="acts">${moves.map(m=>`<button class="${m[3]}" data-act="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>
+  <p class="msg" id="msg" role="status"></p>`;
 }
 
 async function history(id){
@@ -70,11 +103,7 @@ function detail(u){
     ${field('الوصف','Description',u.description,true)}
   </div>
   <div id="hist"></div>
-  ${LIVE?`<h2>القرار<small>Decision</small></h2>
-  <label>سبب الرفض<small>Rejection reason, written, required for «رفض»</small><textarea id="why" maxlength="400" placeholder="اكتب السبب اللي المالك هيقراه"></textarea></label>
-  <div class="acts"><button class="ok" id="ok">اعتماد ونشر<small>Approve and publish</small></button><button class="no" id="no">رفض<small>Reject</small></button></div>
-  <p class="msg" id="msg" role="status"></p>`
-  :`<p class="hint">مفيش تسجيل دخول، مفيش اعتماد ولا رفض | Not signed in, nothing is saved</p>`}`;
+  ${LIVE?decisions(u):`<p class="hint">مفيش تسجيل دخول، مفيش اعتماد ولا رفض | Not signed in, nothing is saved</p>`}`;
   return h;
 }
 
@@ -87,9 +116,7 @@ function paint(){
   const u=U.find(x=>x.code===code);
   if(!u){ out.innerHTML=`<div class="bar"><a href="#">رجوع | Back</a></div><p class="hint">الوحدة مش في قايمة المراجعة | Not in the review queue</p>`; return; }
   out.innerHTML=detail(u);
-  const ok=document.getElementById('ok'), no=document.getElementById('no');
-  if(ok) ok.onclick=()=>decide(u,'published');
-  if(no) no.onclick=()=>decide(u,'rejected');
+  out.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>decide(u,b.dataset.act));
   if(LIVE) history(u.id).then(h=>{const el=document.getElementById('hist'); if(el) el.innerHTML=h});
   scrollTo(0,0);
 }
@@ -100,14 +127,15 @@ function say(text,good){
 }
 
 async function decide(u,to){
-  const btn=document.getElementById(to==='published'?'ok':'no');
+  const btn=document.querySelector(`[data-act="${to}"]`);
   const why=document.getElementById('why');
   const reason=(why?.value||'').trim();
   if(to==='rejected'&&reason.length<4){ say('اكتب سبب الرفض الأول | Write the rejection reason first'); why?.focus(); return; }
   btn.disabled=true;
+  // published_at is the database's clock now (20261231000001), not the browser's
   const patch={status:to, updated_by:SESSION.user.id};
-  if(to==='published'){ patch.published_at=new Date().toISOString(); patch.review_reason=null; }
-  else patch.review_reason=reason;
+  if(to==='published') patch.review_reason=null;
+  if(to==='rejected') patch.review_reason=reason;
   try{
     const {data,error}=await sb.from('properties').update(patch).eq('id',u.id).eq('status','review').select('code,status,published_at');
     if(error) throw error;
@@ -120,13 +148,16 @@ async function decide(u,to){
     }
     NOTE='';
     location.hash='';
-    await load(to==='published'?`اتنشرت ${data[0].code} · Published`:`اترفضت ${data[0].code} · Rejected`);
+    const word={published:'اتنشرت · Published',rejected:'اترفضت · Rejected',reserved:'اتحجزت · Reserved',
+                sold_rented:'اتقفلت · Closed',paused:'اتوقفت · Paused',review:'رجعت للمراجعة · Back in review'}[to]||to;
+    await load(`${data[0].code} · ${word}`);
   }catch(err){ say('متحفظش | Not saved: '+(err.message||err)); btn.disabled=false; }
 }
 
 async function load(note){
   if(note){ NOTE=''; }
-  const {data,error}=await sb.from('properties').select(COLS).eq('status','review').order('created_at',{ascending:false});
+  const q=sb.from('properties').select(COLS).order('created_at',{ascending:false});
+  const {data,error}=MODE==='review'?await q.eq('status','review'):await q.limit(60);
   if(error){ NOTE=''; out.innerHTML=banner()+`<p class="msg">متحمّلتش | Could not load: ${esc(error.message)}</p>`; return; }
   U=data||[];
   NOTE='';
@@ -137,12 +168,13 @@ async function load(note){
 async function boot(){
   const {data}=await sb.auth.getSession();
   SESSION=data.session||null;
-  if(!SESSION){ LIVE=false; U=demo.units; paint(); return; }
+  if(!SESSION){ LIVE=false; CAPS=new Set(['unit.approve','unit.reject']); U=demo.units; paint(); return; }
   LIVE=true;
   const {data:prof,error}=await sb.from('profiles').select('full_name, app_role').eq('id',SESSION.user.id).maybeSingle();
   if(error){ out.innerHTML=`<p class="msg">متحمّلتش | Could not load the profile: ${esc(error.message)}</p>`; return; }
   ROLE=prof?.app_role||null; NAME=prof?.full_name||SESSION.user.email;
-  if(!(ROLE==='platform_owner'||ROLE==='admin')){
+  CAPS=await loadCaps(sb,ROLE);
+  if(!(CAPS.has('unit.approve')||CAPS.has('unit.reject'))){
     NOTE=`${banner()}<h2>الشاشة دي للأدمن<small>This screen is the admin's</small></h2><p class="hint">دورك ${esc(ROLE||'—')} · Your role is ${esc(ROLE||'—')}</p><div class="bar"><a href="../v26/today.html">النهاردة | Today</a><a href="clients.html">العملاء | Clients</a><a href="viewings.html">المعاينات | Viewings</a></div>`;
     paint(); return;
   }
@@ -150,4 +182,8 @@ async function boot(){
 }
 
 onhashchange=paint;
+out.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mode]');
+  if(b){ MODE=b.dataset.mode; location.hash=''; load(); }
+});
 boot().catch(e=>{ out.innerHTML=`<p class="msg">متحمّلتش: ${esc(e.message||e)} · Could not load, refresh</p>` });

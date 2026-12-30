@@ -2,6 +2,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+import { loadCaps } from '../console/capabilities.js';
 
 const VCOLS='id,scheduled_at,companion,result,search_request_id,property_id,created_at';
 const RESULT={'لسه':'لسه | Pending','حضر':'حضر | Attended','مجاش':'مجاش | No-show','اتأجلت':'اتأجلت | Postponed','اتلغت':'اتلغت | Cancelled'};
@@ -21,12 +22,13 @@ const demo={viewings:[
  clients:[{id:'c1',reference_code:'RT-Q-9001',full_name:'عميل تجريبي | Demo client'},{id:'c2',reference_code:'RT-Q-9002',full_name:'عميلة تجريبية | Demo client'}],
  units:[{id:'u1',code:'RT-901'},{id:'u2',code:'RT-902'}]};
 
-let SESSION=null, ROLE=null, NAME=null, LIVE=false, V=[], CLIENTS=[], UNITS={}, ARMED=new Set(), NOTICE='';
+let SESSION=null, ROLE=null, NAME=null, LIVE=false, V=[], CLIENTS=[], UNITS={}, ARMED=new Set(), NOTICE='', CAPS=new Set();
 const out=document.getElementById('out');
 const banner=()=>LIVE?'':'<small>بيانات تجريبية · مفيش تسجيل دخول | Demo data, not signed in</small>';
 const codeOf=id=>UNITS[id]||'—';
 const clientOf=id=>CLIENTS.find(c=>c.id===id)||null;
-const canWrite=()=>LIVE&&(ROLE==='platform_owner'||ROLE==='admin'||ROLE==='sales');
+const canWrite=()=>LIVE&&CAPS.has('viewing.write_assigned');
+const canDelete=()=>LIVE&&CAPS.has('viewing.delete');
 
 function groups(){
   const g={};
@@ -42,8 +44,10 @@ function rowHtml(v){
     <div class="top"><b>${esc(codeOf(v.property_id))}</b><span class="time">${esc(when(v.scheduled_at))}</span></div>
     <div class="meta"><span>${esc(clientName)}</span><span>${esc(time(v.scheduled_at))}</span><span>المرافق: ${esc(v.companion)}</span><span>النتيجة: ${esc(RESULT[v.result]||v.result||'—')}</span></div>
     ${canWrite()?`<div class="acts">
-      ${armed?`<button class="yes" data-del="${esc(v.id)}">أكيد، امسح<small>Confirm delete</small></button><button class="no" data-cancel="${esc(v.id)}">إلغاء<small>Cancel</small></button>`
-             :`<button data-arm="${esc(v.id)}">امسح<small>Delete</small></button>`}
+      ${(canDelete()&&new Date(v.scheduled_at)>new Date())
+        ? (armed?`<button class="yes" data-del="${esc(v.id)}">أكيد، امسح<small>Confirm delete</small></button><button class="no" data-cancel="${esc(v.id)}">تراجع<small>Keep it</small></button>`
+                 :`<button data-arm="${esc(v.id)}">امسح<small>Delete</small></button>`)
+        : (v.result!=='اتلغت'?`<button class="no" data-cancelview="${esc(v.id)}">ألغِ المعاينة<small>Cancel the viewing</small></button>`:'')}
     </div>`:''}
   </div>`;
 }
@@ -78,6 +82,7 @@ function paint(){
   out.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{ARMED.add(b.dataset.arm);paint()});
   out.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{ARMED.delete(b.dataset.cancel);paint()});
   out.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(b.dataset.del));
+  out.querySelectorAll('[data-cancelview]').forEach(b=>b.onclick=()=>cancelView(b.dataset.cancelview));
   const f=document.getElementById('f');
   if(f) f.onsubmit=e=>{e.preventDefault();create(f)};
   scrollTo(0,0);
@@ -114,6 +119,17 @@ async function del(id){
   }catch(err){ NOTICE=''; out.innerHTML=`<p class="msg">متمسحتش | Not deleted: ${esc(err.message||err)}</p><div class="bar"><a href="viewings.html">رجوع | Back</a></div>`; }
 }
 
+// a viewing that already happened is a record: it is cancelled, never erased
+async function cancelView(id){
+  try{
+    const {error}=await sb.from('viewings').update({result:'اتلغت'}).eq('id',id);
+    if(error) throw error;
+    await load();
+    const el=document.createElement('p'); el.className='msg ok'; el.textContent='اتلغت · Cancelled';
+    out.prepend(el);
+  }catch(err){ NOTICE=''; out.innerHTML=`<p class="msg">ماتلغتش | Not cancelled: ${esc(err.message||err)}</p>`; }
+}
+
 async function load(){
   const from=cairoMidnight(0), to=cairoMidnight(8);
   const {data,error}=await sb.from('viewings').select(VCOLS).gte('scheduled_at',from.toISOString()).lt('scheduled_at',to.toISOString()).order('scheduled_at',{ascending:true});
@@ -137,6 +153,7 @@ async function boot(){
   const {data:prof,error}=await sb.from('profiles').select('full_name, app_role').eq('id',SESSION.user.id).maybeSingle();
   if(error){ out.innerHTML=`<p class="msg">متحمّلتش | Could not load the profile: ${esc(error.message)}</p>`; return; }
   ROLE=prof?.app_role||null; NAME=prof?.full_name||SESSION.user.email;
+  CAPS=await loadCaps(sb,ROLE);
   await load();
 }
 

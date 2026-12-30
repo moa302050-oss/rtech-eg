@@ -2,8 +2,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+import { loadCaps } from '../console/capabilities.js';
 
-const COLS='id,reference_code,full_name,whatsapp_phone,deal,area,sector,budget_min,budget_max,beds_min,status,assigned_to,responsible_id,next_step,next_step_due,property_id,created_at,updated_at';
+const COLS='id,reference_code,full_name,whatsapp_phone,deal,area,sector,budget_min,budget_max,beds_min,status,assigned_to,responsible_id,next_step,next_step_due,property_id,close_reason,created_at,updated_at';
 const AREA={newcairo:'القاهرة الجديدة | New Cairo',capital:'العاصمة الإدارية | New Capital',mostakbal:'المستقبل | Mostakbal',zayed:'الشيخ زايد | Zayed',october:'أكتوبر | October',shorouk:'الشروق | Shorouk',obour:'العبور | Obour',coast:'الساحل | North Coast',sokhna:'السخنة | Sokhna'};
 const DEAL={sale:'بيع | Sale',rent:'إيجار | Rent'};
 const CS={received:'جديد | New',contacting:'تم التواصل | Contacted',viewing:'معاينة محددة | Viewing booked',after_viewing:'بعد المعاينة | After viewing',negotiating:'تفاوض أو حجز | Negotiating',won:'تمت الصفقة | Won',closed:'مغلق | Closed'};
@@ -19,7 +20,9 @@ const demo={clients:[
  {id:'d2',reference_code:'RT-Q-9002',full_name:'عميلة تجريبية | Demo client',whatsapp_phone:'+201000000002',deal:'rent',area:'zayed',sector:'residential',budget_min:15000,budget_max:20000,status:'viewing',next_step:'معاينة',next_step_due:new Date(Date.now()+864e5).toISOString(),property_id:'u2',assigned_to:'y',responsible_id:'y'}],
  units:[{id:'u1',code:'RT-901'},{id:'u2',code:'RT-902'}],names:{}};
 
-let SESSION=null, ROLE=null, NAME=null, LIVE=false, C=[], UNITS={}, NAMES={}, F={noReply:false,state:''}, NOTICE='';
+let SESSION=null, ROLE=null, NAME=null, LIVE=false, C=[], UNITS={}, NAMES={}, F={noReply:false,state:''}, NOTICE='', CAPS=new Set();
+// «تمت الصفقة» is the admin's move: it is the row the commission hangs on.
+const statesFor=()=>STATES.filter(s=>s!=='won'||CAPS.has('client.win'));
 const out=document.getElementById('out');
 const banner=()=>LIVE?'':'<small>بيانات تجريبية · مفيش تسجيل دخول | Demo data, not signed in</small>';
 const codeOf=id=>UNITS[id]||'—';
@@ -51,7 +54,7 @@ function listView(){
 }
 
 function detail(c){
-  const canEdit=LIVE&&(ROLE==='platform_owner'||ROLE==='admin'||ROLE==='sales');
+  const canEdit=LIVE&&CAPS.has('client.edit_assigned');
   const due=c.next_step_due?new Date(c.next_step_due).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'}).replace(',',''):'';
   return `<div class="bar"><a href="#">رجوع | Back</a></div>
   ${banner()}<h1>${esc(c.full_name)}<small>${esc(c.reference_code)}</small></h1>
@@ -68,9 +71,10 @@ function detail(c){
   </div>
   ${canEdit?`<h2>تعديل المتابعة<small>Change the follow-up</small></h2>
   <form id="f">
-    <label>الحالة<small>State</small><select name="status">${STATES.map(s=>`<option value="${s}"${s===c.status?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
+    <label>الحالة<small>State</small><select name="status">${statesFor().map(s=>`<option value="${s}"${s===c.status?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
     <label>الخطوة الجاية<small>Next step</small><input name="next_step" maxlength="120" value="${esc(c.next_step||'')}" placeholder="اتصال، معاينة، تفاوض…"></label>
     <label>الميعاد<small>Due date · dd/mm/yyyy hh:mm</small><input name="next_step_due" inputmode="numeric" value="${esc(due)}" placeholder="27/12/2026 18:00"></label>
+    <label>سبب الإغلاق<small>Close reason · required when the state is «مغلق»</small><input name="close_reason" maxlength="200" value="${esc(c.close_reason||'')}" placeholder="ليه العميل اتقفل"></label>
     <button class="save" type="submit">احفظ<small>Save</small></button>
     <p class="msg" id="msg" role="status"></p>
   </form>`:`<p class="hint">${LIVE?'مش من حق دورك تعدّل العميل ده | Your role cannot edit this client':'مفيش تسجيل دخول، مفيش حفظ | Not signed in, nothing is saved'}</p>`}`;
@@ -83,7 +87,7 @@ function paint(){
   if(!code){
     out.innerHTML=banner()+`<div class="filters">
       <button type="button" id="nr" aria-pressed="${F.noReply}">عملاء بدون رد<small>No reply yet</small></button>
-      <label><small>الحالة | State</small><select id="st"><option value="">كل الحالات | All states</option>${STATES.map(s=>`<option value="${s}"${F.state===s?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
+      <label><small>الحالة | State</small><select id="st"><option value="">كل الحالات | All states</option>${statesFor().map(s=>`<option value="${s}"${F.state===s?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
     </div>`+listView();
     document.getElementById('nr').onclick=()=>{F.noReply=!F.noReply;paint()};
     document.getElementById('st').onchange=e=>{F.state=e.target.value;paint()};
@@ -104,15 +108,18 @@ async function save(c,f){
   const r=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,String(v).trim()]));
   let due=null;
   if(r.next_step_due){ due=ddmm(r.next_step_due); if(!due){ msg.className='msg'; msg.textContent='الميعاد لازم يبقى يوم/شهر/سنة · Use dd/mm/yyyy hh:mm'; return; } }
+  if(r.status==='closed'&&(r.close_reason||'').trim().length<3){ msg.className='msg'; msg.textContent='الإغلاق محتاج سبب مكتوب | Closing needs a written reason'; return; }
   btn.disabled=true;
   try{
-    const patch={status:r.status, next_step:r.next_step||null, next_step_due:due?due.toISOString():null, updated_by:SESSION.user.id};
+    const patch={status:r.status, next_step:r.next_step||null, next_step_due:due?due.toISOString():null,
+                 close_reason:(r.close_reason||'').trim()||null, updated_by:SESSION.user.id};
     const {error}=await sb.from('search_requests').update(patch).eq('id',c.id);
     if(error) throw error;
     const {data:back,error:e2}=await sb.from('v_clients').select(COLS).eq('id',c.id).maybeSingle();
     if(e2) throw e2;
     const sameDue=(a,b)=>(a?new Date(a).getTime():null)===(b?new Date(b).getTime():null);
-    if(!back||back.status!==patch.status||(back.next_step||null)!==patch.next_step||!sameDue(back.next_step_due,patch.next_step_due)){
+    if(!back||back.status!==patch.status||(back.next_step||null)!==patch.next_step||!sameDue(back.next_step_due,patch.next_step_due)
+       ||((back.close_reason||null)!==patch.close_reason)){
       msg.className='msg'; msg.textContent='القاعدة ما غيّرتش الصف · The database did not change the row (row-level security)'; btn.disabled=false; return;
     }
     C=C.map(x=>x.id===back.id?back:x); f.reset();
@@ -127,9 +134,13 @@ async function load(){
   C=data||[];
   const {data:units}=await sb.from('properties').select('id,code');
   UNITS=Object.fromEntries((units||[]).map(u=>[u.id,u.code]));
-  if(ROLE==='platform_owner'||ROLE==='admin'){
-    const {data:people}=await sb.from('profiles').select('id,full_name');
-    NAMES=Object.fromEntries((people||[]).map(p=>[p.id,p.full_name]));
+  // the team directory (names only) is readable by every staff role; before the
+  // migration lands the view is missing and the old paths take over
+  const {data:people,error:e3}=await sb.from('staff_directory').select('id,full_name');
+  if(!e3&&people&&people.length){ NAMES=Object.fromEntries(people.map(p=>[p.id,p.full_name])); }
+  else if(ROLE==='platform_owner'||ROLE==='admin'){
+    const {data:pp}=await sb.from('profiles').select('id,full_name');
+    NAMES=Object.fromEntries((pp||[]).map(p=>[p.id,p.full_name]));
   } else if(SESSION){ NAMES={[SESSION.user.id]:NAME}; }
   paint();
 }
@@ -142,6 +153,7 @@ async function boot(){
   const {data:prof,error}=await sb.from('profiles').select('full_name, app_role').eq('id',SESSION.user.id).maybeSingle();
   if(error){ out.innerHTML=`<p class="msg">متحمّلتش | Could not load the profile: ${esc(error.message)}</p>`; return; }
   ROLE=prof?.app_role||null; NAME=prof?.full_name||SESSION.user.email;
+  CAPS=await loadCaps(sb,ROLE);
   await load();
 }
 

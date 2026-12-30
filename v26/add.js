@@ -2,6 +2,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+import { loadCaps } from '../console/capabilities.js';
 
 const areas=[['newcairo','القاهرة الجديدة | New Cairo'],['capital','العاصمة الإدارية | New Capital'],['mostakbal','المستقبل | Mostakbal'],['zayed','الشيخ زايد | Zayed'],['october','أكتوبر | October'],['shorouk','الشروق | Shorouk'],['obour','العبور | Obour'],['coast','الساحل | North Coast'],['sokhna','السخنة | Sokhna']];
 const sectors=[['residential','سكني | Residential'],['commercial','تجاري | Commercial'],['admin','إداري | Office'],['medical','طبي | Medical'],['hotel','فندقي | Hotel'],['coastal','ساحلي | Coastal'],['industrial','صناعي | Industrial'],['land','أرض | Land']];
@@ -14,13 +15,14 @@ const follow=(states,staff)=>`<h2>المتابعة<small>Follow-up</small></h2>`
 const end=(ar,en,id)=>`<button class="save" type="submit">${ar}<small>${en}</small></button><p id="msg-${id}" class="msg" role="status"></p>`;
 const F={unit:document.getElementById('unit'),client:document.getElementById('client')};
 
-let SESSION=null, ROLE=null, STAFF=[['','من غير | None']];
+let SESSION=null, ROLE=null, CAPS=new Set(), STAFF=[['','من غير | None']];
 const { data:sd } = await sb.auth.getSession();
 SESSION = sd.session;
 if(SESSION){
   const { data:prof } = await sb.from('profiles').select('full_name, app_role').eq('id', SESSION.user.id).maybeSingle();
   ROLE = prof?.app_role || null;
-  if(ROLE==='platform_owner'||ROLE==='admin'){
+  CAPS = await loadCaps(sb, ROLE);
+  if(CAPS.has('staff.manage')||ROLE==='platform_owner'||ROLE==='admin'){
     const { data:people } = await sb.from('profiles').select('id, full_name, app_role').in('app_role',['platform_owner','admin','sales']).eq('active',true);
     STAFF=[['','من غير | None'],...(people||[]).map(p=>[p.id,(p.full_name||'—')+' · '+({platform_owner:'مالك',admin:'أدمن',sales:'سيلز'}[p.app_role]||p.app_role)])];
   } else {
@@ -31,8 +33,13 @@ document.getElementById('banner').innerHTML = SESSION
   ? `<small>محفوظ على القاعدة | Saving to the database</small>`
   : `<small>مفيش تسجيل دخول، مفيش حفظ · <a href="../v25/app.html">ادخل | Sign in</a> | Not signed in, nothing is saved</small>`;
 
-F.unit.innerHTML=sel('deal','بيع ولا إيجار','Deal',deals)+sel('area','المنطقة','Area',areas)+sel('sector','القطاع','Sector',sectors)+inp('unit_type','نوع الوحدة','Unit type')+inp('size_m2','المساحة م²','Size m²','type="number" min="1" step="0.01" required')+inp('price','السعر (الإيجار بالشهر)','Price (rent is monthly)','type="number" min="1" required')+inp('district','الحي','District','')+follow([['draft','مسودة | Draft'],['review','قيد المراجعة | In review']],STAFF)+end('احفظ الوحدة','Save unit','unit');
-F.client.innerHTML=inp('full_name','الاسم','Name','required minlength="2" maxlength="120"')+inp('whatsapp_phone','واتساب','WhatsApp','type="tel" inputmode="tel" required placeholder="01012345678"')+sel('deal','شراء ولا إيجار','Buy or rent',[['sale','شراء | Buy'],['rent','إيجار | Rent']])+sel('area','المنطقة','Area',areas)+inp('budget_max','أقصى ميزانية','Max budget','type="number" min="0"')+sel('source','المصدر','Source',[['whatsapp','واتساب | WhatsApp'],['facebook','فيسبوك | Facebook'],['call','مكالمة | Call'],['referral','ترشيح | Referral']])+lab('الوحدة المطلوبة','Unit asked about',`<select name="property_id"><option value="">من غير | None</option></select>`)+follow([['received','جديد | New'],['contacting','تم التواصل | Contacted']],STAFF)+end('احفظ العميل','Save client','client');
+const canUnit = !SESSION || CAPS.has('unit.create');
+const canClient = !SESSION || CAPS.has('client.assign');
+const unitStates = CAPS.has('unit.approve') ? [['draft','مسودة | Draft'],['review','قيد المراجعة | In review']] : [['draft','مسودة | Draft']];
+F.unit.innerHTML=canUnit?(sel('deal','بيع ولا إيجار','Deal',deals)+sel('area','المنطقة','Area',areas)+sel('sector','القطاع','Sector',sectors)+inp('unit_type','نوع الوحدة','Unit type')+inp('size_m2','المساحة م²','Size m²','type="number" min="1" step="0.01" required')+inp('price','السعر (الإيجار بالشهر)','Price (rent is monthly)','type="number" min="1" required')+inp('district','الحي','District','')+follow(unitStates,STAFF)+end('احفظ الوحدة','Save unit','unit'))
+  :'<p class="hint">مش من حق دورك يضيف وحدة | Your role cannot add a unit</p>';
+F.client.innerHTML=canClient?(inp('full_name','الاسم','Name','required minlength="2" maxlength="120"')+inp('whatsapp_phone','واتساب','WhatsApp','type="tel" inputmode="tel" required placeholder="01012345678"')+sel('deal','شراء ولا إيجار','Buy or rent',[['sale','شراء | Buy'],['rent','إيجار | Rent']])+sel('area','المنطقة','Area',areas)+inp('budget_max','أقصى ميزانية','Max budget','type="number" min="0"')+sel('source','المصدر','Source',[['whatsapp','واتساب | WhatsApp'],['facebook','فيسبوك | Facebook'],['call','مكالمة | Call'],['referral','ترشيح | Referral']])+lab('الوحدة المطلوبة','Unit asked about',`<select name="property_id"><option value="">من غير | None</option></select>`)+follow([['received','جديد | New'],['contacting','تم التواصل | Contacted']],STAFF)+end('احفظ العميل','Save client','client'))
+  :'<p class="hint">مش من حق دورك يسجّل عميل. الأدمن هو اللي بيسجّل ويوزّع | Only the admin registers and distributes a client</p>';
 
 const ddmm = s => {
   const m = String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2}))?$/);

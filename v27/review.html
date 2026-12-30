@@ -17,6 +17,9 @@ h2 small{font-size:11px;color:#9DB0C8;letter-spacing:0}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .bar a,.bar button{font:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:8px;border:1px solid #2B405C;background:#0E1D33;color:inherit;text-decoration:none;cursor:pointer}
 .bar a[aria-current=true]{border-color:#D8A94A;color:#D8A94A}
+.bar button{flex-direction:column;line-height:1.15;padding:6px 14px;gap:0}
+.bar button small{font-size:10px;margin-top:1px}
+.bar button[aria-pressed=true]{border-color:#D8A94A;color:#D8A94A}
 .card{display:block;padding:12px;margin:8px 0;background:#0E1D33;border-radius:8px;color:inherit;text-decoration:none}
 .card .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .card b{font-size:15px}

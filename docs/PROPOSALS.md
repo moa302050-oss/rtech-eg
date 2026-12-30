@@ -13,6 +13,18 @@ Effect on existing rows: <backfill, default, or none>
 ```
 
 
+## 2026-12-31, capabilities, deactivation and the screens that follow them
+
+Why: the owner asked for a real functional hierarchy (owner, admin, two sales), with account permissions and everything above the owner kept to the owner. `active` existed and nothing read it; sales could read every owner's number and mark an owner verified; sales could mark a deal won; an admin could publish a draft in one update; the admin could not work an owner request at all; the add-unit screen failed for sales; the owner could delete a commission row.
+
+Tables: new `role_capabilities` (role, capability, note); `properties.status` gains the two enum values the live project already has (`review`, `reserved`); `v_clients` gains `close_reason`; new view `staff_directory`.
+
+Migration: `backend/supabase/migrations/20261231000001_staff_capabilities_and_lockout_guard.sql`. **Written, tested on a throwaway Postgres 17 with a stub auth schema (50 checks across the five roles, all pass), NOT applied to the live project.** 20261230000001 is untouched; role changes are enforced by a second, additive trigger.
+
+Effect on existing rows: none. No row is rewritten, no state changes. The file only adds objects, replaces policies, and appends one column to a view.
+
+Console: `console/capabilities.js` plus the v26/v27 screens read the new table and fall back to the same matrix, so the screens can ship before the migration.
+
 ## Closed 2026-12-26: the five gaps raised by phase 1
 
 Approved and applied on the live database. The record is `backend/supabase/migrations/20261226000002_guide_alignment.sql`.
