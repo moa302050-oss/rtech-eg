@@ -228,7 +228,9 @@
     if (booted) return;
     booted = true;
     var s = document.createElement('script');
-    s.src = 'app.js';
+    // versioned like the rest of the site: a cached copy of app.js from
+    // before a deploy must never render the page
+    s.src = 'app.js?v=26';
     s.async = false;
     document.body.appendChild(s);
   }

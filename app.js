@@ -183,6 +183,11 @@
       for (var j = 0; j < list.length && picks.length < 6; j++) {
         if (!usedCode[list[j].code]) { picks.push(list[j]); usedCode[list[j].code] = 1; }
       }
+      /* a gate with nothing behind it yet still gets the newest published
+         units: real rows from the database, never a stand-in */
+      if (!picks.length) {
+        picks = U.filter(function (x) { return !!x.code; }).sort(byPrice).slice(0, 6);
+      }
       f.innerHTML = picks.map(pcard).join('');
     }
     gates.forEach(function (g) {
@@ -237,7 +242,9 @@
     var counts = {};
     AREAS.forEach(function (a) { counts[a.ar] = 0; });
     out.forEach(function (u) {
-      var a = AREAS.filter(function (x) { return x.ar === AREA[u.area]; })[0];
+      // the key, not the Arabic label: the map calls the coast 'الساحل' and the
+      // area list calls it 'الساحل الشمالي', and a coast unit counted 0
+      var a = AREAS.filter(function (x) { return x.areaKey === u.area; })[0];
       if (a) counts[a.ar]++;
     });
     drawMap(counts, area);
