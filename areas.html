@@ -1424,7 +1424,7 @@ function imgSrc(k){ return (window.RTECH_IMG && window.RTECH_IMG[k]) || k; }
     const per = u.deal === 'rent' ? 'شهريًا' : 'سعر البيع';
     return '<article class="ucard reveal" style="--i:' + (i % 6) + '" data-id="' + u.id + '">' +
       '<div class="umedia"><a class="umlink" href="unit.html?id=' + u.id + '"><img src="' + imgSrc(u.img) + '" alt="' + u.title + '"></a>' +
-      '<div class="utop"><span class="uver">' + ICO.check + 'موثق من المالك</span><span class="ucomm">0% عمولة</span></div>' +
+      '<div class="utop"><span class="ucomm">0% عمولة</span></div>' +
       railHTML(u) + '</div>' +
       '<div class="ubody"><h3 class="utitle"><a href="unit.html?id=' + u.id + '">' + u.title + '</a></h3>' +
       '<div class="uloc">' + ICO.pin + a.ar + ' <span class="en">' + a.en + '</span></div>' +
@@ -1665,7 +1665,7 @@ function imgSrc(k){ return (window.RTECH_IMG && window.RTECH_IMG[k]) || k; }
           ? '<video class="fvid" muted playsinline loop preload="none" poster="' + imgSrc(u.img) + '" data-src="' + vid + '"></video>'
           : '<img src="' + imgSrc(u.img) + '" alt="' + u.title + '">') + '</div>' +
         '<div class="fscrim"></div>' +
-        '<div class="ftop"><span class="uver">' + ICO.check + 'موثق من المالك</span><span class="ucomm">0% عمولة</span>' +
+        '<div class="ftop"><span class="ucomm">0% عمولة</span>' +
           (vid ? '<span class="fkind">فيديو تجريبي</span>' : '<span class="fkind">صورة</span>') + '</div>' +
         '<div class="frail">' +
           '<button class="fact ulike" data-id="' + u.id + '" aria-pressed="false" aria-label="إعجاب">' + heartSVG + '</button>' +
