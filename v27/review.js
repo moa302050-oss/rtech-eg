@@ -137,13 +137,13 @@ async function decide(u,to){
   if(to==='published') patch.review_reason=null;
   if(to==='rejected') patch.review_reason=reason;
   try{
-    const {data,error}=await sb.from('properties').update(patch).eq('id',u.id).eq('status','review').select('code,status,published_at');
+    const {data,error}=await sb.from('properties').update(patch).eq('id',u.id).eq('status',u.status).select('code,status,published_at');
     if(error) throw error;
     if(!data||!data.length){
       const {data:now}=await sb.from('properties').select('status').eq('id',u.id).maybeSingle();
-      say(now&&now.status==='review'
+      say(now&&now.status===u.status
         ? 'القاعدة رفضت التحديث · The database refused the update (row-level security)'
-        : 'الوحدة مش في المراجعة خلاص · The unit is no longer in review');
+        : 'حالة الوحدة اتغيرت · The unit state changed under you, refresh');
       btn.disabled=false; return;
     }
     NOTE='';
@@ -156,6 +156,9 @@ async function decide(u,to){
 
 async function load(note){
   if(note){ NOTE=''; }
+  // a direct link to a published unit has to open too: the owner pauses,
+  // reserves and closes a live unit from here
+  if(location.hash.length>1) MODE='all';
   const q=sb.from('properties').select(COLS).order('created_at',{ascending:false});
   const {data,error}=MODE==='review'?await q.eq('status','review'):await q.limit(60);
   if(error){ NOTE=''; out.innerHTML=banner()+`<p class="msg">متحمّلتش | Could not load: ${esc(error.message)}</p>`; return; }
