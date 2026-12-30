@@ -11,15 +11,6 @@
     cmp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>'
   };
 
-  /* ---------- مالك موثّق on cards ---------- */
-  function badges(){
-    [].forEach.call(d.querySelectorAll(".mkchip"),function(el){
-      if(el.getAttribute("data-v11")==="1")return;
-      el.setAttribute("data-v11","1");
-      el.textContent="مالك موثّق";
-    });
-  }
-
   /* ---------- card action row ---------- */
   function cardActs(){
     [].forEach.call(d.querySelectorAll(".card"),function(c){
@@ -49,25 +40,13 @@
   });
 
   function watch(){
-    badges();cardActs();
+    cardActs();
     if(!W.MutationObserver)return;
     var t=null;
     new MutationObserver(function(){
       if(t)return;
-      t=setTimeout(function(){t=null;badges();cardActs();},60);
+      t=setTimeout(function(){t=null;cardActs();},60);
     }).observe(d.body,{childList:true,subtree:true});
-  }
-
-  /* ---------- advertiser card (blueprint owner card) ---------- */
-  function ownerCard(){
-    var el=d.getElementById("uOwner");
-    if(!el)return;
-    el.innerHTML='<div class="oh"><span class="av">R</span><div class="who">'
-      +'<b>فريق R-TECH</b>'
-      +'<span class="vbadge">✓ مالك موثّق</span>'
-      +'<span class="since">المعلن والمستندات بيتراجعوا يدوي قبل المعاينة</span></div></div>'
-      +'<a class="obtn" href="verify.html">عرض المزيد عن مالك العقار</a>'
-      +'<p class="onote">الوحدة دي من إعلانات السوق، مش إعلان مباشر من المالك. لو عايز تعرف تفاصيل التحقق، صفحة التحقق فيها الخطوات كاملة.</p>';
   }
 
   /* ---------- floating assistant ---------- */
@@ -146,12 +125,6 @@
 
   /* ---------- detail page: verified chip + price up top on mobile ---------- */
   function detailTweaks(){
-    var utop=d.querySelector(".utop");
-    if(utop&&!utop.querySelector(".vchip")){
-      var t=utop.firstElementChild||utop;
-      var c=d.createElement("span");c.className="vchip";c.textContent="مالك موثّق";
-      t.insertBefore(c,t.firstChild);
-    }
     var bb=d.querySelector("#main aside .buybox");
     if(bb&&bb.getAttribute("data-moved")!=="1"&&W.matchMedia&&W.matchMedia("(max-width:999px)").matches){
       var ul=d.querySelector(".ulayout");
@@ -159,8 +132,8 @@
     }
   }
 
-  function boot(){watch();ownerCard();detailTweaks();assistant();}
+  function boot(){watch();detailTweaks();assistant();}
   if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);
   else boot();
-  W.addEventListener("load",function(){badges();cardActs();ownerCard();detailTweaks();});
+  W.addEventListener("load",function(){cardActs();detailTweaks();});
 })();

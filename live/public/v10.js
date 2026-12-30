@@ -840,6 +840,7 @@ function initAdd(){
         +'<option value="other"'+(D.doc==="other"?" selected":"")+'>مستند تاني</option></select></div></div>'
         +'<div class="field" style="margin-block-start:12px"><label for="wNote">حاجة تحب تقولها</label>'
         +'<textarea id="wNote" placeholder="جاهزة للاستلام، فيها tenant، أي تفاصيل مهمة…">'+esc(D.note)+'</textarea></div>'
+        +'<label class="tick" style="margin-block-start:12px"><input type="checkbox" id="wConsent"'+(D.consent===true?" checked":"")+'><span>أوافق على التواصل معايا على واتساب بخصوص الطلب ده.</span></label>'
         +'<p class="hint" style="font-size:11px;color:var(--mut2);margin-block-start:8px">بنشوف المستند في المراجعة وما بنحتفظش بيه.</p>';
     }else{
       var rows=[["العملية",D.deal==="sale"?"بيع":"إيجار"],["النوع",(D.typeAr||sector(D.sector)[1])],
@@ -902,6 +903,7 @@ function initAdd(){
     if(d.getElementById("wRole"))D.role=v("wRole");
     if(d.getElementById("wDoc"))D.doc=v("wDoc");
     if(d.getElementById("wNote"))D.note=v("wNote");
+    if(d.getElementById("wConsent"))D.consent=d.getElementById("wConsent").checked;
     save();
   }
   function err(m){var e=d.getElementById("wErr");if(e)e.textContent=m;}
@@ -925,9 +927,10 @@ function initAdd(){
       if(!D.price||!D.size){err("السعر والمساحة لازم يكونوا موجودين قبل الإرسال.");return;}
       if(!D.name||String(D.name).trim().length<2){err("اكتب اسمك.");return;}
       if(!/^01[0-9]{9}$/.test(String(D.phone||"").replace(/\D/g,""))){err("اكتب رقم واتساب مصري صحيح، زي 01012345678.");return;}
+      if(D.consent!==true){err("لازم توافق على التواصل على واتساب قبل الإرسال.");return;}
       var list=ls("rt_listings_v10",[]);
       var rec={id:"RT-L-"+String(list.length+1).padStart(4,"0"),at:new Date().toISOString(),
-        state:"review",data:{name:D.name,phone:D.phone,deal:D.deal,sector:D.sector,typeAr:D.typeAr,area:D.area,district:D.district,
+        state:"review",consent:D.consent===true,data:{name:D.name,phone:D.phone,deal:D.deal,sector:D.sector,typeAr:D.typeAr,area:D.area,district:D.district,
         compound:D.compound,price:D.price,period:D.period,neg:D.neg,size:D.size,beds:D.beds,baths:D.baths,
         floor:D.floor,year:D.year,furnished:D.furnished,role:D.role,photos:D.photos.length,desc:D.note||""}};
       list.push(rec);lsSet("rt_listings_v10",list);

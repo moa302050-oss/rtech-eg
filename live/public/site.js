@@ -483,6 +483,8 @@ if(rq){
     if(!bmin&&!bmax){if(rqErr)rqErr.textContent="اكتب الميزانية، ولو تقديري.";d.getElementById("rMin").focus();return;}
     if(!name){if(rqErr)rqErr.textContent="اكتب اسمك.";d.getElementById("rName").focus();return;}
     if(!/^01[0-9]{9}$/.test(phone.replace(/\D/g,""))){if(rqErr)rqErr.textContent="اكتب رقم واتساب مصري صحيح، زي 01012345678.";d.getElementById("rPhone").focus();return;}
+    var rc=d.getElementById("rConsent");
+    if(!rc||!rc.checked){if(rqErr)rqErr.textContent="لازم توافق على التواصل على واتساب قبل ما نبعت الطلب.";if(rc)rc.focus();return;}
     if(rqErr)rqErr.textContent="";
     var aObj=area(areaK),sObj=sector(sectorK);
     var payTxt=(PAY[rqDeal].filter(function(x){return x[0]===pay;})[0]||["","—"])[1];

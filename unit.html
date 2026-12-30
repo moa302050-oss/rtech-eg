@@ -726,7 +726,7 @@ body[data-page="feed"]{background:#08120F;overflow:hidden;animation:none;transfo
         <button class="btn btn--acc btn--wide" id="waBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2z"/></svg> واتساب مباشر</button>
         <button class="btn btn--ghost btn--wide" id="bookBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> احجز معاينة</button>
       </div>
-      <div class="owner-card"><span class="av">R</span><div><b>مالك موثّق</b><span>نشر مباشر · بدون وسيط</span></div></div>
+      <div class="owner-card"><span class="av">R</span><div><b>بيانات تجريبية</b><span>مش وحدة معروضة فعلياً</span></div></div>
       <p class="dnote">الوحدة والسعر بيانات تجريبية للتصميم.</p>
     </aside>
   </div>
@@ -1320,7 +1320,7 @@ function imgSrc(k){ return (window.RTECH_IMG && window.RTECH_IMG[k]) || k; }
     const per = u.deal === 'rent' ? 'شهريًا' : 'سعر البيع';
     return '<article class="ucard reveal" style="--i:' + (i % 6) + '" data-id="' + u.id + '">' +
       '<div class="umedia"><a class="umlink" href="unit.html?id=' + u.id + '"><img src="' + imgSrc(u.img) + '" alt="' + u.title + '"></a>' +
-      '<div class="utop"><span class="uver">' + ICO.check + 'موثق من المالك</span><span class="ucomm">0% عمولة</span></div>' +
+      '<div class="utop"><span class="ucomm">0% عمولة</span></div>' +
       railHTML(u) + '</div>' +
       '<div class="ubody"><h3 class="utitle"><a href="unit.html?id=' + u.id + '">' + u.title + '</a></h3>' +
       '<div class="uloc">' + ICO.pin + a.ar + ' <span class="en">' + a.en + '</span></div>' +
@@ -1561,7 +1561,7 @@ function imgSrc(k){ return (window.RTECH_IMG && window.RTECH_IMG[k]) || k; }
           ? '<video class="fvid" muted playsinline loop preload="none" poster="' + imgSrc(u.img) + '" data-src="' + vid + '"></video>'
           : '<img src="' + imgSrc(u.img) + '" alt="' + u.title + '">') + '</div>' +
         '<div class="fscrim"></div>' +
-        '<div class="ftop"><span class="uver">' + ICO.check + 'موثق من المالك</span><span class="ucomm">0% عمولة</span>' +
+        '<div class="ftop"><span class="ucomm">0% عمولة</span>' +
           (vid ? '<span class="fkind">فيديو تجريبي</span>' : '<span class="fkind">صورة</span>') + '</div>' +
         '<div class="frail">' +
           '<button class="fact ulike" data-id="' + u.id + '" aria-pressed="false" aria-label="إعجاب">' + heartSVG + '</button>' +

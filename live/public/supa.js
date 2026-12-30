@@ -62,7 +62,7 @@
           kind: 'search',
           idempotency_key: uuid(),
           data: data,
-          consent: true,
+          consent: !!(document.getElementById('rConsent') || {}).checked,
           policy_version: POLICY_V,
         }).then(function (res) {
           swapCode(rec.id, res.code);
@@ -82,7 +82,7 @@
     post('/api/intake', {
       kind: 'owner',
       idempotency_key: uuid(),
-      consent: true,
+      consent: !!(rec && rec.consent === true),
       policy_version: POLICY_V,
       data: {
         name: d.name, phone: d.phone, deal: d.deal, sector: d.sector, area: d.area,
