@@ -183,6 +183,11 @@
       for (var j = 0; j < list.length && picks.length < 6; j++) {
         if (!usedCode[list[j].code]) { picks.push(list[j]); usedCode[list[j].code] = 1; }
       }
+      /* a gate with nothing behind it yet still gets the newest published
+         units: real rows from the database, never a stand-in */
+      if (!picks.length) {
+        picks = U.filter(function (x) { return !!x.code; }).sort(byPrice).slice(0, 6);
+      }
       f.innerHTML = picks.map(pcard).join('');
     }
     gates.forEach(function (g) {
@@ -237,7 +242,9 @@
     var counts = {};
     AREAS.forEach(function (a) { counts[a.ar] = 0; });
     out.forEach(function (u) {
-      var a = AREAS.filter(function (x) { return x.ar === AREA[u.area]; })[0];
+      // the key, not the Arabic label: the map calls the coast 'الساحل' and the
+      // area list calls it 'الساحل الشمالي', and a coast unit counted 0
+      var a = AREAS.filter(function (x) { return x.areaKey === u.area; })[0];
       if (a) counts[a.ar]++;
     });
     drawMap(counts, area);
@@ -826,12 +833,21 @@
   function addScreen() {
     var deal = 'sale', stepMax = $$('#aSteps .s').length;
     var step = Math.min(Math.max(Number(q().get('step')) || 1, 1), stepMax);
+    function priceLabel() {
+      var lab = $('#aPriceLab');
+      if (lab) lab.innerHTML = (deal === 'rent'
+        ? L.t('السعر المطلوب للإيجار', 'Asking rent, per month')
+        : L.t('السعر المطلوب للبيع', 'Asking price'))
+        + '<small>' + L.t('بالجنيه المصري', 'EGP') + '</small>';
+    }
     $$('#aDeal button').forEach(function (b) {
       b.addEventListener('click', function () {
         deal = b.getAttribute('data-deal');
         $$('#aDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        priceLabel();
       });
     });
+    priceLabel();
     $('#aArea').innerHTML = '<option value="">' + L.t('اختار المنطقة', 'Choose an area') + '</option>'
       + Object.keys(AREA).map(function (k) { return '<option value="' + k + '">' + areaAr(k) + '</option>'; }).join('');
 
@@ -840,6 +856,7 @@
       var rows = [
         [L.t('الصور', 'Photos'), photos() ? L.t(photos() + ' صور', photos() + ' photos') : '—'],
         [L.t('نوع الإعلان', 'Listing'), deal === 'rent' ? L.t('إيجار', 'Rent') : L.t('بيع', 'Sale')],
+        [L.t('السعر المطلوب', 'Asking price'), '<span class="num" dir="ltr">' + n($('#aPrice').value) + ' EGP' + (deal === 'rent' ? ' / Month' : '') + '</span>'],
         [L.t('الاسم', 'Name'), $('#aName').value.trim() || '—'],
         [L.t('التليفون', 'Phone'), '<span class="num">' + ($('#aPhone').value.trim() || '—') + '</span>'],
         [L.t('المنطقة', 'Area'), $('#aArea').value ? areaAr($('#aArea').value) : '—'],
@@ -865,6 +882,10 @@
     /* each step checks its own fields, and the send checks all of them again */
     function badHere(which) {
       if (which === 1 && !photos()) return L.t('ارفع صورة واحدة على الأقل قبل ما تكمل.', 'Upload at least one photo before continuing.');
+      if (which === 1) {
+        var pv = Number($('#aPrice').value);
+        if (!(pv > 0)) return L.t('اكتب السعر المطلوب، رقم أكبر من صفر.', 'Enter the asking price: a number above zero.');
+      }
       if (which === 2) {
         if ($('#aName').value.trim().length < 3) return L.t('اكتب اسمك.', 'Enter your name.');
         if (!/^01[0-9]{9}$/.test($('#aPhone').value.trim())) return L.t('رقم التليفون لازم 11 رقم ويبدأ بـ 01.', 'The phone number must be 11 digits and start with 01.');
@@ -917,6 +938,7 @@
             deal: deal,
             area: $('#aArea').value || null,
             district: $('#aPlace').value.trim() || null,
+            price: Number($('#aPrice').value) || null,
             consent: true
           }).then(function (res) {
             done(res && res.code);

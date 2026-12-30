@@ -139,6 +139,8 @@
     if (!phone) return Promise.reject(new Error('رقم التليفون لازم 11 رقم ويبدأ بـ 01.'));
     var name = String(p.name || '').trim().slice(0, 120);
     if (name.length < 2) return Promise.reject(new Error('اكتب اسمك.'));
+    var price = Number(p.price);
+    if (!(price > 0)) return Promise.reject(new Error('اكتب السعر المطلوب.'));
     var key = uuid();
     var row = {
       idempotency_key: key,
@@ -148,6 +150,7 @@
       area: p.area || null,
       sector: p.sector || null,
       deal: p.deal === 'rent' ? 'rent' : 'sale',
+      price: Math.round(price),
       unit_type: p.unitType ? String(p.unitType).slice(0, 60) : null,
       district: p.district ? String(p.district).slice(0, 120) : null,
       description: p.description ? String(p.description).slice(0, 2000) : null,
@@ -228,7 +231,9 @@
     if (booted) return;
     booted = true;
     var s = document.createElement('script');
-    s.src = 'app.js';
+    // versioned like the rest of the site: a cached copy of app.js from
+    // before a deploy must never render the page
+    s.src = 'app.js?v=26';
     s.async = false;
     document.body.appendChild(s);
   }
