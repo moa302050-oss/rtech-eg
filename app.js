@@ -100,7 +100,7 @@
       + '<div class="ph">' + (img(u) ? '<img src="' + img(u) + '" width="1000" height="750" loading="lazy" alt="' + (u.typeAr || '') + ' ' + u.size + ' م² في ' + areaAr(u.area) + '">' : '')
       + '<span class="deal">' + (u.deal === 'rent' ? 'للإيجار' : 'للبيع') + '<i>' + (u.deal === 'rent' ? 'For Rent' : 'For Sale') + '</i></span>'
       + '<button class="fav" type="button" aria-pressed="false" aria-label="حفظ الوحدة ' + u.code + '" data-fav="' + u.code + '">' + I.heart + '</button>'
-      + (hot ? '<span class="hot-tag">Hot deal 🔥</span>' : '')
+      + (hot ? '<span class="hot-tag" dir="ltr">Hot deal 🔥</span>' : '')
       + '</div>'
       + '<div class="pbody">'
       + '<h3 class="ptitle">' + typeName(u) + (L.en() ? ' in ' : ' في ') + areaAr(u.area) + '</h3>'
