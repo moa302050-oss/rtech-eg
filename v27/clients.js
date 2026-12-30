@@ -7,8 +7,8 @@ import { loadCaps } from '../console/capabilities.js';
 const COLS='id,reference_code,full_name,whatsapp_phone,deal,area,sector,budget_min,budget_max,beds_min,status,assigned_to,responsible_id,next_step,next_step_due,property_id,close_reason,created_at,updated_at';
 const AREA={newcairo:'القاهرة الجديدة | New Cairo',capital:'العاصمة الإدارية | New Capital',mostakbal:'المستقبل | Mostakbal',zayed:'الشيخ زايد | Zayed',october:'أكتوبر | October',shorouk:'الشروق | Shorouk',obour:'العبور | Obour',coast:'الساحل | North Coast',sokhna:'السخنة | Sokhna'};
 const DEAL={sale:'بيع | Sale',rent:'إيجار | Rent'};
-const CS={received:'جديد | New',contacting:'تم التواصل | Contacted',viewing:'معاينة محددة | Viewing booked',after_viewing:'بعد المعاينة | After viewing',negotiating:'تفاوض أو حجز | Negotiating',won:'تمت الصفقة | Won',closed:'مغلق | Closed'};
-const STATES=['received','contacting','viewing','after_viewing','negotiating','won','closed'];
+const CS={received:'جديد | New',contacting:'تم التواصل | Contacted',viewing:'معاينة محددة | Viewing booked',after_viewing:'بعد المعاينة | After viewing',negotiating:'تفاوض أو حجز | Negotiating',closing_requested:'في انتظار الإغلاق | Awaiting close',won:'تمت الصفقة | Won',closed:'مغلق | Closed'};
+const STATES=['received','contacting','viewing','after_viewing','negotiating','closing_requested','won','closed'];
 
 const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
 const money=v=>v==null?'—':Number(v).toLocaleString('en-US')+' ج.م';
@@ -22,7 +22,7 @@ const demo={clients:[
 
 let SESSION=null, ROLE=null, NAME=null, LIVE=false, C=[], UNITS={}, NAMES={}, F={noReply:false,state:''}, NOTICE='', CAPS=new Set();
 // «تمت الصفقة» is the admin's move: it is the row the commission hangs on.
-const statesFor=()=>STATES.filter(s=>s!=='won'||CAPS.has('client.win'));
+const statesFor=()=>STATES.filter(s=>(s!=='won'||CAPS.has('client.win'))&&(s!=='closing_requested'||CAPS.has('client.request_close')));
 const out=document.getElementById('out');
 const banner=()=>LIVE?'':'<small>بيانات تجريبية · مفيش تسجيل دخول | Demo data, not signed in</small>';
 const codeOf=id=>UNITS[id]||'—';
