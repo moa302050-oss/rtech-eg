@@ -27,6 +27,12 @@ const SECTOR={residential:'سكني | Residential',commercial:'تجاري | Comm
 const DEAL={sale:'بيع | Sale',rent:'إيجار | Rent'};
 const ST={draft:'مسودة | Draft',review:'قيد المراجعة | In review',rejected:'ناقصة أو مرفوضة | Rejected',published:'منشورة | Published',reserved:'محجوزة | Reserved',sold_rented:'اتباعت أو اتأجرت | Sold or rented',paused:'موقوفة | Paused'};
 
+// An owner request that has arrived and is waiting for the team. The row's own
+// state in owner_requests is 'received'; in this queue it reads as what it is —
+// قيد المراجعة — because that is the step it is standing in.
+const OST={received:'قيد المراجعة | In review',contacting:'تم التواصل | Contacted',confirmed:'متأكد | Confirmed',published:'اتنشرت | Published',rejected:'مرفوض | Rejected',closed:'مغلق | Closed'};
+const OS_CLASS={received:'is-review',contacting:'is-draft',confirmed:'is-reserved',published:'is-published',rejected:'is-rejected',closed:'is-paused'};
+
 // the chip carries the state's family as a dot and its words as text: never colour alone
 const STATE_CLASS={draft:'is-draft',review:'is-review',rejected:'is-rejected',published:'is-published',reserved:'is-reserved',sold_rented:'is-ok',paused:'is-paused'};
 const chip=st=>`<span class="chip ${STATE_CLASS[st]||''}">${esc(ST[st]||st)}</span>`;
@@ -44,7 +50,7 @@ const demo={units:[
  {id:'d1',code:'RT-902',status:'review',area:'newcairo',sector:'residential',deal:'sale',price:5400000,price_period:'total',unit_type:'شقة',size_m2:160,beds:3,baths:2,district:'التجمع الخامس',compound:'—',furnished:false,description:'وحدة تجريبية للمعاينة',review_reason:null,next_step:'مراجعة الأوراق',next_step_due:new Date(Date.now()-864e5).toISOString(),created_at:new Date().toISOString(),owner:{full_name:'مالك تجريبي | Demo owner'}},
  {id:'d2',code:'RT-903',status:'review',area:'coast',sector:'coastal',deal:'rent',price:32000,price_period:'monthly',unit_type:'شاليه',size_m2:90,beds:2,baths:1,district:'سيدي عبد الرحمن',compound:'—',furnished:true,description:'وحدة تجريبية للمعاينة',review_reason:null,next_step:'مكالمة المالك',next_step_due:null,created_at:new Date(Date.now()-36e5).toISOString(),owner:{full_name:'مالك تجريبي | Demo owner'}}]};
 
-let SESSION=null, ROLE=null, NAME=null, LIVE=false, U=[], NOTE='', CAPS=new Set(), MODE='review';
+let SESSION=null, ROLE=null, NAME=null, LIVE=false, U=[], OWN=[], NOTE='', CAPS=new Set(), MODE='review';
 const out=document.getElementById('out');
 const banner=()=>LIVE?'':`<p class="notice">${icon('info')}<span>بيانات تجريبية · مفيش تسجيل دخول، مفيش حفظ<small>Demo data, not signed in, nothing is saved</small></span></p>`;
 
@@ -84,11 +90,25 @@ function list(){
     : emptyState({glyph:'unit',title:'مفيش وحدات',en:'No units',
         note:'الوحدات اللي حسابك يقدر يشوفها هتظهر هنا.',noteEn:'Units your account can see show here.'});
   const body=U.length?`<div class="rows">${U.map(rowHtml).join('')}</div>`:empty;
-  return `${tabs}<section class="sec"><div class="sec-head"><h2>${title}<span class="count">${U.length}</span><small>${sub}</small></h2></div>${body}</section>`;
+  return `${tabs}<section class="sec"><div class="sec-head"><h2>${title}<span class="count">${U.length}</span><small>${sub}</small></h2></div>${body}</section>${MODE==='review'?ownerSection():''}`;
 }
 
-function decisions(u){
-  const moves=(NEXT[u.status]||[]).filter(m=>CAPS.has(m[4]));
+function ownerSection(){
+  const head=`<div class="sec-head"><h2>طلبات المالكين<span class="count">${OWN.length}</span><small>Owner requests, waiting for review</small></h2></div>`;
+  if(!OWN.length){
+    return `<section class="sec">${head}${emptyState({glyph:'check',title:'مفيش طلبات مالكين جديدة',en:'No new owner requests',
+      note:'الطلب اللي المالك يبعته من صفحة «أضف عقارك» هيظهر هنا بكوده.',noteEn:'A request sent from the public add-property page shows here with its code.'})}</section>`;
+  }
+  const rows=OWN.map(r=>`<div class="card">
+    <div class="card-top"><b class="code">${esc(r.tracking_code)}</b><span class="chip ${OS_CLASS[r.status]||''}">${esc(OST[r.status]||r.status)}</span></div>
+    <p class="meta"><span>${icon('user','i-sm')}${esc(r.full_name)}</span><span>${icon('area','i-sm')}${esc(AREA[r.area]||r.area||'—')}</span><span>${icon('unit','i-sm')}${esc(SECTOR[r.sector]||r.sector||'—')}</span></p>
+    <p class="meta"><span>${icon('money','i-sm')}${esc(DEAL[r.deal]||r.deal||'—')}</span>${r.district?`<span>${icon('home','i-sm')}${esc(r.district)}</span>`:''}<span>${icon('clock','i-sm')}${esc(when(r.created_at))}</span></p>
+    <div class="card-foot"><span>${icon('phone','i-sm')}${esc(r.whatsapp_phone)}</span></div>
+  </div>`).join('');
+  return `<section class="sec">${head}<div class="rows">${rows}</div></section>`;
+}
+
+function decisions(u){  const moves=(NEXT[u.status]||[]).filter(m=>CAPS.has(m[4]));
   if(!moves.length) return `<p class="hint">مفيش قرار متاح لدورك على الوحدة دي في حالتها الحالية | No move is open to your role in this state</p>`;
   return `<section class="sec"><div class="sec-head"><h2>القرار<small>Decision</small></h2></div>
   <label>سبب الرفض<small>Rejection reason, written, required for «رفض»</small><textarea id="why" maxlength="400" placeholder="اكتب السبب اللي المالك هيقراه"></textarea></label>
@@ -192,6 +212,16 @@ async function load(note){
   const {data,error}=MODE==='review'?await q.eq('status','review'):await q.limit(60);
   if(error){ NOTE=''; out.innerHTML=banner()+`<p class="msg">متحمّلتش | Could not load: ${esc(error.message)}</p>`; return; }
   U=data||[];
+  // the intake queue: a request an owner sent from the public form. Staff read
+  // it through the staff policy; anyone else gets an empty list from RLS.
+  OWN=[];
+  if(MODE==='review'){
+    const {data:own}=await sb.from('owner_requests')
+      .select('id,tracking_code,full_name,whatsapp_phone,area,sector,deal,district,status,created_at')
+      .in('status',['received','contacting'])
+      .order('created_at',{ascending:false}).limit(25);
+    OWN=own||[];
+  }
   NOTE='';
   paint();
   if(note){ const el=document.createElement('p'); el.className='msg ok'; el.textContent=note; out.prepend(el); }
