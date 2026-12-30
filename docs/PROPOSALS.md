@@ -59,3 +59,15 @@ Applied on the live database. Record: `backend/supabase/migrations/2026122900000
 Why: he asked for a complete adversarial pass over the public site, `live/`, the database, storage and secrets before the first real unit goes in.
 Tables: no column and no table changed. Grants on `service_role` narrowed; `next_search_reference()` and `app_role_of(uuid)` closed to the API roles; `profiles_guard` tightened on two fields; `owner_request_guard` gained the same per-number limit `search_requests` already had; a `contact_consents` ceiling added.
 Effect on existing rows: none. No row was rewritten, no state changed.
+
+## Closed 2026-12-30: an admin could take the platform owner's role away
+
+Approved by the owner on 2026-12-30 and applied on the live database. Record: `backend/supabase/migrations/20261230000001_owner_lockout_guard.sql`.
+
+**Why:** he was told an employee could revoke his platform-owner privileges, and it was true. `profiles_admin_all` is `for all to authenticated using (is_admin())`, so an admin could update or delete any profile row. `profiles_guard` stopped an admin from promoting himself into `platform_owner`, but nothing stopped him from demoting an existing owner, deactivating him, or deleting his row. Deleting it made `app_role_of()` answer `customer` for the owner's account.
+
+**Tables:** `profiles` (triggers only).
+
+**Migration:** three trigger functions, `profiles_guard` replaced and two added (`profiles_delete_guard`, `profiles_insert_guard`). No policy, column, enum or row changed.
+
+**Effect on existing rows:** none. No row was rewritten, no state changed, and no session lost a privilege it had: the owner still hands the role on, admins still create admins and sales and deactivate staff, and a session with no JWT keeps its reach.

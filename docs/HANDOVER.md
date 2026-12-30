@@ -110,6 +110,37 @@ In `live/`: `/api/intake` no longer returns the database's error text in the res
 
 **Security pass 2026-12-30.** Every page GitHub Pages serves now carries a CSP, a referrer policy and the clickjacking guard (`security.js`); their inline scripts moved into files so the CSP can run without `'unsafe-inline'`. `live/` sends real headers from `next.config.mjs`, checks `Origin`/`Sec-Fetch-Site`/JSON on every `/api` POST (`live/lib/origin.js`), and no longer returns the database's words from `/api/consent`. Next is `15.5.31` with `postcss` overridden to a patched 8.5.x (`npm audit`: 0). gitleaks runs over the whole history in CI. The status of each item, and the five decisions that are still the user's, are in [`SECURITY-CHECKLIST.md`](SECURITY-CHECKLIST.md).
 
+**Owner lockout guard, 2026-12-30** (`backend/supabase/migrations/20261230000001_owner_lockout_guard.sql`). The hole: `profiles_admin_all` is `for all to authenticated`, so an admin could update or delete any profile row, and `profiles_guard` only stopped an admin from *promoting himself* to platform_owner. It did not stop him from demoting the owner, setting `active = false` on the owner, or deleting the owner's row. With that row gone, `app_role_of()` answers `customer` for the owner's account, and the platform owner is out of his own platform with no way back except the SQL console. Ordered by the owner on 2026-12-30; it is the one exception to the freeze at the end of this section, recorded here and in `PROPOSALS.md`.
+
+Three triggers hold it now, for every API caller (`auth.uid()` is not null):
+
+- `profiles_guard` (update): a row whose current `app_role` is `platform_owner` can only be updated by a platform owner. The last active owner cannot be demoted or deactivated by anyone, including himself.
+- `profiles_delete_guard` (delete, new): a `platform_owner` row can only be deleted by a platform owner, and never the last one.
+- `profiles_insert_guard` (insert, new): only a platform owner can create a row that is already `platform_owner`.
+
+Everything that worked before still works: the owner hands the role on, an admin still creates admins and sales and deactivates staff, and a session with no JWT (the SQL console, a migration, the backup role, a cascade from `auth.users`) keeps the reach it had.
+
+Tested on the live project with two real sessions: the owner by password sign-in as `owner@rtech.eg`, the admin by a session minted for `sara@rtech.eg` through the Auth admin API.
+
+| Attempt | Result |
+| --- | --- |
+| admin demotes the owner to admin | 403, `only the platform owner can change the platform owner's profile` |
+| admin sets `active = false` on the owner | 403, same message |
+| admin edits any field of the owner's row | 403, same message |
+| admin deletes the owner's row | 403, `permission denied for table profiles` (`authenticated` has no DELETE grant); with a temporary grant inside a rolled-back transaction the trigger refuses it: `only the platform owner can delete the platform owner's profile` |
+| admin promotes herself to platform_owner | 403, `only the platform owner can hand over the platform owner role` |
+| admin promotes karim sales→admin and back | 200 both |
+| admin deactivates, then reactivates, mona (sales) | 200 both |
+| owner promotes mona sales→admin and back | 200 both |
+| owner demotes himself (last owner) | 403, `cannot remove the last platform owner: hand the role to another account first` |
+| owner deactivates himself (last owner) | 403, same message |
+| owner hands the role to karim, then takes it back | 200 both |
+| owner deletes his own row (temporary grant, rolled back) | refused, `cannot delete the last platform owner: hand the role to another account first` |
+
+The four profile rows are back to their original roles and active after the tests. The reads the two accounts' screens make were re-checked after the change: `v_late`, `v_clients`, `properties`, `search_requests`, `viewings` and `profiles` answer 200 for both, and an anonymous visitor still reads `public_properties`.
+
+Not covered on purpose: deleting the Auth user from the Supabase dashboard or the Auth admin API cascades into `profiles` with no JWT, and the guard skips that path because it is the console, not an employee's session. Whoever can reach the Auth admin API already holds the service key, which is a different and larger door.
+
 **The schema is frozen.** Adding a column, changing a state, or editing a policy is a written proposal in [`PROPOSALS.md`](PROPOSALS.md), never a migration, never an `alter`, never a new policy. If a screen seems to need a new column, say so in the proposal and build the screen against what exists.
 
 The five gaps the first phase raised were approved and closed on 2026-12-26, see `backend/supabase/migrations/20261226000002_guide_alignment.sql`. That is the record of what the live database now has; it is not a precedent for editing the schema yourself.
