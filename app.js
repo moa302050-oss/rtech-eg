@@ -170,7 +170,6 @@
     function featured(deal) {
       if (!f) return;
       var list = U.filter(function (u) {
-        if (!u.imgs || !u.imgs.length) return false;
         if (deal === 'rent') return u.deal === 'rent';
         if (deal === 'sale') return u.deal !== 'rent';
         return u.deal !== 'rent' && (u.sector === 'commercial' || u.sector === 'admin');
@@ -329,8 +328,20 @@
   /* ---------------- unit ---------------- */
   function unitScreen() {
     var code = new URLSearchParams(location.search).get('code') || '';
-    var u = U.filter(function (x) { return x.code === code; })[0] || U[0];
-    if (!u) return;
+    var u = code ? U.filter(function (x) { return x.code === code; })[0] : U[0];
+    if (!u) {
+      /* a unit that is not published (or was unpublished since the link was
+         shared) is not in the list: say so instead of showing another unit */
+      document.title = L.t('الوحدة مش متاحة', 'Unit not available') + ' · ريتيك';
+      $('#unitRoot').innerHTML = '<div class="pad"><div class="empty">'
+        + '<span data-icon="info" data-size="26"></span>'
+        + '<b>' + L.t('الوحدة دي مش متاحة', 'This unit is not available') + '</b>'
+        + '<p>' + L.t('يمكن تكون اتنشرت خلاص أو لسه مستنية موافقة فريق ريتيك.', 'It may be taken, or still waiting for the R-TECH team to approve it.') + '</p>'
+        + '<a class="btn-line" href="map.html">' + L.t('شوف الوحدات المتاحة', 'See the available units') + '</a>'
+        + '</div></div>';
+      fillIcons($('#unitRoot'));
+      return;
+    }
     var imgs = u.imgs || [];
     document.title = u.code + ' · ' + (u.typeAr || '') + ' · ريتيك';
     var fee = L.en()
@@ -339,9 +350,9 @@
     $('#unitRoot').innerHTML =
       '<div class="ugrid2">'
       + '<div class="gal">'
-      + '<img id="galImg" src="' + img(u, 0) + '" width="1000" height="750" alt="' + typeName(u) + ' ' + u.size + m2() + (L.en() ? ' in ' : ' في ') + areaAr(u.area) + '">'
+      + (img(u, 0) ? '<img id="galImg" src="' + img(u, 0) + '" width="1000" height="750" alt="' + typeName(u) + ' ' + u.size + m2() + (L.en() ? ' in ' : ' في ') + areaAr(u.area) + '">' : '')
       + '<div class="badges"></div>'
-      + '<div class="count" id="galCount">1/' + imgs.length + '</div>'
+      + (imgs.length ? '<div class="count" id="galCount">1/' + imgs.length + '</div>' : '')
       + (imgs.length > 1 ? '<button class="nav prev" type="button" aria-label="السابق" data-gal="-1">' + I.chevL + '</button>'
         + '<button class="nav next" type="button" aria-label="التالي" data-gal="1">' + I.chev + '</button>' : '')
       + '</div>'
@@ -430,6 +441,13 @@
     if ($('#uWa')) $('#uWa').addEventListener('click', function () {
       if (uNeed()) return;
       window.open(wa(u), '_blank', 'noopener');
+    });
+    /* the tick itself is the consent: it writes one contact_consents row for
+       this unit, and nothing is written while it is not ticked */
+    if (uConsent) uConsent.addEventListener('change', function () {
+      if (!uConsent.checked || !window.RT_CONSENT) return;
+      window.RT_CONSENT.unit(u.code);
+      uConsentNote.textContent = L.t('اتسجلت موافقتك.', 'Your consent is recorded.');
     });
 
     var idx = 0;
@@ -870,17 +888,46 @@
         }
         var bits = [$('#aName').value.trim(), $('#aPhone').value.trim(), areaAr($('#aArea').value), $('#aPlace').value.trim()]
           .filter(Boolean).join(' · ');
-        var r = window.RT_STORE.addReq({ code: 'وحدة جديدة', kind: 'listing', day: deal === 'rent' ? 'إيجار' : 'بيع',
-          note: bits + (photos() ? ' · ' + photos() + L.t(' صور', ' photos') : '') });
-        $('#aNote').innerHTML = '';
-        var box = document.createElement('div');
-        box.className = 'panel addok';
-        box.innerHTML = '<div class="r-ok">' + I.check + '</div><b>وصلنا طلبك</b>'
-          + '<p class="mut">رقم الطلب <span class="num" dir="ltr">' + r.id + '</span> — فريق ريتيك هيراجع البيانات ويكلمك على واتساب.</p>'
-          + '<a class="btn-line btn-block" href="requests.html">شوف طلباتي</a>';
-        $('#aBack').hidden = true;
-        $('#aNext').replaceWith(box);
-        fillIcons(box);
+        function done(code) {
+          window.RT_STORE.addReq({ code: code || 'وحدة جديدة', kind: 'listing', day: deal === 'rent' ? 'إيجار' : 'بيع',
+            note: bits + (photos() ? ' · ' + photos() + L.t(' صور', ' photos') : '') });
+          $('#aNote').innerHTML = '';
+          var box = document.createElement('div');
+          box.className = 'panel addok';
+          box.innerHTML = '<div class="r-ok">' + I.check + '</div><b>وصلنا طلبك</b>'
+            + '<p class="mut">' + (code
+              ? L.t('كود المتابعة <span class="num" dir="ltr">' + code + '</span>', 'Tracking code <span class="num" dir="ltr">' + code + '</span>')
+              : L.t('الطلب اتسجل باسمك ورقمك.', 'The request is saved with your name and number.'))
+            + ' — ' + L.t('فريق ريتيك هيراجع البيانات ويكلمك على واتساب. الطلب دلوقتي قيد المراجعة ومش ظاهر للزوار.',
+              'The R-TECH team reviews it and messages you on WhatsApp. It is in review and not visible to visitors.') + '</p>'
+            + '<a class="btn-line btn-block" href="requests.html">شوف طلباتي</a>';
+          $('#aBack').hidden = true;
+          $('#aNext').replaceWith(box);
+          fillIcons(box);
+        }
+        /* the request is a row in the database, not a line on the device: the
+           tracking code is the one the database issued */
+        if (window.RT_INTAKE) {
+          var send = $('#aNext');
+          send.disabled = true;
+          $('#aNote').textContent = L.t('بنسجل طلبك…', 'Sending your request…');
+          window.RT_INTAKE({
+            name: $('#aName').value.trim(),
+            phone: $('#aPhone').value.trim(),
+            deal: deal,
+            area: $('#aArea').value || null,
+            district: $('#aPlace').value.trim() || null,
+            consent: true
+          }).then(function (res) {
+            done(res && res.code);
+          }).catch(function (err) {
+            send.disabled = false;
+            $('#aNote').textContent = (err && err.message)
+              || L.t('مش قادرين نسجل الطلب دلوقتي. جرب تاني.', 'Could not send the request now. Try again.');
+          });
+          return;
+        }
+        done(null);
         return;
       }
       step++; paint();
