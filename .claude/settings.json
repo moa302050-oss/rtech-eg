@@ -5,10 +5,18 @@
     },
     "openai-codex": {
       "source": { "source": "github", "repo": "openai/codex-plugin-cc" }
+    },
+    "claude-plugins-official": {
+      "source": { "source": "github", "repo": "anthropics/claude-plugins-official" }
+    },
+    "caveman": {
+      "source": { "source": "github", "repo": "JuliusBrussee/caveman" }
     }
   },
   "enabledPlugins": {
     "ecc@ecc": true,
-    "codex@openai-codex": true
+    "codex@openai-codex": true,
+    "superpowers@claude-plugins-official": true,
+    "caveman@caveman": true
   }
 }
