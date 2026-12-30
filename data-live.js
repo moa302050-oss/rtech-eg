@@ -139,6 +139,10 @@
     if (!phone) return Promise.reject(new Error('رقم التليفون لازم 11 رقم ويبدأ بـ 01.'));
     var name = String(p.name || '').trim().slice(0, 120);
     if (name.length < 2) return Promise.reject(new Error('اكتب اسمك.'));
+    // the owner's own asking price: owner_requests.price is the column the team
+    // reads in the queue, so a request without one is refused here
+    var price = Number(p.price);
+    if (!(price > 0)) return Promise.reject(new Error('اكتب السعر المطلوب، رقم أكبر من صفر.'));
     var key = uuid();
     var row = {
       idempotency_key: key,
@@ -148,6 +152,7 @@
       area: p.area || null,
       sector: p.sector || null,
       deal: p.deal === 'rent' ? 'rent' : 'sale',
+      price: Math.round(price),
       unit_type: p.unitType ? String(p.unitType).slice(0, 60) : null,
       district: p.district ? String(p.district).slice(0, 120) : null,
       description: p.description ? String(p.description).slice(0, 2000) : null,
