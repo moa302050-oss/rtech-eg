@@ -166,27 +166,31 @@
       for (var i = 0; i < gates.length; i++) if (gates[i].classList.contains('on')) return dealOf(gates[i]);
       return 'rent';
     }
-    function byPrice(a, b) { return b.price - a.price; }
+    /* the row is a tour of the city, not a list of one building: one unit per
+       area, the newest published one there, so the newest areas come first */
+    function publishedAt(u) { return u.publishedAt ? (Date.parse(u.publishedAt) || 0) : 0; }
+    function newestFirst(a, b) { return publishedAt(b) - publishedAt(a); }
+    function onePerArea(list, limit) {
+      var out = [], used = {};
+      for (var i = 0; i < list.length && out.length < limit; i++) {
+        var u = list[i];
+        if (used[u.area]) continue;
+        out.push(u); used[u.area] = 1;
+      }
+      return out;
+    }
     function featured(deal) {
       if (!f) return;
       var list = U.filter(function (u) {
         if (deal === 'rent') return u.deal === 'rent';
         if (deal === 'sale') return u.deal !== 'rent';
         return u.deal !== 'rent' && (u.sector === 'commercial' || u.sector === 'admin');
-      }).sort(byPrice);
-      var picks = [], usedArea = {}, usedCode = {};
-      for (var i = 0; i < list.length && picks.length < 6; i++) {
-        var u = list[i];
-        if (usedCode[u.code] || usedArea[u.area]) continue;
-        picks.push(u); usedCode[u.code] = 1; usedArea[u.area] = 1;
-      }
-      for (var j = 0; j < list.length && picks.length < 6; j++) {
-        if (!usedCode[list[j].code]) { picks.push(list[j]); usedCode[list[j].code] = 1; }
-      }
+      }).sort(newestFirst);
+      var picks = onePerArea(list, 6);
       /* a gate with nothing behind it yet still gets the newest published
          units: real rows from the database, never a stand-in */
       if (!picks.length) {
-        picks = U.filter(function (x) { return !!x.code; }).sort(byPrice).slice(0, 6);
+        picks = onePerArea(U.filter(function (x) { return !!x.code; }).sort(newestFirst), 6);
       }
       f.innerHTML = picks.map(pcard).join('');
     }
