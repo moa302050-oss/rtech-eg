@@ -3,14 +3,18 @@ const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { loadCaps } from '../console/capabilities.js';
+import { icon, hydrate } from '../console/icons.js';
 
 const VCOLS='id,scheduled_at,companion,result,search_request_id,property_id,created_at';
 const RESULT={'لسه':'لسه | Pending','حضر':'حضر | Attended','مجاش':'مجاش | No-show','اتأجلت':'اتأجلت | Postponed','اتلغت':'اتلغت | Cancelled'};
 const RESULT_OPTS=['لسه','حضر','مجاش','اتأجلت','اتلغت'];
+// the chip carries the result's family as a dot and its words as text: never colour alone
+const RESULT_CLASS={'لسه':'is-review','حضر':'is-ok','مجاش':'is-bad','اتأجلت':'is-reserved','اتلغت':'is-paused'};
 
 const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
-const when=d=>d?new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'}):'—';
-const time=d=>d?new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
+const LRI='\u2066', PDI='\u2069';
+const when=d=>d?LRI+new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'})+PDI:'—';
+const clock=d=>d?new Date(d).toLocaleTimeString('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}):'—';
 const ddmm=s=>{const m=String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2}))?$/);if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1],+(m[4]||9),+(m[5]||0));return isNaN(d.getTime())?null:d};
 const tzOffsetMin=(date,tz)=>{const dtf=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});const p=Object.fromEntries(dtf.formatToParts(date).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return (Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second)-date.getTime())/60000};
 const cairoMidnight=off=>{const now=new Date(),o=tzOffsetMin(now,'Africa/Cairo'),l=new Date(now.getTime()+o*60000);l.setUTCHours(0,0,0,0);l.setUTCDate(l.getUTCDate()+off);return new Date(l.getTime()-o*60000)};
@@ -24,7 +28,7 @@ const demo={viewings:[
 
 let SESSION=null, ROLE=null, NAME=null, LIVE=false, V=[], CLIENTS=[], UNITS={}, ARMED=new Set(), NOTICE='', CAPS=new Set();
 const out=document.getElementById('out');
-const banner=()=>LIVE?'':'<small>بيانات تجريبية · مفيش تسجيل دخول | Demo data, not signed in</small>';
+const banner=()=>LIVE?'':`<p class="notice">${icon('info')}<span>بيانات تجريبية · مفيش تسجيل دخول<small>Demo data, not signed in</small></span></p>`;
 const codeOf=id=>UNITS[id]||'—';
 const clientOf=id=>CLIENTS.find(c=>c.id===id)||null;
 const canWrite=()=>LIVE&&CAPS.has('viewing.write_assigned');
@@ -38,47 +42,49 @@ function groups(){
 
 function rowHtml(v){
   const c=clientOf(v.search_request_id);
-  const clientName=ROLE==='unit_owner'?'مخفي | Hidden':(c?c.full_name+' · '+c.reference_code:'—');
+  const clientName=ROLE==='unit_owner'?'مخفي | Hidden':(c?c.full_name:'—');
+  const clientRef=ROLE==='unit_owner'?'':(c?c.reference_code:'');
   const armed=ARMED.has(v.id);
   return `<div class="card">
-    <div class="top"><b>${esc(codeOf(v.property_id))}</b><span class="time">${esc(when(v.scheduled_at))}</span></div>
-    <div class="meta"><span>${esc(clientName)}</span><span>${esc(time(v.scheduled_at))}</span><span>المرافق: ${esc(v.companion)}</span><span>النتيجة: ${esc(RESULT[v.result]||v.result||'—')}</span></div>
-    ${canWrite()?`<div class="acts">
+    <div class="card-top"><b class="code">${esc(codeOf(v.property_id))}</b><span class="chip ${RESULT_CLASS[v.result]||''}">${esc(RESULT[v.result]||v.result||'—')}</span></div>
+    <p class="price">${esc(clock(v.scheduled_at))}</p>
+    <p class="meta"><span>${icon('user','i-sm')}${esc(clientName)}</span>${clientRef?`<span class="ltr">${esc(clientRef)}</span>`:''}<span>${icon('assign','i-sm')}${esc(v.companion)}</span></p>
+    ${canWrite()?`<div class="card-foot"><div class="acts-row">
       ${(canDelete()&&new Date(v.scheduled_at)>new Date())
-        ? (armed?`<button class="yes" data-del="${esc(v.id)}">أكيد، امسح<small>Confirm delete</small></button><button class="no" data-cancel="${esc(v.id)}">تراجع<small>Keep it</small></button>`
-                 :`<button data-arm="${esc(v.id)}">امسح<small>Delete</small></button>`)
-        : (v.result!=='اتلغت'?`<button class="no" data-cancelview="${esc(v.id)}">ألغِ المعاينة<small>Cancel the viewing</small></button>`:'')}
-    </div>`:''}
+        ? (armed?`<button class="btn btn-danger" data-del="${esc(v.id)}">${icon('close')}<span>أكيد، امسح<small>Confirm delete</small></span></button><button class="btn btn-line" data-cancel="${esc(v.id)}">${icon('chev')}<span>تراجع<small>Keep it</small></span></button>`
+                 :`<button class="btn btn-line" data-arm="${esc(v.id)}">${icon('close')}<span>امسح<small>Delete</small></span></button>`)
+        : (v.result!=='اتلغت'?`<button class="btn btn-line" data-cancelview="${esc(v.id)}">${icon('close')}<span>ألغِ المعاينة<small>Cancel the viewing</small></span></button>`:'')}
+    </div></div>`:''}
   </div>`;
 }
 
 function listView(){
   const gs=groups();
-  if(!gs.length) return `<p class="hint">مفيش معاينات من النهاردة لسبع أيام قدام.<small>No viewings from today to seven days ahead.</small></p>`;
+  if(!gs.length) return `<p class="empty">${icon('viewings')}<span>مفيش معاينات من النهاردة لسبع أيام قدام.<small>No viewings from today to seven days ahead.</small></span></p>`;
   const today=cairoDay(new Date());
-  return gs.map(([day,rows])=>`<h2>${day===today?'النهاردة · '+day:day} (${rows.length})<small>${day===today?'Today':'Viewing day'}</small></h2>${rows.map(rowHtml).join('')}`).join('');
+  return gs.map(([day,rows])=>`<section class="day"><div class="day-head"><h3>${day===today?'النهاردة · '+day:day}<span class="count">${rows.length}</span><small>${day===today?'Today':'Viewing day'}</small></h3></div><div class="rows">${rows.map(rowHtml).join('')}</div></section>`).join('');
 }
 
 function formHtml(){
-  if(!canWrite()) return LIVE?'<p class="hint">مش من حق دورك يحدد معاينة | Your role cannot schedule a viewing</p>':'<p class="hint">مفيش تسجيل دخول، مفيش حفظ | Not signed in, nothing is saved</p>';
+  if(!canWrite()) return `<p class="notice">${icon('info')}<span>${LIVE?'مش من حق دورك يحدد معاينة<small>Your role cannot schedule a viewing</small>':'مفيش تسجيل دخول، مفيش حفظ<small>Not signed in, nothing is saved</small>'}</span></p>`;
   const unitOpts=Object.entries(UNITS).map(([id,code])=>`<option value="${esc(id)}">${esc(code)}</option>`).join('');
   const clientOpts=CLIENTS.map(c=>`<option value="${esc(c.id)}">${esc(c.reference_code)} · ${esc(c.full_name)}</option>`).join('');
-  return `<h2>معاينة جديدة<small>Schedule a viewing</small></h2>
+  return `<section class="sec"><div class="sec-head"><h2>معاينة جديدة<small>Schedule a viewing</small></h2></div>
   <form id="f">
     <label>الوحدة<small>Unit</small><select name="property_id" required><option value="">اختار | Choose</option>${unitOpts}</select></label>
     <label>العميل<small>Client</small><select name="search_request_id" required><option value="">اختار | Choose</option>${clientOpts}</select></label>
     <label>الميعاد<small>Date and time · dd/mm/yyyy hh:mm</small><input name="scheduled_at" inputmode="numeric" required placeholder="28/12/2026 17:30"></label>
     <label>المرافق<small>Companion</small><input name="companion" maxlength="80" value="${esc(NAME||'')}"></label>
     <label>النتيجة<small>Result</small><select name="result">${RESULT_OPTS.map(r=>`<option value="${r}">${RESULT[r]}</option>`).join('')}</select></label>
-    <button class="save" type="submit">احفظ المعاينة<small>Save the viewing</small></button>
+    <button class="btn btn-gold save" type="submit">احفظ المعاينة<small>Save the viewing</small></button>
     <p class="msg" id="msg" role="status"></p>
-  </form>`;
+  </form></section>`;
 }
 
 function paint(){
   document.getElementById('who').textContent=LIVE?(NAME||'')+(ROLE?' · '+ROLE:''):'';
   if(NOTICE){ out.innerHTML=NOTICE; return; }
-  out.innerHTML=banner()+`<h2>من النهاردة لسبع أيام (${V.length})<small>Today and the next seven days</small></h2>`+listView()+formHtml();
+  out.innerHTML=banner()+`<section class="sec"><div class="sec-head"><h2>من النهاردة لسبع أيام<span class="count">${V.length}</span><small>Today and the next seven days</small></h2></div></section>`+listView()+formHtml();
   out.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{ARMED.add(b.dataset.arm);paint()});
   out.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{ARMED.delete(b.dataset.cancel);paint()});
   out.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(b.dataset.del));
@@ -116,7 +122,7 @@ async function del(id){
     ARMED.delete(id); await load();
     const el=document.createElement('p'); el.className='msg ok'; el.textContent='اتمسحت · Deleted';
     out.prepend(el);
-  }catch(err){ NOTICE=''; out.innerHTML=`<p class="msg">متمسحتش | Not deleted: ${esc(err.message||err)}</p><div class="bar"><a href="viewings.html">رجوع | Back</a></div>`; }
+  }catch(err){ NOTICE=''; out.innerHTML=`<p class="msg">متمسحتش | Not deleted: ${esc(err.message||err)}</p><a class="back" href="viewings.html">${icon('chev')}رجوع | Back</a>`; }
 }
 
 // a viewing that already happened is a record: it is cancelled, never erased
@@ -147,7 +153,7 @@ async function boot(){
   const {data}=await sb.auth.getSession();
   SESSION=data.session||null;
   if(!SESSION){
-    LIVE=false; V=demo.viewings; CLIENTS=demo.clients; UNITS=Object.fromEntries(demo.units.map(u=>[u.id,u.code])); paint(); return;
+    LIVE=false; V=demo.viewings; CLIENTS=demo.clients; UNITS=Object.fromEntries(demo.units.map(u=>[u.id,u.code])); hydrate(); paint(); return;
   }
   LIVE=true;
   const {data:prof,error}=await sb.from('profiles').select('full_name, app_role').eq('id',SESSION.user.id).maybeSingle();
@@ -157,4 +163,5 @@ async function boot(){
   await load();
 }
 
+hydrate();
 boot().catch(e=>{ out.innerHTML=`<p class="msg">متحمّلتش: ${esc(e.message||e)} · Could not load, refresh</p>` });

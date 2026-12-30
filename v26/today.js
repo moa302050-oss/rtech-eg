@@ -2,6 +2,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+import { icon, hydrate } from '../console/icons.js';
 
 const ago=h=>new Date(Date.now()+h*36e5).toISOString();
 const demo={v_late:[{kind:'unit',code:'RT-401',why:'overdue'},{kind:'client',code:'RT-Q-0001',why:'no next step'}],
@@ -12,10 +13,17 @@ const L={overdue:'متأخر | Overdue','no responsible':'مفيش مسؤول | 
   reserved:'محجوزة | Reserved',sold_rented:'اتباعت أو اتأجرت | Sold or rented',paused:'موقوفة | Paused',
   received:'جديد | New',contacting:'تم التواصل | Contacted',viewing:'معاينة محددة | Viewing booked',after_viewing:'بعد المعاينة | After viewing',
   negotiating:'تفاوض أو حجز | Negotiating',won:'تمت الصفقة | Won',closed:'مغلق | Closed',matched:'مطابق | Matched',cancelled:'ملغي | Cancelled'};
+// the chip carries the state's family as a dot and its words as text: never colour alone
+const STATE_CLASS={draft:'is-draft',review:'is-review',rejected:'is-rejected',published:'is-published',reserved:'is-reserved',
+  sold_rented:'is-ok',paused:'is-paused',received:'is-review',contacting:'is-draft',viewing:'is-reserved',
+  after_viewing:'is-reserved',negotiating:'is-review',won:'is-ok',closed:'is-paused',matched:'is-ok',cancelled:'is-paused'};
 const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
 const day=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
-const when=d=>d?new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'}):'—';
+const LRI='\u2066', PDI='\u2069';
+const when=d=>d?LRI+new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'})+PDI:'—';
 let D, SESSION=null, ROLE=null;
+const out=document.getElementById('out');
+const banner=()=>window.__live?'':`<p class="notice">${icon('info')}<span>بيانات تجريبية · مفيش تسجيل دخول<small>Demo data, not signed in</small></span></p>`;
 
 async function load(){
   const { data } = await sb.auth.getSession();
@@ -33,17 +41,18 @@ async function load(){
   return { data:o, live:true };
 }
 
-const row=(href,a,b)=>`<a href="${href}"><span>${esc(a)}</span><span>${esc(b)}</span></a>`;
+// one line per record: the code or the name first, the state at the end, an arrow to open it
+const row=(href,a,b)=>`<a href="${href}"><span class="k">${esc(a)}</span><span class="v">${esc(b)}</span>${icon('chevL')}</a>`;
 const unit=u=>row('#unit/'+u.code,u.code+' · '+(u.unit_type||''),L[u.status]||u.status);
 const client=c=>row('#client/'+c.reference_code,c.full_name,c.status==='viewing'?when(c.next_step_due):(L[c.status]||c.status));
-const sec=(ar,en,a)=>`<h2>${ar} (${a.length})<small>${en}</small></h2>${a.join('')||'<p>مفيش حاجة | Nothing here</p>'}`;
+const sec=(ar,en,a)=>`<section class="sec"><div class="sec-head"><h2>${ar}<span class="count">${a.length}</span><small>${en}</small></h2></div>${a.length?`<div class="list">${a.join('')}</div>`:`<p class="empty">${icon('check')}<span>مفيش حاجة | Nothing here</span></p>`}</section>`;
 
 function show(){
-  const m=document.querySelector('main'),[kind,code]=location.hash.slice(1).split('/');
-  const banner=window.__live?'':'<small>بيانات تجريبية · مفيش تسجيل دخول | Demo data, not signed in</small>';
-  const who=window.__live&&D._name?`<p class="who">${esc(D._name)}${ROLE?' · '+(L[ROLE]||ROLE):''}</p>`:'';
+  const [kind,code]=location.hash.slice(1).split('/');
+  document.querySelector('main').classList.toggle('is-detail',!!code);
+  document.getElementById('who').textContent=window.__live&&D._name?`${D._name}${ROLE?' · '+(L[ROLE]||ROLE):''}`:'';
   if(!code){
-    m.innerHTML=`<h1>النهاردة<small>Today</small></h1>${banner}${who}<a href="add.html">ضيف وحدة أو عميل | Add unit or client</a>`
+    out.innerHTML=banner()+`<a class="btn btn-gold btn-block" href="add.html">${icon('add')}<span>ضيف وحدة أو عميل<small>Add unit or client</small></span></a>`
       +sec('المتأخر','Late',D.v_late.map(r=>row(`#${r.kind}/${r.code}`,r.code,L[r.why]||r.why)))
       +sec('مستني مراجعة','Waiting for review',D.properties.filter(u=>u.status==='review').map(unit))
       +sec('عملاء بدون رد','Clients with no reply',D.v_clients.filter(c=>c.status==='received').map(client))
@@ -51,14 +60,16 @@ function show(){
     return;
   }
   const x=kind==='unit'?D.properties.find(u=>u.code===code):D.v_clients.find(c=>c.reference_code===code);
-  const f=(ar,v)=>`<p><small>${ar}</small>${esc(v)}</p>`;
-  m.innerHTML=`<a href="#">رجوع | Back</a>${banner}<h1>${esc(code)}</h1>`+(!x?'<p>مش موجود أو مش متاح لدورك | Not found or not allowed</p>':
-    f('الحالة | State',L[x.status]||x.status)+f('الخطوة الجاية | Next step',x.next_step)+f('الميعاد | Due',when(x.next_step_due))+
+  const bi=v=>{const t=String(v??'—'),i=t.indexOf(' | ');return i<0?esc(t):`${esc(t.slice(0,i))}<small>${esc(t.slice(i+3))}</small>`};
+  const f=(ar,v)=>`<div><dt>${ar}</dt><dd>${bi(v)}</dd></div>`;
+  out.innerHTML=`<a class="back" href="#">${icon('chev')}رجوع | Back</a>${banner()}
+    <div class="rec"><h1>${esc(code)}</h1></div>`+(!x?'<p class="hint">مش موجود أو مش متاح لدورك | Not found or not allowed</p>':
+    `<dl class="fields">`+f('الحالة | State',L[x.status]||x.status)+f('الخطوة الجاية | Next step',x.next_step)+f('الميعاد | Due',when(x.next_step_due))+
     (kind==='unit'?f('النوع | Type',x.unit_type)+f('السعر | Price',x.price!=null?Number(x.price).toLocaleString('en-US'):'—'):
       f('الاسم | Name',x.full_name)+f('واتساب | WhatsApp',x.whatsapp_phone||'مخفي | Hidden')+
-      D.properties.filter(u=>u.id===x.property_id).map(unit).join('')));
+      D.properties.filter(u=>u.id===x.property_id).map(u=>f('الوحدة | Unit',u.code+' · '+(L[u.status]||u.status))).join(''))+`</dl>`);
   scrollTo(0,0);
 }
 
-load().then(({data,live})=>{D=data;window.__live=live;onhashchange=show;show()})
-  .catch(e=>{document.querySelector('main').textContent='متحمّلش: '+e.message+' · Could not load, refresh'});
+load().then(({data,live})=>{D=data;window.__live=live;onhashchange=show;hydrate();show()})
+  .catch(e=>{out.textContent='متحمّلش: '+e.message+' · Could not load, refresh'});

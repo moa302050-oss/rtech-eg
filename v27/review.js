@@ -3,6 +3,7 @@ const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { loadCaps } from '../console/capabilities.js';
+import { icon, hydrate } from '../console/icons.js';
 
 // The moves the guide allows, and the permission each one needs. A screen that
 // offered a move the database refuses would be a lie, so the buttons are built
@@ -25,9 +26,17 @@ const SECTOR={residential:'سكني | Residential',commercial:'تجاري | Comm
 const DEAL={sale:'بيع | Sale',rent:'إيجار | Rent'};
 const ST={draft:'مسودة | Draft',review:'قيد المراجعة | In review',rejected:'ناقصة أو مرفوضة | Rejected',published:'منشورة | Published',reserved:'محجوزة | Reserved',sold_rented:'اتباعت أو اتأجرت | Sold or rented',paused:'موقوفة | Paused'};
 
+// the chip carries the state's family as a dot and its words as text: never colour alone
+const STATE_CLASS={draft:'is-draft',review:'is-review',rejected:'is-rejected',published:'is-published',reserved:'is-reserved',sold_rented:'is-ok',paused:'is-paused'};
+const chip=st=>`<span class="chip ${STATE_CLASS[st]||''}">${esc(ST[st]||st)}</span>`;
+const MOVE_ICON={published:'publish',rejected:'reject',reserved:'reserve',sold_rented:'sold',paused:'pause',review:'review'};
+const MOVE_CLASS={ok:'btn btn-gold',no:'btn btn-danger','':'btn btn-line'};
+
 const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
-const money=(v,p)=>v==null?'—':Number(v).toLocaleString('en-US')+' ج.م'+(p==='monthly'?' / شهر':'');
-const when=d=>d?new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'}):'—';
+// LRI/PDI: one amount is one isolated run, so a price and a second price never swap under bidi
+const LRI='\u2066', PDI='\u2069';
+const money=(v,p)=>v==null?'—':LRI+Number(v).toLocaleString('en-US')+' ج.م'+(p==='monthly'?' / شهر':'')+PDI;
+const when=d=>d?LRI+new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'})+PDI:'—';
 const day=d=>d?new Date(d).toLocaleDateString('en-GB',{timeZone:'Africa/Cairo'}):'—';
 
 const demo={units:[
@@ -36,37 +45,51 @@ const demo={units:[
 
 let SESSION=null, ROLE=null, NAME=null, LIVE=false, U=[], NOTE='', CAPS=new Set(), MODE='review';
 const out=document.getElementById('out');
-const banner=()=>LIVE?'':'<small>بيانات تجريبية · مفيش تسجيل دخول، مفيش حفظ | Demo data, not signed in, nothing is saved</small>';
+const banner=()=>LIVE?'':`<p class="notice">${icon('info')}<span>بيانات تجريبية · مفيش تسجيل دخول، مفيش حفظ<small>Demo data, not signed in, nothing is saved</small></span></p>`;
 
-function field(ar,en,v,wide){return `<p${wide?' class="wide"':''}><small>${ar} · ${en}</small><span>${esc(v)}</span></p>`}
+// a value written "عربي | English" is set as two lines: Arabic first, English under it
+function bi(v){
+  const t=String(v??'—'), i=t.indexOf(' | ');
+  return i<0?esc(t):`${esc(t.slice(0,i))}<small>${esc(t.slice(i+3))}</small>`;
+}
+function field(ar,en,v,ltr,wide){
+  return `<div${wide?' class="wide"':''}><dt>${ar}<small>${en}</small></dt><dd${ltr?' class="ltr"':''}>${bi(v)}</dd></div>`;
+}
 
 function rowHtml(u){
+  const bits=[];
+  bits.push(`<span>${icon('area','i-sm')}${esc(AREA[u.area]||u.area)}</span>`);
+  bits.push(`<span>${icon('unit','i-sm')}${esc(SECTOR[u.sector]||u.sector)}</span>`);
+  bits.push(`<span>${icon('money','i-sm')}${esc(DEAL[u.deal]||u.deal)}</span>`);
+  if(u.next_step) bits.push(`<span>${icon('clock','i-sm')}${esc(u.next_step)}</span>`);
   return `<a class="card" href="#${esc(u.code)}">
-    <span class="top"><b>${esc(u.code)}</b><span class="price">${money(u.price,u.price_period)}</span></span>
-    <span class="meta"><span>${esc(AREA[u.area]||u.area)}</span><span>${esc(SECTOR[u.sector]||u.sector)}</span><span>${esc(DEAL[u.deal]||u.deal)}</span><span>المالك: ${esc(u.owner?.full_name)}</span></span>
+    <div class="card-top"><b class="code">${esc(u.code)}</b>${chip(u.status)}</div>
+    <p class="price">${money(u.price,u.price_period)}</p>
+    <p class="meta">${bits.join('')}</p>
+    <div class="card-foot"><span>${icon('user','i-sm')}${esc(u.owner?.full_name)}</span><span class="go">${icon('chevL')}</span></div>
   </a>`;
 }
 
 function list(){
-  const tabs=`<div class="bar">
-    <button type="button" data-mode="review" aria-pressed="${MODE==='review'}">مستنية المراجعة<small>Review queue</small></button>
-    <button type="button" data-mode="all" aria-pressed="${MODE==='all'}">كل الوحدات<small>All units</small></button>
+  const tabs=`<div class="seg">
+    <button type="button" data-mode="review" aria-pressed="${MODE==='review'}">${icon('review')}مستنية المراجعة<small>Review queue</small></button>
+    <button type="button" data-mode="all" aria-pressed="${MODE==='all'}">${icon('unit')}كل الوحدات<small>All units</small></button>
   </div>`;
-  const h=MODE==='review'
-    ? `<h2>مستنية المراجعة (${U.length})<small>Waiting for review</small></h2>`
-    : `<h2>كل الوحدات (${U.length})<small>Everything your account can see</small></h2>`;
-  const empty=MODE==='review'?'<p class="hint">مفيش وحدات مستنية المراجعة | Nothing is waiting for review</p>'
-                             :'<p class="hint">مفيش وحدات | No units</p>';
-  return tabs+h+(U.length?U.map(rowHtml).join(''):empty);
+  const title=MODE==='review'?'مستنية المراجعة':'كل الوحدات';
+  const sub=MODE==='review'?'Waiting for review':'Everything your account can see';
+  const empty=MODE==='review'?'<p class="empty">'+icon('check')+'<span>مفيش وحدات مستنية المراجعة | Nothing is waiting for review</span></p>'
+                             :'<p class="empty">'+icon('unit')+'<span>مفيش وحدات | No units</span></p>';
+  const body=U.length?`<div class="rows">${U.map(rowHtml).join('')}</div>`:empty;
+  return `${tabs}<section class="sec"><div class="sec-head"><h2>${title}<span class="count">${U.length}</span><small>${sub}</small></h2></div>${body}</section>`;
 }
 
 function decisions(u){
   const moves=(NEXT[u.status]||[]).filter(m=>CAPS.has(m[4]));
   if(!moves.length) return `<p class="hint">مفيش قرار متاح لدورك على الوحدة دي في حالتها الحالية | No move is open to your role in this state</p>`;
-  return `<h2>القرار<small>Decision</small></h2>
+  return `<section class="sec"><div class="sec-head"><h2>القرار<small>Decision</small></h2></div>
   <label>سبب الرفض<small>Rejection reason, written, required for «رفض»</small><textarea id="why" maxlength="400" placeholder="اكتب السبب اللي المالك هيقراه"></textarea></label>
-  <div class="acts">${moves.map(m=>`<button class="${m[3]}" data-act="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join('')}</div>
-  <p class="msg" id="msg" role="status"></p>`;
+  <div class="acts">${moves.map(m=>`<button class="${MOVE_CLASS[m[3]]||'btn btn-line'}" data-act="${m[0]}">${icon(MOVE_ICON[m[0]]||'check')}<span>${m[1]}<small>${m[2]}</small></span></button>`).join('')}</div>
+  <p class="msg" id="msg" role="status"></p></section>`;
 }
 
 async function history(id){
@@ -74,36 +97,37 @@ async function history(id){
   const {data,error}=await sb.from('property_status_history').select('from_status,to_status,actor_role,reason,created_at').eq('property_id',id).order('created_at',{ascending:false}).limit(3);
   if(error) return `<p class="hint">السجل مش متاح | History not readable: ${esc(error.message)}</p>`;
   if(!data||!data.length) return '<p class="hint">مفيش سجل لسه | No history rows</p>';
-  return `<h2>السجل<small>Status history, latest 3</small></h2><ul class="hist">${data.map(r=>`<li>${esc(when(r.created_at))} · ${esc(ST[r.from_status]||r.from_status||'—')} ← ${esc(ST[r.to_status]||r.to_status)} · ${esc(r.actor_role)}${r.reason?' · '+esc(r.reason):''}</li>`).join('')}</ul>`;
+  return `<section class="sec"><div class="sec-head"><h2>السجل<small>Status history, latest 3</small></h2></div><ul class="hist">${data.map(r=>`<li>${esc(when(r.created_at))} · ${esc(ST[r.from_status]||r.from_status||'—')} ← ${esc(ST[r.to_status]||r.to_status)} · ${esc(r.actor_role)}${r.reason?' · '+esc(r.reason):''}</li>`).join('')}</ul></section>`;
 }
 
 function detail(u){
-  const h=`<div class="bar"><a href="#">رجوع | Back</a></div>
-  ${banner()}<h1>${esc(u.code)}<small>${esc(ST[u.status]||u.status)}</small></h1>
-  <p class="who">اتقدمت ${esc(when(u.created_at))} · Submitted</p>
-  <div class="f">
+  const h=`<a class="back" href="#">${icon('chev')}رجوع | Back</a>
+  ${banner()}
+  <div class="rec"><h1>${esc(u.code)}<small>${esc(ST[u.status]||u.status)}</small></h1>
+  <p class="when">اتقدمت ${esc(when(u.created_at))} · Submitted</p></div>
+  <dl class="fields">
     ${field('المنطقة','Area',AREA[u.area]||u.area)}
     ${field('القطاع','Sector',SECTOR[u.sector]||u.sector)}
     ${field('بيع ولا إيجار','Deal',DEAL[u.deal]||u.deal)}
-    ${field('السعر','Price',money(u.price,u.price_period))}
+    ${field('السعر','Price',money(u.price,u.price_period),true)}
     ${field('نوع الوحدة','Unit type',u.unit_type)}
-    ${field('المساحة','Size m²',u.size_m2)}
-    ${field('غرف','Beds',u.beds)}
-    ${field('حمامات','Baths',u.baths)}
-    ${field('الدور','Floor',u.floor)}
-    ${field('سنة البناء','Year built',u.year_built)}
+    ${field('المساحة','Size m²',u.size_m2,true)}
+    ${field('غرف','Beds',u.beds,true)}
+    ${field('حمامات','Baths',u.baths,true)}
+    ${field('الدور','Floor',u.floor,true)}
+    ${field('سنة البناء','Year built',u.year_built,true)}
     ${field('مفروشة','Furnished',u.furnished==null?'—':(u.furnished?'أيوه | Yes':'لأ | No'))}
     ${field('الحي','District',u.district)}
     ${field('الكومباوند','Compound',u.compound)}
     ${field('المصدر','Source',u.source)}
     ${field('المالك','Owner',u.owner?.full_name)}
     ${field('الخطوة الجاية','Next step',u.next_step)}
-    ${field('ميعاد الخطوة','Next step due',when(u.next_step_due))}
+    ${field('ميعاد الخطوة','Next step due',when(u.next_step_due),true)}
     ${field('سبب المراجعة','Review reason',u.review_reason)}
-    ${field('الوصف','Description',u.description,true)}
-  </div>
+    ${field('الوصف','Description',u.description,null,true)}
+  </dl>
   <div id="hist"></div>
-  ${LIVE?decisions(u):`<p class="hint">مفيش تسجيل دخول، مفيش اعتماد ولا رفض | Not signed in, nothing is saved</p>`}`;
+  ${LIVE?decisions(u):`<p class="notice">${icon('info')}<span>مفيش تسجيل دخول، مفيش اعتماد ولا رفض<small>Not signed in, nothing is saved</small></span></p>`}`;
   return h;
 }
 
@@ -112,9 +136,10 @@ function paint(){
   m.textContent = LIVE ? `${NAME||''}${ROLE?' · '+ROLE:''}` : '';
   if(NOTE){ out.innerHTML=NOTE; return; }
   const [code]=location.hash.slice(1).split('/');
+  document.querySelector('main').classList.toggle('is-detail',!!code);
   if(!code){ out.innerHTML=banner()+list(); scrollTo(0,0); return; }
   const u=U.find(x=>x.code===code);
-  if(!u){ out.innerHTML=`<div class="bar"><a href="#">رجوع | Back</a></div><p class="hint">الوحدة مش في قايمة المراجعة | Not in the review queue</p>`; return; }
+  if(!u){ out.innerHTML=`<a class="back" href="#">${icon('chev')}رجوع | Back</a><p class="hint">الوحدة مش في قايمة المراجعة | Not in the review queue</p>`; return; }
   out.innerHTML=detail(u);
   out.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>decide(u,b.dataset.act));
   if(LIVE) history(u.id).then(h=>{const el=document.getElementById('hist'); if(el) el.innerHTML=h});
@@ -171,14 +196,14 @@ async function load(note){
 async function boot(){
   const {data}=await sb.auth.getSession();
   SESSION=data.session||null;
-  if(!SESSION){ LIVE=false; CAPS=new Set(['unit.approve','unit.reject']); U=demo.units; paint(); return; }
+  if(!SESSION){ LIVE=false; CAPS=new Set(['unit.approve','unit.reject']); U=demo.units; hydrate(); paint(); return; }
   LIVE=true;
   const {data:prof,error}=await sb.from('profiles').select('full_name, app_role').eq('id',SESSION.user.id).maybeSingle();
   if(error){ out.innerHTML=`<p class="msg">متحمّلتش | Could not load the profile: ${esc(error.message)}</p>`; return; }
   ROLE=prof?.app_role||null; NAME=prof?.full_name||SESSION.user.email;
   CAPS=await loadCaps(sb,ROLE);
   if(!(CAPS.has('unit.approve')||CAPS.has('unit.reject'))){
-    NOTE=`${banner()}<h2>الشاشة دي للأدمن<small>This screen is the admin's</small></h2><p class="hint">دورك ${esc(ROLE||'—')} · Your role is ${esc(ROLE||'—')}</p><div class="bar"><a href="../v26/today.html">النهاردة | Today</a><a href="clients.html">العملاء | Clients</a><a href="viewings.html">المعاينات | Viewings</a></div>`;
+    NOTE=`${banner()}<section class="sec"><div class="sec-head"><h2>الشاشة دي للأدمن<small>This screen is the admin's</small></h2></div><p class="hint">دورك ${esc(ROLE||'—')} · Your role is ${esc(ROLE||'—')}</p></section>`;
     paint(); return;
   }
   await load();
@@ -189,4 +214,5 @@ out.addEventListener('click',e=>{
   const b=e.target.closest('[data-mode]');
   if(b){ MODE=b.dataset.mode; location.hash=''; load(); }
 });
+hydrate();
 boot().catch(e=>{ out.innerHTML=`<p class="msg">متحمّلتش: ${esc(e.message||e)} · Could not load, refresh</p>` });

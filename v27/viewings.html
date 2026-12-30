@@ -5,40 +5,15 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- security:end -->
 <script defer src="../security.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>ريتيك · المعاينات | Viewings</title><link rel="stylesheet" href="../v25/fonts.css">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#07101D;color:#F6F1E7;font:14px/1.6 Alexandria,"Alexandria AR",sans-serif}
-main{max-width:720px;margin:auto;padding:16px}
-h1{font-size:20px;margin:0}
-small{display:block;font-size:11px;color:#9DB0C8}
-h1 small{letter-spacing:.14em}
-h2{font-size:15px;color:#D8A94A;margin:24px 0 6px}
-h2 small{font-size:11px;color:#9DB0C8;letter-spacing:0}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.bar a{font:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:8px;border:1px solid #2B405C;background:#0E1D33;color:inherit;text-decoration:none}
-.bar a[aria-current=true]{border-color:#D8A94A;color:#D8A94A}
-.card{padding:12px;margin:8px 0;background:#0E1D33;border-radius:8px}
-.card .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.card b{font-size:15px}
-.card .time{color:#D8A94A;font-size:12px;direction:ltr;white-space:nowrap}
-.card .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#9DB0C8;margin-top:4px}
-.card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.card .acts button{font:inherit;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #8A4A46;background:none;color:#E8B4AE;cursor:pointer}
-.card .acts button.yes{border-color:#8A4A46;background:#8A4A46;color:#fff}
-.card .acts button.no{border-color:#2B405C;color:#9DB0C8}
-.who{font-size:11px;color:#9DB0C8;margin:4px 0 0}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
-label{display:block}
-label small{font-size:10px;direction:rtl;text-align:right;margin-bottom:4px}
-input,select{width:100%;min-height:44px;font:inherit;background:#0E1D33;color:inherit;border:1px solid #2B405C;border-radius:8px;padding:0 10px}
-.save{grid-column:1/-1;min-height:48px;font:inherit;border-radius:8px;border:1px solid #D8A94A;background:#D8A94A;color:#07101D;font-weight:600;cursor:pointer}
-.save small{color:inherit;text-align:center}
-.msg{margin:10px 0;font-size:12.5px;color:#E8B4AE;min-height:1px;word-break:break-word}
-.msg.ok{color:#6FD3A5}
-.hint{font-size:11.5px;color:#9DB0C8}
-</style></head><body><main>
-<h1>المعاينات<small>VIEWINGS</small></h1>
-<p id="who" class="who"></p>
-<div class="bar"><a href="../v26/today.html">النهاردة | Today</a><a href="review.html">المراجعة | Review</a><a href="clients.html">العملاء | Clients</a><a href="viewings.html" aria-current="true">المعاينات | Viewings</a></div>
-<div id="out"></div></main>
+<link rel="stylesheet" href="../console/console.css">
+</head><body><main class="app">
+<header class="appbar"><p id="who" class="who"></p><h1 class="page-title">المعاينات<small>Viewings</small></h1></header>
+<nav class="tabs" aria-label="أقسام الكونسول | Console sections">
+  <a href="../v26/today.html" data-icon="today">النهاردة<small>Today</small></a>
+  <a href="review.html" data-icon="review">المراجعة<small>Review</small></a>
+  <a href="clients.html" data-icon="clients">العملاء<small>Clients</small></a>
+  <a href="viewings.html" data-icon="viewings" aria-current="true">المعاينات<small>Viewings</small></a>
+</nav>
+<div id="out"></div>
+</main>
 <script type="module" src="viewings.js"></script></body></html>

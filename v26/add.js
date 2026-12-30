@@ -3,6 +3,7 @@ const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { loadCaps } from '../console/capabilities.js';
+import { icon, hydrate } from '../console/icons.js';
 
 const areas=[['newcairo','القاهرة الجديدة | New Cairo'],['capital','العاصمة الإدارية | New Capital'],['mostakbal','المستقبل | Mostakbal'],['zayed','الشيخ زايد | Zayed'],['october','أكتوبر | October'],['shorouk','الشروق | Shorouk'],['obour','العبور | Obour'],['coast','الساحل | North Coast'],['sokhna','السخنة | Sokhna']];
 const sectors=[['residential','سكني | Residential'],['commercial','تجاري | Commercial'],['admin','إداري | Office'],['medical','طبي | Medical'],['hotel','فندقي | Hotel'],['coastal','ساحلي | Coastal'],['industrial','صناعي | Industrial'],['land','أرض | Land']];
@@ -10,9 +11,9 @@ const deals=[['sale','بيع | Sale'],['rent','إيجار | Rent']];
 const lab=(ar,en,ctl)=>`<label>${ar}<small>${en}</small>${ctl}</label>`;
 const inp=(n,ar,en,a='required')=>lab(ar,en,`<input name="${n}" ${a}>`);
 const sel=(n,ar,en,o)=>lab(ar,en,`<select name="${n}" required><option value="">اختار | Choose</option>${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`);
-const follow=(states,staff)=>`<h2>المتابعة<small>Follow-up</small></h2>`+sel('status','الحالة','State',states)+sel('responsible_id','المسؤول','Responsible',staff)+inp('next_step','الخطوة الجاية','Next step','required maxlength="120"')+
+const follow=(states,staff)=>`<h2 class="form-head">المتابعة<small>Follow-up</small></h2>`+sel('status','الحالة','State',states)+sel('responsible_id','المسؤول','Responsible',staff)+inp('next_step','الخطوة الجاية','Next step','required maxlength="120"')+
   lab('الميعاد','Due date',`<input name="next_step_due" placeholder="26/12/2026 18:00" inputmode="numeric" required><span class="hint">يوم/شهر/سنة والساعة · dd/mm/yyyy hh:mm</span>`);
-const end=(ar,en,id)=>`<button class="save" type="submit">${ar}<small>${en}</small></button><p id="msg-${id}" class="msg" role="status"></p>`;
+const end=(ar,en,id)=>`<button class="btn btn-gold save" type="submit">${icon('check')}<span>${ar}<small>${en}</small></span></button><p id="msg-${id}" class="msg" role="status"></p>`;
 const F={unit:document.getElementById('unit'),client:document.getElementById('client')};
 
 let SESSION=null, ROLE=null, CAPS=new Set(), STAFF=[['','من غير | None']];
@@ -30,8 +31,8 @@ if(SESSION){
   }
 }
 document.getElementById('banner').innerHTML = SESSION
-  ? `<small>محفوظ على القاعدة | Saving to the database</small>`
-  : `<small>مفيش تسجيل دخول، مفيش حفظ · <a href="../v25/app.html">ادخل | Sign in</a> | Not signed in, nothing is saved</small>`;
+  ? `<span>محفوظ على القاعدة<small>Saving to the database</small></span>`
+  : `<span>مفيش تسجيل دخول، مفيش حفظ · <a href="../v25/app.html">ادخل | Sign in</a><small>Not signed in, nothing is saved</small></span>`;
 
 const canUnit = !SESSION || CAPS.has('unit.create');
 const canClient = !SESSION || CAPS.has('client.assign');
@@ -92,3 +93,5 @@ for(const [kind,f] of Object.entries(F)){
 })();
 
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-pressed',x===b);F[x.dataset.t].hidden=x!==b}));
+
+hydrate();

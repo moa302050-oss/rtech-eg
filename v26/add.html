@@ -5,18 +5,20 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- security:end -->
 <script defer src="../security.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>ريتيك · إضافة | Add</title><link rel="stylesheet" href="../v25/fonts.css">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#07101D;color:#F6F1E7;font:14px/1.5 Alexandria,"Alexandria AR",sans-serif}
-main{max-width:720px;margin:auto;padding:16px}h1{font-size:20px;margin:0}
-small{display:block;font-size:10px;color:#9DB0C8;direction:ltr;text-align:right}
-nav{display:flex;gap:8px;margin:16px 0}button{font:inherit;min-height:48px;border-radius:8px;border:1px solid #2B405C;background:none;color:inherit;cursor:pointer;flex:1}
-button[aria-pressed=true],.save{background:#D8A94A;color:#07101D;border-color:#D8A94A}button small{text-align:center;color:inherit}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-input,select{width:100%;min-height:44px;font:inherit;background:#0E1D33;color:inherit;border:1px solid #2B405C;border-radius:8px;padding:0 10px}
-h2,.save,.msg{grid-column:1/-1}h2{font-size:14px;margin:8px 0 0;color:#D8A94A}[hidden]{display:none}
-.hint{font-size:10px;color:#9DB0C8;direction:rtl;text-align:right;margin-top:2px}
-</style></head><body><main>
-<h1>إضافة<small>ADD</small></h1><p id="banner"></p>
-<nav><button type="button" data-t="unit" aria-pressed="true">وحدة<small>Unit</small></button><button type="button" data-t="client" aria-pressed="false">عميل<small>Client</small></button></nav>
-<form id="unit"></form><form id="client" hidden></form></main>
+<link rel="stylesheet" href="../console/console.css">
+</head><body><main class="app">
+<header class="appbar"><p id="who" class="who"></p><h1 class="page-title">إضافة<small>Add a unit or a client</small></h1></header>
+<nav class="tabs" aria-label="أقسام الكونسول | Console sections">
+  <a href="today.html" data-icon="today">النهاردة<small>Today</small></a>
+  <a href="../v27/review.html" data-icon="review">المراجعة<small>Review</small></a>
+  <a href="../v27/clients.html" data-icon="clients">العملاء<small>Clients</small></a>
+  <a href="../v27/viewings.html" data-icon="viewings">المعاينات<small>Viewings</small></a>
+</nav>
+<div id="banner" class="notice" data-icon="info"></div>
+<nav class="seg" aria-label="وحدة ولا عميل | Unit or client">
+  <button type="button" data-t="unit" aria-pressed="true" data-icon="unit">وحدة<small>Unit</small></button>
+  <button type="button" data-t="client" aria-pressed="false" data-icon="clients">عميل<small>Client</small></button>
+</nav>
+<form id="unit"></form><form id="client" hidden></form>
+</main>
 <script type="module" src="add.js"></script></body></html>

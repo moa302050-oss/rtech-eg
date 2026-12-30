@@ -3,16 +3,23 @@ const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { loadCaps } from '../console/capabilities.js';
+import { icon, hydrate } from '../console/icons.js';
 
 const COLS='id,reference_code,full_name,whatsapp_phone,deal,area,sector,budget_min,budget_max,beds_min,status,assigned_to,responsible_id,next_step,next_step_due,property_id,close_reason,created_at,updated_at';
 const AREA={newcairo:'القاهرة الجديدة | New Cairo',capital:'العاصمة الإدارية | New Capital',mostakbal:'المستقبل | Mostakbal',zayed:'الشيخ زايد | Zayed',october:'أكتوبر | October',shorouk:'الشروق | Shorouk',obour:'العبور | Obour',coast:'الساحل | North Coast',sokhna:'السخنة | Sokhna'};
 const DEAL={sale:'بيع | Sale',rent:'إيجار | Rent'};
 const CS={received:'جديد | New',contacting:'تم التواصل | Contacted',viewing:'معاينة محددة | Viewing booked',after_viewing:'بعد المعاينة | After viewing',negotiating:'تفاوض أو حجز | Negotiating',closing_requested:'في انتظار الإغلاق | Awaiting close',won:'تمت الصفقة | Won',closed:'مغلق | Closed'};
 const STATES=['received','contacting','viewing','after_viewing','negotiating','closing_requested','won','closed'];
+// the chip carries the state's family as a dot and its words as text: never colour alone
+const STATE_CLASS={received:'is-review',contacting:'is-draft',viewing:'is-reserved',after_viewing:'is-reserved',
+  negotiating:'is-review',closing_requested:'is-review',won:'is-ok',closed:'is-paused'};
+const chip=st=>`<span class="chip ${STATE_CLASS[st]||''}">${esc(CS[st]||st)}</span>`;
 
 const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
-const money=v=>v==null?'—':Number(v).toLocaleString('en-US')+' ج.م';
-const when=d=>d?new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'}):'—';
+// LRI/PDI: one amount is one isolated run, so a min and a max never swap under bidi
+const LRI='\u2066', PDI='\u2069';
+const money=v=>v==null?'—':LRI+Number(v).toLocaleString('en-US')+' ج.م'+PDI;
+const when=d=>d?LRI+new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'})+PDI:'—';
 const ddmm=s=>{const m=String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2}))?$/);if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1],+(m[4]||9),+(m[5]||0));return isNaN(d.getTime())?null:d};
 
 const demo={clients:[
@@ -24,69 +31,75 @@ let SESSION=null, ROLE=null, NAME=null, LIVE=false, C=[], UNITS={}, NAMES={}, F=
 // «تمت الصفقة» is the admin's move: it is the row the commission hangs on.
 const statesFor=()=>STATES.filter(s=>(s!=='won'||CAPS.has('client.win'))&&(s!=='closing_requested'||CAPS.has('client.request_close')));
 const out=document.getElementById('out');
-const banner=()=>LIVE?'':'<small>بيانات تجريبية · مفيش تسجيل دخول | Demo data, not signed in</small>';
+const banner=()=>LIVE?'':`<p class="notice">${icon('info')}<span>بيانات تجريبية · مفيش تسجيل دخول<small>Demo data, not signed in</small></span></p>`;
 const codeOf=id=>UNITS[id]||'—';
 const nameOf=id=>id?(NAMES[id]||'—'):'—';
-const field=(ar,en,v,ltr,wide)=>`<p${wide?' class="wide"':''}><small>${ar} · ${en}</small><span${ltr?' class="ltr"':''}>${esc(v)}</span></p>`;
+// a value written "عربي | English" is set as two lines: Arabic first, English under it
+const bi=v=>{const t=String(v??'—'),i=t.indexOf(' | ');return i<0?esc(t):`${esc(t.slice(0,i))}<small>${esc(t.slice(i+3))}</small>`};
+const field=(ar,en,v,ltr,wide)=>`<div${wide?' class="wide"':''}><dt>${ar}<small>${en}</small></dt><dd${ltr?' class="ltr"':''}>${bi(v)}</dd></div>`;
 
 function shown(){
   return C.filter(c=>(!F.noReply||c.status==='received')&&(!F.state||c.status===F.state));
 }
 
 function rowHtml(c){
+  const bits=[];
+  bits.push(`<span>${icon('unit','i-sm')}${esc(codeOf(c.property_id))}</span>`);
+  bits.push(`<span>${icon('area','i-sm')}${esc(AREA[c.area]||c.area)}</span>`);
+  bits.push(`<span>${icon('money','i-sm')}<span>${esc(money(c.budget_min)+' – '+money(c.budget_max))}</span></span>`);
+  if(c.next_step) bits.push(`<span>${icon('pen','i-sm')}${esc(c.next_step)}</span>`);
+  if(c.next_step_due) bits.push(`<span>${icon('clock','i-sm')}<span class="ltr">${esc(when(c.next_step_due))}</span></span>`);
   return `<a class="card" href="#${esc(c.reference_code)}">
-    <span class="top"><b>${esc(c.full_name)}</b><span class="state">${esc(CS[c.status]||c.status)}</span></span>
-    <span class="meta">
-      <span class="ph">${esc(c.whatsapp_phone||'مخفي | Hidden')}</span>
-      <span>${esc(codeOf(c.property_id))}</span>
-      <span>${esc(c.next_step)}</span>
-      <span>${esc(when(c.next_step_due))}</span>
-      <span>المسؤول: ${esc(nameOf(c.responsible_id||c.assigned_to))}</span>
-    </span>
+    <div class="card-top wrap"><b class="name">${esc(c.full_name)}</b>${chip(c.status)}</div>
+    <p class="meta"><span class="ltr">${esc(c.reference_code)}</span><span>${icon('phone','i-sm')}<span class="ltr">${esc(c.whatsapp_phone||'مخفي | Hidden')}</span></span></p>
+    <p class="meta">${bits.join('')}</p>
+    <div class="card-foot"><span>${icon('user','i-sm')}${esc(nameOf(c.responsible_id||c.assigned_to))}</span><span class="go">${icon('chevL')}</span></div>
   </a>`;
 }
 
 function listView(){
   const rows=shown();
-  const h=`<h2>العملاء (${rows.length})<small>Clients, ${C.length} in total</small></h2>`;
-  if(!rows.length) return h+`<p class="hint">مفيش عملاء مطابقين للفلتر ده. شيل شرط أو غيّر الحالة.<small>Nothing matches this filter. Drop a condition or change the state.</small></p>`;
-  return h+rows.map(rowHtml).join('');
+  const body=rows.length?`<div class="rows">${rows.map(rowHtml).join('')}</div>`
+    :`<p class="empty">${icon('search')}<span>مفيش عملاء مطابقين للفلتر ده. شيل شرط أو غيّر الحالة.<small>Nothing matches this filter. Drop a condition or change the state.</small></span></p>`;
+  return `<section class="sec"><div class="sec-head"><h2>العملاء<span class="count">${rows.length}</span><small>Clients, ${C.length} in total</small></h2></div>${body}</section>`;
 }
 
 function detail(c){
   const canEdit=LIVE&&CAPS.has('client.edit_assigned');
   const due=c.next_step_due?new Date(c.next_step_due).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'}).replace(',',''):'';
-  return `<div class="bar"><a href="#">رجوع | Back</a></div>
-  ${banner()}<h1>${esc(c.full_name)}<small>${esc(c.reference_code)}</small></h1>
-  <p class="who">${esc(CS[c.status]||c.status)} · ${esc(when(c.updated_at||c.created_at))}</p>
-  <div class="f">
+  return `<a class="back" href="#">${icon('chev')}رجوع | Back</a>
+  ${banner()}
+  <div class="rec"><h1>${esc(c.full_name)}<small>${esc(c.reference_code)}</small></h1>
+  <p class="when">${esc(CS[c.status]||c.status)} · ${esc(when(c.updated_at||c.created_at))}</p></div>
+  <dl class="fields">
     ${field('واتساب','WhatsApp',c.whatsapp_phone||'مخفي | Hidden',true)}
     ${field('شراء ولا إيجار','Buy or rent',DEAL[c.deal]||c.deal)}
     ${field('المنطقة','Area',AREA[c.area]||c.area)}
-    ${field('الميزانية','Budget',(money(c.budget_min)+' – '+money(c.budget_max)))}
-    ${field('الوحدة المطلوبة','Unit asked about',codeOf(c.property_id))}
+    ${field('الميزانية','Budget',(money(c.budget_min)+' – '+money(c.budget_max)),true)}
+    ${field('الوحدة المطلوبة','Unit asked about',codeOf(c.property_id),true)}
     ${field('المسؤول','Responsible',nameOf(c.responsible_id||c.assigned_to))}
     ${field('الخطوة الجاية','Next step',c.next_step)}
-    ${field('ميعاد الخطوة','Next step due',when(c.next_step_due))}
-  </div>
-  ${canEdit?`<h2>تعديل المتابعة<small>Change the follow-up</small></h2>
+    ${field('ميعاد الخطوة','Next step due',when(c.next_step_due),true)}
+  </dl>
+  ${canEdit?`<section class="sec"><div class="sec-head"><h2>تعديل المتابعة<small>Change the follow-up</small></h2></div>
   <form id="f">
     <label>الحالة<small>State</small><select name="status">${statesFor().map(s=>`<option value="${s}"${s===c.status?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
     <label>الخطوة الجاية<small>Next step</small><input name="next_step" maxlength="120" value="${esc(c.next_step||'')}" placeholder="اتصال، معاينة، تفاوض…"></label>
     <label>الميعاد<small>Due date · dd/mm/yyyy hh:mm</small><input name="next_step_due" inputmode="numeric" value="${esc(due)}" placeholder="27/12/2026 18:00"></label>
     <label>سبب الإغلاق<small>Close reason · required when the state is «مغلق»</small><input name="close_reason" maxlength="200" value="${esc(c.close_reason||'')}" placeholder="ليه العميل اتقفل"></label>
-    <button class="save" type="submit">احفظ<small>Save</small></button>
+    <button class="btn btn-gold save" type="submit">احفظ<small>Save</small></button>
     <p class="msg" id="msg" role="status"></p>
-  </form>`:`<p class="hint">${LIVE?'مش من حق دورك تعدّل العميل ده | Your role cannot edit this client':'مفيش تسجيل دخول، مفيش حفظ | Not signed in, nothing is saved'}</p>`}`;
+  </form></section>`:`<p class="hint">${LIVE?'مش من حق دورك تعدّل العميل ده | Your role cannot edit this client':'مفيش تسجيل دخول، مفيش حفظ | Not signed in, nothing is saved'}</p>`}`;
 }
 
 function paint(){
   document.getElementById('who').textContent=LIVE?(NAME||'')+(ROLE?' · '+ROLE:''):'';
   if(NOTICE){ out.innerHTML=NOTICE; return; }
   const [code]=location.hash.slice(1).split('/');
+  document.querySelector('main').classList.toggle('is-detail',!!code);
   if(!code){
-    out.innerHTML=banner()+`<div class="filters">
-      <button type="button" id="nr" aria-pressed="${F.noReply}">عملاء بدون رد<small>No reply yet</small></button>
+    out.innerHTML=banner()+`<div class="toolbar">
+      <button type="button" class="btn" id="nr" aria-pressed="${F.noReply}">${icon('filter')}<span>عملاء بدون رد<small>No reply yet</small></span></button>
       <label><small>الحالة | State</small><select id="st"><option value="">كل الحالات | All states</option>${statesFor().map(s=>`<option value="${s}"${F.state===s?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
     </div>`+listView();
     document.getElementById('nr').onclick=()=>{F.noReply=!F.noReply;paint()};
@@ -94,7 +107,7 @@ function paint(){
     scrollTo(0,0); return;
   }
   const c=C.find(x=>x.reference_code===code);
-  if(!c){ out.innerHTML=`<div class="bar"><a href="#">رجوع | Back</a></div><p class="hint">العميل مش موجود أو مش متاح لدورك | Not found or not allowed for your role</p>`; return; }
+  if(!c){ out.innerHTML=`<a class="back" href="#">${icon('chev')}رجوع | Back</a><p class="hint">العميل مش موجود أو مش متاح لدورك | Not found or not allowed for your role</p>`; return; }
   out.innerHTML=detail(c);
   const f=document.getElementById('f');
   if(f) f.onsubmit=e=>{e.preventDefault();save(c,f)};
@@ -148,7 +161,7 @@ async function load(){
 async function boot(){
   const {data}=await sb.auth.getSession();
   SESSION=data.session||null;
-  if(!SESSION){ LIVE=false; C=demo.clients; UNITS=Object.fromEntries(demo.units.map(u=>[u.id,u.code])); NAMES={x:'سيلز تجريبي | Demo sales'}; paint(); return; }
+  if(!SESSION){ LIVE=false; C=demo.clients; UNITS=Object.fromEntries(demo.units.map(u=>[u.id,u.code])); NAMES={x:'سيلز تجريبي | Demo sales'}; hydrate(); paint(); return; }
   LIVE=true;
   const {data:prof,error}=await sb.from('profiles').select('full_name, app_role').eq('id',SESSION.user.id).maybeSingle();
   if(error){ out.innerHTML=`<p class="msg">متحمّلتش | Could not load the profile: ${esc(error.message)}</p>`; return; }
@@ -158,4 +171,5 @@ async function boot(){
 }
 
 onhashchange=paint;
+hydrate();
 boot().catch(e=>{ out.innerHTML=`<p class="msg">متحمّلتش: ${esc(e.message||e)} · Could not load, refresh</p>` });
