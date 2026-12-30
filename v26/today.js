@@ -3,6 +3,7 @@ const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { icon, hydrate } from '../console/icons.js';
+import { emptyState, emptyLine } from '../console/ui.js';
 
 const ago=h=>new Date(Date.now()+h*36e5).toISOString();
 const demo={v_late:[{kind:'unit',code:'RT-401',why:'overdue'},{kind:'client',code:'RT-Q-0001',why:'no next step'}],
@@ -45,18 +46,27 @@ async function load(){
 const row=(href,a,b)=>`<a href="${href}"><span class="k">${esc(a)}</span><span class="v">${esc(b)}</span>${icon('chevL')}</a>`;
 const unit=u=>row('#unit/'+u.code,u.code+' · '+(u.unit_type||''),L[u.status]||u.status);
 const client=c=>row('#client/'+c.reference_code,c.full_name,c.status==='viewing'?when(c.next_step_due):(L[c.status]||c.status));
-const sec=(ar,en,a)=>`<section class="sec"><div class="sec-head"><h2>${ar}<span class="count">${a.length}</span><small>${en}</small></h2></div>${a.length?`<div class="list">${a.join('')}</div>`:`<p class="empty">${icon('check')}<span>مفيش حاجة | Nothing here</span></p>`}</section>`;
+const sec=(ar,en,a)=>`<section class="sec"><div class="sec-head"><h2>${ar}<span class="count">${a.length}</span><small>${en}</small></h2></div>${a.length?`<div class="list">${a.join('')}</div>`:emptyLine('مفيش حاجة','Nothing here')}</section>`;
 
 function show(){
   const [kind,code]=location.hash.slice(1).split('/');
   document.querySelector('main').classList.toggle('is-detail',!!code);
   document.getElementById('who').textContent=window.__live&&D._name?`${D._name}${ROLE?' · '+(L[ROLE]||ROLE):''}`:'';
   if(!code){
-    out.innerHTML=banner()+`<a class="btn btn-gold btn-block" href="add.html">${icon('add')}<span>ضيف وحدة أو عميل<small>Add unit or client</small></span></a>`
-      +sec('المتأخر','Late',D.v_late.map(r=>row(`#${r.kind}/${r.code}`,r.code,L[r.why]||r.why)))
-      +sec('مستني مراجعة','Waiting for review',D.properties.filter(u=>u.status==='review').map(unit))
-      +sec('عملاء بدون رد','Clients with no reply',D.v_clients.filter(c=>c.status==='received').map(client))
-      +sec('معاينات اليوم','Today’s viewings',D.v_clients.filter(c=>c.status==='viewing'&&c.next_step_due&&day(c.next_step_due)===day(Date.now())).map(client));
+    const late=D.v_late.map(r=>row(`#${r.kind}/${r.code}`,r.code,L[r.why]||r.why));
+    const review=D.properties.filter(u=>u.status==='review').map(unit);
+    const noReply=D.v_clients.filter(c=>c.status==='received').map(client);
+    const today=D.v_clients.filter(c=>c.status==='viewing'&&c.next_step_due&&day(c.next_step_due)===day(Date.now())).map(client);
+    const add=`<a class="btn btn-gold btn-block" href="add.html">${icon('add')}<span>ضيف وحدة أو عميل<small>Add unit or client</small></span></a>`;
+    const nothing=!late.length&&!review.length&&!noReply.length&&!today.length;
+    out.innerHTML=banner()+add+(nothing
+      ? emptyState({glyph:'today',title:'مفيش حاجة محتاجة منك النهاردة',en:'Nothing needs you today',
+          note:'المتأخر، والوحدات اللي مستنية مراجعة، والعملاء اللي من غير رد، ومعاينات النهاردة. كلهم هيتجمعوا هنا.',
+          noteEn:'Late items, units waiting for review, clients with no reply and today’s viewings collect here.'})
+      : sec('المتأخر','Late',late)
+        +sec('مستني مراجعة','Waiting for review',review)
+        +sec('عملاء بدون رد','Clients with no reply',noReply)
+        +sec('معاينات اليوم','Today’s viewings',today));
     return;
   }
   const x=kind==='unit'?D.properties.find(u=>u.code===code):D.v_clients.find(c=>c.reference_code===code);

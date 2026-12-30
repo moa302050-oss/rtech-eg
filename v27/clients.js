@@ -4,6 +4,7 @@ const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { loadCaps } from '../console/capabilities.js';
 import { icon, hydrate } from '../console/icons.js';
+import { emptyState } from '../console/ui.js';
 
 const COLS='id,reference_code,full_name,whatsapp_phone,deal,area,sector,budget_min,budget_max,beds_min,status,assigned_to,responsible_id,next_step,next_step_due,property_id,close_reason,created_at,updated_at';
 const AREA={newcairo:'القاهرة الجديدة | New Cairo',capital:'العاصمة الإدارية | New Capital',mostakbal:'المستقبل | Mostakbal',zayed:'الشيخ زايد | Zayed',october:'أكتوبر | October',shorouk:'الشروق | Shorouk',obour:'العبور | Obour',coast:'الساحل | North Coast',sokhna:'السخنة | Sokhna'};
@@ -60,7 +61,11 @@ function rowHtml(c){
 function listView(){
   const rows=shown();
   const body=rows.length?`<div class="rows">${rows.map(rowHtml).join('')}</div>`
-    :`<p class="empty">${icon('search')}<span>مفيش عملاء مطابقين للفلتر ده. شيل شرط أو غيّر الحالة.<small>Nothing matches this filter. Drop a condition or change the state.</small></span></p>`;
+    :(C.length
+      ? emptyState({glyph:'search',title:'مفيش عملاء مطابقين للفلتر ده',en:'Nothing matches this filter',
+          note:'شيل شرط أو غيّر الحالة.',noteEn:'Drop a condition or change the state.'})
+      : emptyState({glyph:'clients',title:'مفيش عملاء لسه',en:'No clients yet',
+          note:'أول عميل يتسجّل هيتفتح هنا بخطوته الجاية.',noteEn:'The first client you register opens here with its next step.'}));
   return `<section class="sec"><div class="sec-head"><h2>العملاء<span class="count">${rows.length}</span><small>Clients, ${C.length} in total</small></h2></div>${body}</section>`;
 }
 

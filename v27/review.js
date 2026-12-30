@@ -4,6 +4,7 @@ const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { loadCaps } from '../console/capabilities.js';
 import { icon, hydrate } from '../console/icons.js';
+import { emptyState } from '../console/ui.js';
 
 // The moves the guide allows, and the permission each one needs. A screen that
 // offered a move the database refuses would be a lie, so the buttons are built
@@ -77,8 +78,11 @@ function list(){
   </div>`;
   const title=MODE==='review'?'مستنية المراجعة':'كل الوحدات';
   const sub=MODE==='review'?'Waiting for review':'Everything your account can see';
-  const empty=MODE==='review'?'<p class="empty">'+icon('check')+'<span>مفيش وحدات مستنية المراجعة | Nothing is waiting for review</span></p>'
-                             :'<p class="empty">'+icon('unit')+'<span>مفيش وحدات | No units</span></p>';
+  const empty=MODE==='review'
+    ? emptyState({glyph:'check',title:'مفيش وحدات مستنية المراجعة',en:'Nothing is waiting for review',
+        note:'الوحدات اللي بتستنى قرارك هتظهر هنا.',noteEn:'Units waiting on your decision show here.'})
+    : emptyState({glyph:'unit',title:'مفيش وحدات',en:'No units',
+        note:'الوحدات اللي حسابك يقدر يشوفها هتظهر هنا.',noteEn:'Units your account can see show here.'});
   const body=U.length?`<div class="rows">${U.map(rowHtml).join('')}</div>`:empty;
   return `${tabs}<section class="sec"><div class="sec-head"><h2>${title}<span class="count">${U.length}</span><small>${sub}</small></h2></div>${body}</section>`;
 }

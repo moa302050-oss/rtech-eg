@@ -4,6 +4,7 @@ const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 import { loadCaps } from '../console/capabilities.js';
 import { icon, hydrate } from '../console/icons.js';
+import { emptyState } from '../console/ui.js';
 
 const VCOLS='id,scheduled_at,companion,result,search_request_id,property_id,created_at';
 const RESULT={'لسه':'لسه | Pending','حضر':'حضر | Attended','مجاش':'مجاش | No-show','اتأجلت':'اتأجلت | Postponed','اتلغت':'اتلغت | Cancelled'};
@@ -60,7 +61,13 @@ function rowHtml(v){
 
 function listView(){
   const gs=groups();
-  if(!gs.length) return `<p class="empty">${icon('viewings')}<span>مفيش معاينات من النهاردة لسبع أيام قدام.<small>No viewings from today to seven days ahead.</small></span></p>`;
+  if(!gs.length) return emptyState({
+    glyph:'viewings',
+    title:'مفيش معاينات في الفترة دي',
+    en:'No viewings from today to seven days ahead',
+    note:'أي معاينة تتحدد هتظهر هنا باليوم والساعة والعميل.',
+    noteEn:'A viewing you schedule shows here with its day, time and client.',
+  });
   const today=cairoDay(new Date());
   return gs.map(([day,rows])=>`<section class="day"><div class="day-head"><h3>${day===today?'النهاردة · '+day:day}<span class="count">${rows.length}</span><small>${day===today?'Today':'Viewing day'}</small></h3></div><div class="rows">${rows.map(rowHtml).join('')}</div></section>`).join('');
 }
