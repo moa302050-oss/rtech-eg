@@ -42,6 +42,18 @@ F.unit.innerHTML=canUnit?(sel('deal','بيع ولا إيجار','Deal',deals)+se
 F.client.innerHTML=canClient?(inp('full_name','الاسم','Name','required minlength="2" maxlength="120"')+inp('whatsapp_phone','واتساب','WhatsApp','type="tel" inputmode="tel" required placeholder="01012345678"')+sel('deal','شراء ولا إيجار','Buy or rent',[['sale','شراء | Buy'],['rent','إيجار | Rent']])+sel('area','المنطقة','Area',areas)+inp('budget_max','أقصى ميزانية','Max budget','type="number" min="0"')+sel('source','المصدر','Source',[['whatsapp','واتساب | WhatsApp'],['facebook','فيسبوك | Facebook'],['call','مكالمة | Call'],['referral','ترشيح | Referral']])+lab('الوحدة المطلوبة','Unit asked about',`<select name="property_id"><option value="">من غير | None</option></select>`)+follow([['received','جديد | New'],['contacting','تم التواصل | Contacted']],STAFF)+end('احفظ العميل','Save client','client'))
   :'<p class="hint">مش من حق دورك يسجّل عميل. الأدمن هو اللي بيسجّل ويوزّع | Only the admin registers and distributes a client</p>';
 
+// a request picked from the review queue comes in as ?from=<tracking code>: the
+// deal and the asking price the owner already declared are filled in for the
+// staff member, who can still change either one before saving
+(async()=>{
+  const from = new URLSearchParams(location.search).get('from');
+  if(!from || !SESSION || !canUnit) return;
+  const { data } = await sb.from('owner_requests').select('tracking_code,deal,price').eq('tracking_code',from).maybeSingle();
+  if(!data) return;
+  if(data.deal && F.unit.elements.deal) F.unit.elements.deal.value = data.deal;
+  if(data.price != null && F.unit.elements.price) F.unit.elements.price.value = data.price;
+})();
+
 const ddmm = s => {
   const m = String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2}))?$/);
   if(!m) return null;
