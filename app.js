@@ -833,12 +833,23 @@
   function addScreen() {
     var deal = 'sale', stepMax = $$('#aSteps .s').length;
     var step = Math.min(Math.max(Number(q().get('step')) || 1, 1), stepMax);
+    /* the asking price is the owner's own number, and its label follows the deal:
+       a sale asks for a price, a rent asks for a monthly rent */
+    function priceLabel() {
+      var lab = $('#aPriceLab');
+      if (lab) lab.innerHTML = (deal === 'rent'
+        ? L.t('السعر المطلوب للإيجار', 'Asking rent, per month')
+        : L.t('السعر المطلوب للبيع', 'Asking price'))
+        + '<small>' + L.t('بالجنيه المصري', 'EGP') + '</small>';
+    }
     $$('#aDeal button').forEach(function (b) {
       b.addEventListener('click', function () {
         deal = b.getAttribute('data-deal');
         $$('#aDeal button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        priceLabel();
       });
     });
+    priceLabel();
     $('#aArea').innerHTML = '<option value="">' + L.t('اختار المنطقة', 'Choose an area') + '</option>'
       + Object.keys(AREA).map(function (k) { return '<option value="' + k + '">' + areaAr(k) + '</option>'; }).join('');
 
@@ -847,6 +858,7 @@
       var rows = [
         [L.t('الصور', 'Photos'), photos() ? L.t(photos() + ' صور', photos() + ' photos') : '—'],
         [L.t('نوع الإعلان', 'Listing'), deal === 'rent' ? L.t('إيجار', 'Rent') : L.t('بيع', 'Sale')],
+        [L.t('السعر المطلوب', 'Asking price'), priceTxt({ price: $('#aPrice').value, period: deal === 'rent' ? 'monthly' : 'total' })],
         [L.t('الاسم', 'Name'), $('#aName').value.trim() || '—'],
         [L.t('التليفون', 'Phone'), '<span class="num">' + ($('#aPhone').value.trim() || '—') + '</span>'],
         [L.t('المنطقة', 'Area'), $('#aArea').value ? areaAr($('#aArea').value) : '—'],
@@ -872,6 +884,7 @@
     /* each step checks its own fields, and the send checks all of them again */
     function badHere(which) {
       if (which === 1 && !photos()) return L.t('ارفع صورة واحدة على الأقل قبل ما تكمل.', 'Upload at least one photo before continuing.');
+      if (which === 1 && !(Number($('#aPrice').value) > 0)) return L.t('اكتب السعر المطلوب، رقم أكبر من صفر.', 'Enter the asking price: a number above zero.');
       if (which === 2) {
         if ($('#aName').value.trim().length < 3) return L.t('اكتب اسمك.', 'Enter your name.');
         if (!/^01[0-9]{9}$/.test($('#aPhone').value.trim())) return L.t('رقم التليفون لازم 11 رقم ويبدأ بـ 01.', 'The phone number must be 11 digits and start with 01.');
@@ -924,6 +937,7 @@
             deal: deal,
             area: $('#aArea').value || null,
             district: $('#aPlace').value.trim() || null,
+            price: Number($('#aPrice').value) || null,
             consent: true
           }).then(function (res) {
             done(res && res.code);
