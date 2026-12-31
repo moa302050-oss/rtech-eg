@@ -48,10 +48,6 @@ async function load(){
 }
 
 // one line per record: the code or the name first, the state at the end, an arrow to open it
-const row=(href,a,b)=>`<a href="${href}"><span class="k">${esc(a)}</span><span class="v">${esc(b)}</span>${icon('chevL')}</a>`;
-const unit=u=>row('#unit/'+u.code,u.code+' · '+(u.unit_type||''),L[u.status]||u.status);
-const client=c=>row('#client/'+c.reference_code,c.full_name,c.status==='viewing'?when(c.next_step_due):(L[c.status]||c.status));
-const sec=(ar,en,a)=>`<section class="sec"><div class="sec-head"><h2>${ar}<span class="count">${a.length}</span><small>${en}</small></h2></div>${a.length?`<div class="list">${a.join('')}</div>`:emptyLine('مفيش حاجة','Nothing here')}</section>`;
 
 // the late view flags a unit with no responsible_id as 'no responsible'. A unit
 // that already has an owner must never read as unassigned, so name the owner.
@@ -64,36 +60,68 @@ const lateWhy=r=>{
   return L[r.why]||r.why;
 };
 
+/* ---------- the screen, in the viewings template ---------- */
+const chip=(word,tone)=>`<span class="vs-pill ${tone}"><i class="vs-dot" aria-hidden="true"></i>${esc(word)}</span>`;
+const row=(href,main,sub,right)=>`<a class="vs-r" href="${href}">
+  <span class="vs-r-k">${main}${sub?`<small>${sub}</small>`:''}</span>
+  ${right||''}
+  <span class="vs-r-c">${icon('chevL')}</span></a>`;
+
+const unitRow=u=>row('#unit/'+u.code,esc(u.code),esc(u.unit_type||''),chip(L[u.status]||u.status,STATE_CLASS[u.status]==='is-ok'?'ok':STATE_CLASS[u.status]==='is-review'?'next':'cancel'));
+const clientRow=c=>row('#client/'+c.reference_code,esc(c.full_name),
+  c.status==='viewing'?esc(when(c.next_step_due)):esc(c.property_id?'':''),
+  c.status==='viewing'?chip('معاينة','next'):chip(L[c.status]||c.status,'next'));
+
+const stat=(n,ar,en)=>`<div class="vs-stat"><b>${n}</b><span>${ar}<small>${en}</small></span></div>`;
+const sec=(ar,en,rows)=>`<section class="vs-sec">
+  <h2>${ar}<span class="n">${rows.length}</span><small>${en}</small></h2>
+  ${rows.length?`<div class="vs-rows">${rows.join('')}</div>`:emptyLine('مفيش حاجة هنا','Nothing here')}
+</section>`;
+
+function strip(g){
+  return `<section class="vs-strip vs-strip-4" aria-label="ملخص النهاردة | Today at a glance">
+    ${stat(g.late.length,'متأخر','LATE')}
+    ${stat(g.review.length,'مراجعة','REVIEW')}
+    ${stat(g.noReply.length,'بدون رد','NO REPLY')}
+    ${stat(g.today.length,'معاينات','TODAY')}
+  </section>`;
+}
+
 function show(){
   const [kind,code]=location.hash.slice(1).split('/');
   document.querySelector('main').classList.toggle('is-detail',!!code);
   document.getElementById('who').textContent=window.__live&&D._name?`${D._name}${ROLE?' · '+(L[ROLE]||ROLE):''}`:'';
   if(!code){
-    const late=D.v_late.map(r=>row(`#${r.kind}/${r.code}`,r.code,lateWhy(r)));
-    const review=D.properties.filter(u=>u.status==='review').map(unit);
-    const noReply=D.v_clients.filter(c=>c.status==='received').map(client);
-    const today=D.v_clients.filter(c=>c.status==='viewing'&&c.next_step_due&&day(c.next_step_due)===day(Date.now())).map(client);
-    const add=`<a class="btn btn-gold btn-block" href="add.html">${icon('add')}<span>ضيف وحدة أو عميل<small>Add unit or client</small></span></a>`;
+    const late=D.v_late.map(r=>row(`#${r.kind}/${r.code}`,esc(r.code),r.kind==='unit'?'وحدة | Unit':'عميل | Client',chip(lateWhy(r),'cancel')));
+    const review=D.properties.filter(u=>u.status==='review').map(unitRow);
+    const noReply=D.v_clients.filter(c=>c.status==='received').map(clientRow);
+    const today=D.v_clients.filter(c=>c.status==='viewing'&&c.next_step_due&&day(c.next_step_due)===day(Date.now())).map(clientRow);
+    const g={late,review,noReply,today};
     const nothing=!late.length&&!review.length&&!noReply.length&&!today.length;
-    out.innerHTML=banner()+add+(nothing
-      ? emptyState({glyph:'today',title:'مفيش حاجة محتاجة منك النهاردة',en:'Nothing needs you today',
-          note:'المتأخر، والوحدات اللي مستنية مراجعة، والعملاء اللي من غير رد، ومعاينات النهاردة. كلهم هيتجمعوا هنا.',
-          noteEn:'Late items, units waiting for review, clients with no reply and today’s viewings collect here.'})
-      : sec('المتأخر','Late',late)
-        +sec('مستني مراجعة','Waiting for review',review)
-        +sec('عملاء بدون رد','Clients with no reply',noReply)
-        +sec('معاينات اليوم','Today’s viewings',today));
+    out.innerHTML=banner()+`<a class="vs-add" href="add.html">${icon('add')}<span>ضيف وحدة أو عميل<small>Add unit or client</small></span></a>`
+      +strip(g)
+      +(nothing
+        ? emptyState({glyph:'today',title:'مفيش حاجة محتاجة منك النهاردة',en:'Nothing needs you today',
+            note:'المتأخر، والوحدات اللي مستنية مراجعة، والعملاء اللي من غير رد، ومعاينات النهاردة. كلهم هيتجمعوا هنا.',
+            noteEn:'Late items, units waiting for review, clients with no reply and today’s viewings collect here.'})
+        : sec('المتأخر','Late',late)
+          +sec('مستني مراجعة','Waiting for review',review)
+          +sec('عملاء بدون رد','Clients with no reply',noReply)
+          +sec('معاينات اليوم','Today’s viewings',today));
     return;
   }
   const x=kind==='unit'?D.properties.find(u=>u.code===code):D.v_clients.find(c=>c.reference_code===code);
   const bi=v=>{const t=String(v??'—'),i=t.indexOf(' | ');return i<0?esc(t):`${esc(t.slice(0,i))}<small>${esc(t.slice(i+3))}</small>`};
-  const f=(ar,v)=>`<div><dt>${ar}</dt><dd>${bi(v)}</dd></div>`;
-  out.innerHTML=`<a class="back" href="#">${icon('chev')}رجوع | Back</a>${banner()}
-    <div class="rec"><h1>${esc(code)}</h1></div>`+(!x?'<p class="hint">مش موجود أو مش متاح لدورك | Not found or not allowed</p>':
-    `<dl class="fields">`+f('الحالة | State',L[x.status]||x.status)+f('الخطوة الجاية | Next step',x.next_step)+f('الميعاد | Due',when(x.next_step_due))+
-    (kind==='unit'?f('النوع | Type',x.unit_type)+f('السعر | Price',x.price!=null?Number(x.price).toLocaleString('en-US'):'—'):
-      f('الاسم | Name',x.full_name)+f('واتساب | WhatsApp',x.whatsapp_phone||'مخفي | Hidden')+
-      D.properties.filter(u=>u.id===x.property_id).map(u=>f('الوحدة | Unit',u.code+' · '+(L[u.status]||u.status))).join(''))+`</dl>`);
+  const f=(ar,v)=>`<div class="kv"><span class="k">${ar}</span><span class="v">${bi(v)}</span></div>`;
+  out.innerHTML=`<a class="vs-back" href="#">${icon('chev')}رجوع | Back</a>`+banner()
+    +(!x?`<p class="msg">مش موجود أو مش متاح لدورك | Not found or not allowed</p>`
+      :`<div class="vs-rec"><h2>${esc(code)}</h2>`
+        +f('الحالة | State',L[x.status]||x.status)+f('الخطوة الجاية | Next step',x.next_step)+f('الميعاد | Due',when(x.next_step_due))
+        +(kind==='unit'
+          ?f('النوع | Type',x.unit_type)+f('السعر | Price',x.price!=null?Number(x.price).toLocaleString('en-US'):'—')
+          :f('الاسم | Name',x.full_name)+f('واتساب | WhatsApp',x.whatsapp_phone||'مخفي | Hidden')
+            +D.properties.filter(u=>u.id===x.property_id).map(u=>f('الوحدة | Unit',u.code+' · '+(L[u.status]||u.status))).join(''))
+        +`</div>`);
   scrollTo(0,0);
 }
 
