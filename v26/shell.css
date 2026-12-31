@@ -67,3 +67,10 @@ body.cx .cx-main>.vs-shell{max-width:none;margin-inline:0;padding-block-end:24px
   body.cx .cx-main .vs-shell{max-width:none;margin-inline:0;padding-block-end:24px}
   body.cx .cx-main .vs-banner{height:150px}
 }
+
+/* phone: pin the drawer to the right edge physically — logical insets flip under RTL
+   and left the panel 60px visible, clipping the content behind it */
+@media (max-width:1023px){
+  body.cx .cx-side{left:auto!important;right:0!important;transform:translateX(110%)}
+  body.cx .cx-side.open{transform:none}
+}
