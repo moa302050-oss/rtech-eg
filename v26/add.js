@@ -40,6 +40,7 @@ const unitStates = CAPS.has('unit.approve') ? [['draft','مسودة | Draft'],['
 F.unit.innerHTML=canUnit?(sel('deal','بيع ولا إيجار','Deal',deals)+sel('area','المنطقة','Area',areas)+sel('sector','القطاع','Sector',sectors)+inp('unit_type','نوع الوحدة','Unit type')+inp('size_m2','المساحة م²','Size m²','type="number" min="1" step="0.01" required')+inp('price','السعر (الإيجار بالشهر)','Price (rent is monthly)','type="number" min="1" required')+inp('district','الحي','District','')+follow(unitStates,STAFF)+end('احفظ الوحدة','Save unit','unit'))
   :'<p class="hint">مش من حق دورك يضيف وحدة | Your role cannot add a unit</p>';
 F.client.innerHTML=canClient?(inp('full_name','الاسم','Name','required minlength="2" maxlength="120"')+inp('whatsapp_phone','واتساب','WhatsApp','type="tel" inputmode="tel" required placeholder="01012345678"')+sel('deal','شراء ولا إيجار','Buy or rent',[['sale','شراء | Buy'],['rent','إيجار | Rent']])+sel('area','المنطقة','Area',areas)+inp('budget_max','أقصى ميزانية','Max budget','type="number" min="0"')+sel('source','المصدر','Source',[['whatsapp','واتساب | WhatsApp'],['facebook','فيسبوك | Facebook'],['call','مكالمة | Call'],['referral','ترشيح | Referral']])+lab('الوحدة المطلوبة','Unit asked about',`<select name="property_id"><option value="">من غير | None</option></select>`)+follow([['received','جديد | New'],['contacting','تم التواصل | Contacted']],STAFF)+end('احفظ العميل','Save client','client'))
+  :'<p class="hint">مش من حق دورك يسجّل عميل. الأدمن هو اللي بيسجّل ويوزّع | Only the admin registers and distributes a client</p>';
 
 // the price label follows the deal: sale = asking price, rent = monthly figure.
 // Wired once here so the ?from= prefill and a manual change agree.
@@ -56,7 +57,6 @@ if(F.unit.elements.deal){
   F.unit.elements.deal.addEventListener('change', syncPriceLabel);
   syncPriceLabel();
 }
-  :'<p class="hint">مش من حق دورك يسجّل عميل. الأدمن هو اللي بيسجّل ويوزّع | Only the admin registers and distributes a client</p>';
 
 // a request picked from the review queue comes in as ?from=<tracking code>: the
 // deal and the asking price the owner already declared are filled in for the
