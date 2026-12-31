@@ -13,11 +13,11 @@ const RESULT={'لسه':'لسه | Pending','حضر':'حضر | Attended','مجاش
 const RESULT_OPTS=['لسه','حضر','مجاش','اتأجلت','اتلغت'];
 /* the pill's word, its colour, and the filter it answers to */
 const PILL={
-  'حضر':{t:'تمت',c:'ok'},
-  'لسه':{t:'قادمة',c:'next'},
-  'اتلغت':{t:'ملغاة',c:'cancel'},
-  'مجاش':{t:'مجاش',c:'cancel'},
-  'اتأجلت':{t:'اتأجلت',c:'next'},
+  'حضر':{t:'تمت',e:'Done',c:'ok'},
+  'لسه':{t:'قادمة',e:'Upcoming',c:'next'},
+  'اتلغت':{t:'ملغاة',e:'Cancelled',c:'cancel'},
+  'مجاش':{t:'مجاش',e:'No-show',c:'cancel'},
+  'اتأجلت':{t:'اتأجلت',e:'Postponed',c:'next'},
 };
 const FILTER={'all':null,'next':'لسه','done':'حضر','cancel':'اتلغت'};
 /* the strip's periods: the pipeline ahead of today, in Cairo days */
@@ -98,24 +98,24 @@ function cardHtml(v,i){
   if(canWrite()&&v.result!=='اتلغت') acts.push(`<button class="vs-abtn" type="button" data-cancelview="${esc(v.id)}">إلغاء${G.trash}</button>`);
   return `<article class="vs-card">
     <div class="vs-thumb t${(i%3)+1}" role="img" aria-label="${esc(u?.code||'')}">
-      <span class="vs-fav">مميز${G.star}</span>
+      <span class="vs-fav">مميز<small>Featured</small>${G.star}</span>
     </div>
     <div class="vs-body">
       <h3>${esc(titleOf(u))}</h3>
       <p class="vs-row">${G.pin}<span>${esc(placeOf(u))}</span></p>
       <p class="vs-row wrap">${G.cal}<span>${esc(dayOf(v.scheduled_at))} <span class="t">• ${esc(hourOf(v.scheduled_at))}</span></span></p>
-      <p class="vs-row">${G.user}<span>مع العميل: ${esc(clientName)}</span></p>
+      <p class="vs-row">${G.user}<span>مع العميل · Client: ${esc(clientName)}</span></p>
     </div>
     <div class="vs-side">
-      <span class="vs-pill ${pill.c}"><i class="vs-dot" aria-hidden="true"></i>${esc(pill.t)}</span>
+      <span class="vs-pill ${pill.c}"><i class="vs-dot" aria-hidden="true"></i><span>${esc(pill.t)}<small>${esc(pill.e||'')}</small></span></span>
       <div class="vs-btns">${acts.join('')}</div>
     </div>
     ${open?`<div class="vs-more">
-      <div class="kv"><span class="k">المرافق</span><span class="v">${esc(v.companion||'—')}</span></div>
-      <div class="kv"><span class="k">النتيجة</span><span class="v">${esc(RESULT[v.result]||v.result||'—')}</span></div>
-      <div class="kv"><span class="k">كود الوحدة</span><span class="v ltr">${esc(u?.code||'—')}</span></div>
-      <div class="kv"><span class="k">كود العميل</span><span class="v ltr">${ROLE==='unit_owner'?'—':esc(c?.reference_code||'—')}</span></div>
-      <div class="kv"><span class="k">اتحددت في</span><span class="v ltr">${when(v.created_at)}</span></div>
+      <div class="kv"><span class="k">المرافق <small>Companion</small></span><span class="v">${esc(v.companion||'—')}</span></div>
+      <div class="kv"><span class="k">النتيجة <small>Result</small></span><span class="v">${esc(RESULT[v.result]||v.result||'—')}</span></div>
+      <div class="kv"><span class="k">كود الوحدة <small>Unit code</small></span><span class="v ltr">${esc(u?.code||'—')}</span></div>
+      <div class="kv"><span class="k">كود العميل <small>Client code</small></span><span class="v ltr">${ROLE==='unit_owner'?'—':esc(c?.reference_code||'—')}</span></div>
+      <div class="kv"><span class="k">اتحددت في <small>Scheduled</small></span><span class="v ltr">${when(v.created_at)}</span></div>
     </div>`:''}
   </article>`;
 }
@@ -154,7 +154,7 @@ function stripHtml(){
   const tiles=[['today','النهاردة','TODAY'],['week','الأسبوع','WEEK'],['month','الشهر','MONTH']];
   return `<section class="vs-strip" aria-label="ملخص المعاينات | Viewings at a glance">
     <label class="vs-period"><span class="vs-sr">الفترة | Period</span><select id="period">
-      ${[['today','اليوم'],['week','الأسبوع'],['month','الشهر']].map(([k,t])=>`<option value="${k}"${PERIOD_ON===k?' selected':''}>${t}</option>`).join('')}
+      ${[['today','اليوم · Today'],['week','الأسبوع · Week'],['month','الشهر · Month']].map(([k,t])=>`<option value="${k}"${PERIOD_ON===k?' selected':''}>${t}</option>`).join('')}
     </select></label>
     ${tiles.map(([k,t,en])=>`<div class="vs-stat${PERIOD_ON===k?' on':''}"><b>${countPeriod(k)}</b><span>${t}<small>${en}</small></span></div>`).join('')}
   </section>`;
