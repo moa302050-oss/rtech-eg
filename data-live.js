@@ -233,7 +233,7 @@
     var s = document.createElement('script');
     // versioned like the rest of the site: a cached copy of app.js from
     // before a deploy must never render the page
-    s.src = 'app.js?v=31';
+    s.src = 'app.js?v=32';
     s.async = false;
     document.body.appendChild(s);
   }

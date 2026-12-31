@@ -368,8 +368,8 @@
       + (img(u, 0) ? '<img id="galImg" src="' + img(u, 0) + '" width="1000" height="750" alt="' + typeName(u) + ' ' + u.size + m2() + (L.en() ? ' in ' : ' في ') + areaAr(u.area) + '">' : '')
       + '<div class="badges"></div>'
       + (imgs.length ? '<div class="count" id="galCount">1/' + imgs.length + '</div>' : '')
-      + (imgs.length > 1 ? '<button class="nav prev" type="button" aria-label="السابق" data-gal="-1">' + I.chevL + '</button>'
-        + '<button class="nav next" type="button" aria-label="التالي" data-gal="1">' + I.chev + '</button>' : '')
+      + (imgs.length > 1 ? '<button class="nav prev" type="button" aria-label="السابق" data-gal="-1">' + I.chev + '</button>'
+        + '<button class="nav next" type="button" aria-label="التالي" data-gal="1">' + I.chevL + '</button>' : '')
       + '</div>'
       + '<div class="stickycol"><div class="pad">'
       + '<div class="price" style="font-size:23px;margin-block-start:6px">' + priceTxt(u) + '</div>'
