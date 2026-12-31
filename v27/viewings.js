@@ -84,16 +84,16 @@ function placeOf(u){
   return [u.district,u.compound].filter(Boolean).join(' - ')||u.area||u.code;
 }
 
-function cardHtml(v){
+function cardHtml(v,i){
   const u=unitOf(v.property_id), c=clientOf(v.search_request_id);
   const clientName=ROLE==='unit_owner'?'مخفي | Hidden':(c?c.full_name:'—');
   const pill=PILL[v.result]||{t:v.result||'—',c:'cancel'};
   const open=OPEN.has(v.id);
-  const acts=[`<button class="vs-abtn" type="button" data-open="${esc(v.id)}" aria-expanded="${open}">${open?'إخفاء التفاصيل':'عرض التفاصيل'}${G.eye}</button>`];
+  const acts=[`<button class="vs-abtn" type="button" data-open="${esc(v.id)}" aria-expanded="${open}">${open?'إخفاء':'عرض التفاصيل'}${G.eye}</button>`];
   if(canWrite()&&v.result!=='اتلغت') acts.push(`<button class="vs-abtn" type="button" data-cancelview="${esc(v.id)}">إلغاء${G.trash}</button>`);
   return `<article class="vs-card">
-    <div class="vs-thumb">
-      <span class="vs-code">${esc(u?.code||'—')}</span>
+    <div class="vs-thumb t${(i%3)+1}" role="img" aria-label="${esc(u?.code||'')}">
+      <span class="vs-fav">مميز${G.star}</span>
     </div>
     <div class="vs-body">
       <h3>${esc(titleOf(u))}</h3>
@@ -125,7 +125,7 @@ function listView(){
     note:'أي معاينة تتحدد هتظهر هنا باليوم والساعة والعميل.',
     noteEn:'A viewing you schedule shows here with its day, time and client.',
   });
-  return `<div class="vs-list">${rows.map(cardHtml).join('')}</div>`;
+  return `<div class="vs-list">${rows.map((v,i)=>cardHtml(v,i)).join('')}</div>`;
 }
 
 function formHtml(){
