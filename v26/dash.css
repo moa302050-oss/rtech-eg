@@ -173,3 +173,14 @@
   .db-kpis{grid-template-columns:1fr 1fr}
   .db-cards{grid-template-columns:1fr 1fr}
 }
+
+/* tables become stacked cards on a phone: the blueprint asks for cards, not wide tables */
+@media (max-width:1023px){
+  .db-table,.db-table tbody,.db-table tr,.db-table td{display:block;width:100%}
+  .db-table thead{display:none}
+  .db-table tr{border:1px solid var(--line-soft);border-radius:12px;padding:9px 10px;margin-bottom:8px;background:rgba(0,14,35,.45)}
+  .db-table td{border:0;padding:3px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .db-table td::before{content:attr(data-l);font-size:9.5px;color:var(--mut-2);letter-spacing:.04em;white-space:nowrap}
+  .db-table td:not([data-l])::before{content:""}
+  .db-status{padding-bottom:150px}
+}
