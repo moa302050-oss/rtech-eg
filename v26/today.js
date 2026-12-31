@@ -38,6 +38,11 @@ async function load(){
     if(error) throw error;
     o[t]=data;
   }
+  const ownerIds=[...new Set((o.properties||[]).map(u=>u.owner_id).filter(Boolean))];
+  if(ownerIds.length){
+    const { data:pp } = await sb.from('profiles').select('id, full_name').in('id', ownerIds);
+    o._owners=Object.fromEntries((pp||[]).map(p=>[p.id,p.full_name]));
+  }
   o._name = prof?.full_name || SESSION.user.email;
   return { data:o, live:true };
 }
@@ -48,12 +53,23 @@ const unit=u=>row('#unit/'+u.code,u.code+' · '+(u.unit_type||''),L[u.status]||u
 const client=c=>row('#client/'+c.reference_code,c.full_name,c.status==='viewing'?when(c.next_step_due):(L[c.status]||c.status));
 const sec=(ar,en,a)=>`<section class="sec"><div class="sec-head"><h2>${ar}<span class="count">${a.length}</span><small>${en}</small></h2></div>${a.length?`<div class="list">${a.join('')}</div>`:emptyLine('مفيش حاجة','Nothing here')}</section>`;
 
+// the late view flags a unit with no responsible_id as 'no responsible'. A unit
+// that already has an owner must never read as unassigned, so name the owner.
+const lateWhy=r=>{
+  if(r.kind==='unit'&&r.why==='no responsible'){
+    const u=(D.properties||[]).find(x=>x.code===r.code);
+    const nm=u&&u.owner_id&&D._owners?D._owners[u.owner_id]:null;
+    if(nm) return 'المالك: '+nm;
+  }
+  return L[r.why]||r.why;
+};
+
 function show(){
   const [kind,code]=location.hash.slice(1).split('/');
   document.querySelector('main').classList.toggle('is-detail',!!code);
   document.getElementById('who').textContent=window.__live&&D._name?`${D._name}${ROLE?' · '+(L[ROLE]||ROLE):''}`:'';
   if(!code){
-    const late=D.v_late.map(r=>row(`#${r.kind}/${r.code}`,r.code,L[r.why]||r.why));
+    const late=D.v_late.map(r=>row(`#${r.kind}/${r.code}`,r.code,lateWhy(r)));
     const review=D.properties.filter(u=>u.status==='review').map(unit);
     const noReply=D.v_clients.filter(c=>c.status==='received').map(client);
     const today=D.v_clients.filter(c=>c.status==='viewing'&&c.next_step_due&&day(c.next_step_due)===day(Date.now())).map(client);
