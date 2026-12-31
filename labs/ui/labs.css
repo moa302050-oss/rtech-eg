@@ -1,0 +1,306 @@
+/* R-TECH — /labs/ui/ · library lab.
+   One page, its own stylesheet. Nothing here is loaded by any other page. */
+
+:root{
+  --lab-page:#001739;
+  --lab-panel:#021C3F;
+  --lab-card-a:#042A5B;
+  --lab-card-b:#000E23;
+  --lab-gold:#FAC345;
+  --lab-ink:#EAF2FF;
+  --lab-mut:#A6B7CB;
+  --lab-line:rgba(250,195,69,.16);
+  --lab-line-soft:rgba(166,183,203,.14);
+  --lab-r:20px;
+  --lab-pad:16px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body.lab-page{
+  margin:0;
+  background:var(--lab-page);
+  color:var(--lab-ink);
+  font-family:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.6;
+  padding-bottom:40px;
+  overflow-x:hidden;
+}
+
+/* ---------- header ---------- */
+.lab-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px var(--lab-pad) 8px;
+}
+.lab-back{
+  width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;
+  border:1px solid var(--lab-line-soft);border-radius:14px;color:var(--lab-ink);
+  background:rgba(2,28,63,.6);text-decoration:none;
+}
+.lab-back svg{width:18px;height:18px;transform:scaleX(-1)}
+.lab-brand{display:flex;align-items:center;gap:9px;text-align:right}
+.lab-brand img{display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.lab-brand b{display:block;font-size:15px;letter-spacing:.06em}
+.lab-brand small{display:block;font-size:8.5px;letter-spacing:.16em;color:var(--lab-mut)}
+
+/* ---------- intro ---------- */
+.lab-intro{padding:6px var(--lab-pad) 0}
+.lab-intro h1{
+  margin:0 0 8px;font-size:26px;line-height:1.25;font-weight:700;
+}
+.lab-intro h1 small{
+  display:block;font-size:10px;font-weight:500;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--lab-gold);margin-top:4px;
+}
+.lab-intro p{margin:0 0 10px;color:var(--lab-mut);font-size:13.5px;line-height:1.75}
+.lab-intro .lab-warn{
+  font-size:12px;color:#F4D89B;background:rgba(250,195,69,.08);
+  border:1px solid var(--lab-line);border-radius:14px;padding:9px 12px;
+}
+.lab-warn b{color:var(--lab-gold)}
+
+/* ---------- index ---------- */
+.lab-index{
+  display:flex;gap:7px;overflow-x:auto;padding:12px var(--lab-pad) 4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.lab-index::-webkit-scrollbar{display:none}
+.lab-index a{
+  flex:0 0 auto;padding:7px 12px;border-radius:999px;font-size:11.5px;font-weight:600;
+  color:var(--lab-ink);text-decoration:none;letter-spacing:.02em;
+  border:1px solid var(--lab-line-soft);background:rgba(2,28,63,.75);
+}
+
+/* ---------- section shell ---------- */
+.lab-main{padding:10px var(--lab-pad) 0;display:grid;gap:14px}
+.lab{
+  background:linear-gradient(160deg,var(--lab-card-a),var(--lab-card-b));
+  border:1px solid var(--lab-line-soft);border-radius:var(--lab-r);
+  padding:14px;scroll-margin-top:12px;
+  box-shadow:0 20px 40px -30px rgba(0,0,0,.9);
+}
+.lab-head{display:flex;gap:11px;align-items:flex-start;margin-bottom:12px}
+.lab-num{
+  flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  font-size:11.5px;font-weight:700;color:#08172E;background:var(--lab-gold);
+  letter-spacing:.02em;
+}
+.lab-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:.01em}
+.lab-head p{margin:2px 0 0;font-size:12.5px;line-height:1.7;color:var(--lab-mut)}
+.lab-demo{
+  border-radius:16px;background:rgba(0,14,35,.55);
+  border:1px solid rgba(166,183,203,.09);padding:14px;
+  min-height:88px;
+}
+.lab-demo[data-state="error"]{min-height:0}
+.lab-demo[data-state="error"]::before{
+  content:"المكتبة ما اتحملتش · Library failed to load";
+  display:block;font-size:12px;color:#FFB4A8;
+}
+.lab-src{
+  margin:9px 0 0;font-size:10.5px;letter-spacing:.02em;color:#6E86A3;
+  font-family:'IBM Plex Sans Arabic',ui-monospace,monospace;text-align:left;
+  overflow-wrap:anywhere;
+}
+
+/* ---------- shared demo atoms ---------- */
+.lab-card{
+  border-radius:16px;border:1px solid var(--lab-line);
+  background:linear-gradient(165deg,rgba(4,42,91,.95),rgba(0,14,35,.95));
+  padding:13px;cursor:pointer;will-change:transform;
+}
+.lab-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.lab-code{
+  font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--lab-gold);
+  font-family:'IBM Plex Sans Arabic',monospace;
+}
+.lab-chip{
+  font-size:10.5px;padding:3px 9px;border-radius:999px;color:#B9F5CD;
+  background:rgba(0,132,43,.22);border:1px solid rgba(0,132,43,.45);
+}
+.lab-card-title{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.lab-bars{
+  display:flex;align-items:flex-end;gap:6px;height:56px;
+}
+.lab-bars i{
+  flex:1 1 0;display:block;border-radius:5px 5px 2px 2px;
+  background:linear-gradient(180deg,var(--lab-gold),rgba(250,195,69,.28));
+  transform-origin:bottom center;transform:scaleY(.15);opacity:.25;
+}
+.lab-btn{
+  margin-top:12px;width:100%;min-height:44px;border-radius:14px;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--lab-ink);
+  background:rgba(2,28,63,.9);border:1px solid var(--lab-line);
+  -webkit-tap-highlight-color:transparent;
+}
+.lab-btn:active{transform:scale(.99)}
+.lab-cap{
+  display:block;font-size:11px;letter-spacing:.06em;color:var(--lab-mut);margin-bottom:4px;
+}
+.lab-big{
+  display:block;font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+.lab-cur{font-size:14px;color:var(--lab-mut);font-weight:500}
+.lab-hint{display:block;margin-top:10px;font-size:11.5px;color:var(--lab-mut)}
+.lab-hint b{color:var(--lab-gold);font-weight:600}
+
+/* ---------- 2 · number flow ---------- */
+.lab-nf .lab-big{color:var(--lab-gold)}
+
+/* ---------- 3 · bezier ---------- */
+.lab-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.lab-chip-btn{
+  font-family:inherit;font-size:11.5px;padding:7px 11px;border-radius:999px;cursor:pointer;
+  color:var(--lab-mut);background:rgba(2,28,63,.8);border:1px solid var(--lab-line-soft);
+}
+.lab-chip-btn.is-on{color:#08172E;background:var(--lab-gold);border-color:var(--lab-gold);font-weight:700}
+.lab-track{
+  position:relative;height:8px;border-radius:999px;margin:6px 0 14px;
+  background:rgba(166,183,203,.16);
+}
+.lab-dot{
+  position:absolute;top:50%;left:0;width:22px;height:22px;margin-top:-11px;border-radius:50%;
+  background:var(--lab-gold);box-shadow:0 0 0 4px rgba(250,195,69,.16);
+  will-change:transform;
+}
+.lab-bez-foot{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center}
+.lab-curve{width:56px;height:56px;border:1px solid var(--lab-line-soft);border-radius:12px;background:rgba(0,14,35,.6)}
+.lab-eq{
+  font-size:10.5px;color:var(--lab-mut);letter-spacing:.01em;overflow-wrap:anywhere;
+  font-family:'IBM Plex Sans Arabic',ui-monospace,monospace;
+}
+.lab-bez .lab-btn{grid-column:1 / -1}
+
+/* ---------- 4 · magic ui ---------- */
+.lab-stat{
+  border-radius:16px;border:1px solid var(--lab-line);padding:14px;
+  background:linear-gradient(160deg,rgba(4,42,91,.9),rgba(0,14,35,.9));
+}
+.lab-stat .lab-big{color:var(--lab-gold)}
+
+/* ---------- 5 · react bits ---------- */
+.lab-spot-wrap{padding:2px}
+.lab-spot{display:block}
+.lab-spot .lab-card-title{margin-bottom:4px}
+
+/* ---------- 6 · animate ui ---------- */
+.lab-ripple-wrap{display:grid;gap:10px;justify-items:stretch}
+.lab-gold-btn{
+  position:relative;overflow:hidden;isolation:isolate;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:50px;border:0;border-radius:16px;cursor:pointer;
+  font-family:inherit;font-size:14px;font-weight:700;color:#08172E;
+  background:linear-gradient(180deg,#FFD873,var(--lab-gold));
+  box-shadow:0 12px 24px -14px rgba(250,195,69,.8);
+  -webkit-tap-highlight-color:transparent;
+}
+.lab-gold-btn-label{position:relative;z-index:2;pointer-events:none}
+
+/* ---------- 7 · liquid glass ---------- */
+.lab-glass{position:relative;border-radius:20px;overflow:hidden;min-height:150px;display:flex;align-items:center;justify-content:center;padding:26px 6px}
+.lab-glass-frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0}
+.lab-glass > .bg-black,.lab-glass > span:empty{display:none}
+.lab-glass .glass{overflow:visible}
+.lab-glass .glass__warp{inset-inline:0}
+.lab-glass-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 90% at 18% 12%,rgba(250,195,69,.55),transparent 58%),
+    radial-gradient(90% 80% at 88% 82%,rgba(0,65,173,.85),transparent 62%),
+    linear-gradient(140deg,#042A5B,#000E23 70%);
+}
+.lab-glass-bg::after{
+  content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);
+  background-size:14px 14px;opacity:.5;
+}
+.lab-glass-nav{
+  position:relative;display:flex;justify-content:center;gap:4px;
+  font-size:10px;font-weight:600;color:#EAF2FF;text-align:center;
+}
+.lab-glass-nav span{padding:5px 7px;border-radius:9px;white-space:nowrap}
+.lab-glass-nav .is-on{color:#08172E;background:var(--lab-gold)}
+
+/* ---------- 8 · dnd kit ---------- */
+.lab-sort-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lab-sort-row{
+  display:flex;align-items:center;gap:10px;min-height:48px;
+  padding:8px 12px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(4,42,91,.9),rgba(0,14,35,.9));
+  border:1px solid var(--lab-line-soft);
+  touch-action:none;
+}
+.lab-sort-row.is-drag{border-color:var(--lab-gold);box-shadow:0 14px 28px -18px rgba(0,0,0,.95);z-index:2;position:relative}
+.lab-drag{
+  flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;cursor:grab;
+  border-radius:9px;color:var(--lab-gold);background:rgba(250,195,69,.12);
+  font-size:15px;line-height:1;
+}
+.lab-sort-row .lab-code{flex:0 0 auto}
+.lab-deal{font-size:12px;color:var(--lab-mut);margin-inline-start:auto}
+
+/* ---------- 9 · affect ui ---------- */
+.lab-aff{display:grid;gap:6px;justify-items:stretch}
+
+/* ---------- footer ---------- */
+.lab-foot{padding:20px var(--lab-pad) 0;color:#6E86A3;font-size:11.5px;line-height:1.8}
+.lab-foot p{margin:0 0 6px}
+
+@media (prefers-reduced-motion:reduce){
+  .lab-dot,.lab-bars i{transition:none !important}
+}
+
+/* ---- vendored: React Bits SpotlightCard.css (DavidHDev/react-bits) ---- */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2rem;
+  border-radius: 1.5rem;
+  background-color: var(--spotlight-card-surface);
+  box-shadow: var(--spotlight-card-shadow);
+}
+
+.spotlight-card__light,
+.spotlight-card__grain,
+.spotlight-card__border,
+.spotlight-card__edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.spotlight-card__light,
+.spotlight-card__grain {
+  z-index: -1;
+  opacity: 0;
+}
+
+.spotlight-card__grain {
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+}
+
+.spotlight-card__border,
+.spotlight-card__edge {
+  z-index: 1;
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.spotlight-card__border {
+  background: var(--spotlight-card-border);
+}
+
+.spotlight-card__edge {
+  opacity: 0;
+}
