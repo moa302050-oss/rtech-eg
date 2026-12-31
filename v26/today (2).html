@@ -1,0 +1,163 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<!-- security:start — generated, see docs/SECURITY-CHECKLIST.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://zatusueldzfqyhtvhazp.supabase.co https://server.arcgisonline.com; connect-src 'self' https://zatusueldzfqyhtvhazp.supabase.co wss://zatusueldzfqyhtvhazp.supabase.co; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- security:end -->
+<script defer src="../security.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#001739"><title>ريتيك · النهاردة | Today</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../console/console.css">
+<link rel="stylesheet" href="../console/viewings-assets.css">
+<link rel="stylesheet" href="../console/viewings.css">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="dash.css">
+</head><body class="vs db">
+<div class="cx-shell">
+
+  <div id="cxShell"></div>
+
+  <div class="cx-main">
+    <header class="db-top">
+      <button class="db-icon-btn db-burger" type="button" id="burger" data-cx-burger aria-label="القائمة | Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <a class="db-icon-btn" href="../notifications.html" aria-label="التنبيهات | Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2a5 5 0 0 0-5 5v3.2L5.4 16h13.2L17 12.4V9.2a5 5 0 0 0-5-5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/></svg><span class="dot" id="belldot" hidden></span></a>
+      <span class="grow"></span>
+      <span class="db-date" id="today"></span>
+      <span class="db-chip info" title="اللغة | Language">العربية · AR</span>
+      <a class="db-user" href="../profile.html">
+        <span class="av" id="avatar">R</span>
+        <span><b id="uname">—</b><small id="who">—</small></span>
+      </a>
+    </header>
+
+    <div class="db-wrap" id="out">
+      <section class="db-grid db-kpis" id="kpis" aria-label="المؤشرات | KPIs"></section>
+
+      <section class="db-card db-defs-card" id="kpiDefs" aria-label="تعريف الأرقام | What each number counts"></section>
+
+      <div class="db-grid db-row-a">
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>الأداء<small>Performance</small></h2>
+            <span class="grow"></span>
+            <div class="db-legend" id="chartlegend"></div>
+          </div>
+          <div class="db-chart" id="chart"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head"><h2>توزيع الوحدات حسب النوع<small>Units by type</small></h2></div>
+          <div id="donut"></div>
+        </section>
+      </div>
+
+      <div class="db-grid db-row-b">
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>الوحدات على الخريطة<small>Units on the map</small></h2>
+            <span class="grow"></span>
+            <a class="db-link" href="../map.html">عرض الخريطة · Open map</a>
+          </div>
+          <div id="map"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>أحدث الوحدات<small>Latest units</small></h2>
+            <span class="grow"></span>
+            <a class="db-link" href="../listings.html">عرض الكل · See all</a>
+          </div>
+          <div id="props"></div>
+        </section>
+      </div>
+
+      <section class="db-card" id="review"></section>
+
+      <div class="db-grid db-row-c">
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>طلبات المالكين الأخيرة<small>Latest owner requests</small></h2>
+            <span class="grow"></span>
+            <a class="db-link" href="../v27/review.html">عرض الكل · See all</a>
+          </div>
+          <div id="reqs"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head"><h2>سجل النشاط<small>Activity</small></h2></div>
+          <div id="act"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head"><h2>أرقام سريعة<small>Quick stats</small></h2></div>
+          <div id="qs"></div>
+        </section>
+      </div>
+
+      <section class="db-card" id="needs"></section>
+    </div>
+
+    <div class="db-status" id="status"></div>
+  </div>
+</div>
+<div class="db-scrim" id="scrim"></div>
+
+  <div class="vs-dock">
+    <nav class="vs-tabbar" aria-label="التنقل | Navigation">
+      <a class="vs-tab" href="../v26/today.html" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/></svg>
+        <span>الرئيسية<small>Home</small></span>
+      </a>
+      <a class="vs-tab" href="../map.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.8v13.4L9 18l6 2.4 5.5-2.3V4.6L15 7z"/><path d="M9 4.5V18M15 7v13.4"/></svg>
+        <span>خريطة<small>Map</small></span>
+      </a>
+      <a class="vs-tab" href="../saved.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.2-4.6-7.2-9.4A4 4 0 0 1 12 7.6 4 4 0 0 1 19.2 10.6C19.2 15.4 12 20 12 20Z"/></svg>
+        <span>المحفوظات<small>Saved</small></span>
+      </a>
+      <button class="vs-mic" type="button" id="mic">
+        <span class="bubble">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 18v3"/></svg>
+        </span>
+        <span>بحث صوتي<small>Voice Search</small></span>
+      </button>
+      <a class="vs-tab" href="../notifications.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a5 5 0 0 0-5 5v3.2L5.4 16h13.2L17 12.4V9.2a5 5 0 0 0-5-5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/></svg>
+        <span>التنبيهات<small>Notifications</small></span>
+      </a>
+      <a class="vs-tab" href="../profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.4 3.6-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>
+        <span>حسابي<small>My Account</small></span>
+      </a>
+    </nav>
+
+    <div class="vs-quick" aria-label="إجراءات سريعة | Quick actions">
+      <a class="vs-q" href="../v26/today.html" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/></svg>
+        <span>الرئيسية<small>Home</small></span>
+      </a>
+      <a class="vs-q" href="../map.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.8v13.4L9 18l6 2.4 5.5-2.3V4.6L15 7z"/><path d="M9 4.5V18M15 7v13.4"/></svg>
+        <span>خريطة<small>Map</small></span>
+      </a>
+      <button class="vs-q" type="button" data-mic>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 18v3"/></svg>
+        <span>بحث صوتي<small>Voice</small></span>
+      </button>
+      <a class="vs-q" href="../saved.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.2-4.6-7.2-9.4A4 4 0 0 1 12 7.6 4 4 0 0 1 19.2 10.6C19.2 15.4 12 20 12 20Z"/></svg>
+        <span>المحفوظات<small>Saved</small></span>
+      </a>
+      <a class="vs-q" href="../notifications.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a5 5 0 0 0-5 5v3.2L5.4 16h13.2L17 12.4V9.2a5 5 0 0 0-5-5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/></svg>
+        <span>التنبيهات<small>Notifications</small></span>
+      </a>
+      <a class="vs-q" href="../profile.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.4 3.6-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>
+        <span>حسابي<small>My Account</small></span>
+      </a>
+    </div>
+  </div>
+
+</div>
+<script src="shell.js"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script type="module" src="today.js"></script></body></html>
