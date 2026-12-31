@@ -122,56 +122,66 @@ const ICON = {
 
 function kpis() {
   const S = D.S, dash = '—';
-  const card = (icon, n, ar, en, sub, link) => ({ icon, n, ar, en, sub, link });
+  const card = (icon, n, ar, en, sub, link, def) => ({ icon, n, ar, en, sub, link, def });
   const cards = [
-    card(ICON.units, num(S.total ?? 0), 'إجمالي العقارات', 'Total properties', 'كل الحالات · every status'),
+    card(ICON.units, num(S.total ?? 0), 'إجمالي العقارات', 'Total properties', 'كل الحالات · every status', null,
+      'كل صف في جدول properties، أي حالة · every row in properties, whatever its status'),
     card(ICON.review, num(S.reviewQ ?? 0), 'بانتظار الاعتماد', 'Review queue',
-      (S.reviewQ ? 'محتاج قرار · needs a call' : 'مفيش حاجة · clear'), '../v27/review.html'),
-    card(ICON.clients, num(S.leads ?? 0), 'طلبات العملاء', 'Leads', 'طلبات التواصل · contact requests', '../v27/clients.html'),
-    card(ICON.inbox, num(S.ownerReq ?? 0), 'طلبات الملاك', 'Owner requests', 'طلبات الإضافة · listing requests', '../owner.html'),
-    card(ICON.viewings, num(S.viewings ?? 0), 'المعاينات', 'Viewings', 'كل المعاينات · all viewings', '../v27/viewings.html'),
+      (S.reviewQ ? 'محتاج قرار · needs a call' : 'مفيش حاجة · clear'), '../v27/review.html',
+      'الحالة مسودة أو قيد المراجعة · status in (draft, review)'),
+    card(ICON.clients, num(S.leads ?? 0), 'طلبات العملاء', 'Leads', 'طلبات التواصل · contact requests', '../v27/clients.html',
+      'كل صف في search_requests، من أي مصدر · every row in search_requests'),
+    card(ICON.inbox, num(S.ownerReq ?? 0), 'طلبات الملاك', 'Owner requests', 'طلبات الإضافة · listing requests', '../owner.html',
+      'كل صف في owner_requests · every row in owner_requests'),
+    card(ICON.viewings, num(S.viewings ?? 0), 'المعاينات', 'Viewings', 'كل المعاينات · all viewings', '../v27/viewings.html',
+      'كل صف في viewings، مجدولة أو تمت · every row in viewings, scheduled or done'),
     card(ICON.deal, S.deals == null ? dash : num(S.deals), 'الصفقات', 'Transactions',
-      S.deals == null ? 'مفيش جدول صفقات · no deals table yet' : 'صفوف جدول الصفقات · deals table')
+      S.deals == null ? 'مفيش جدول صفقات · no deals table yet' : 'صفوف جدول الصفقات · deals table', null,
+      'محسوبة من جدول الصفقات — الجدول مش موجود في قاعدة البيانات، فمفيش رقم · counted from a deals table, which does not exist yet, so there is no number')
   ];
-  document.getElementById('kpis').innerHTML = cards.map(k => {
+  document.getElementById('kpis').innerHTML = cards.map((k, i) => {
     const body = `<span class="ico" aria-hidden="true">${k.icon}</span>
       <div><b>${k.n}</b><span class="lbl">${k.ar}<small>${k.en}</small></span>
-      <span class="db-delta flat">${k.sub}</span></div>`;
+      <span class="db-delta flat">${k.sub}</span></div>
+      <button class="db-kpi-q" type="button" aria-expanded="false" aria-controls="kdef${i}"
+        aria-label="تعريف الرقم | what this number counts">؟</button>
+      <span class="db-kpi-def" id="kdef${i}" hidden>${k.def}</span>`;
     return k.link
       ? `<a class="db-card db-kpi" href="${k.link}">${body}</a>`
       : `<article class="db-card db-kpi">${body}</article>`;
   }).join('');
+  document.querySelectorAll('#kpis .db-kpi-q').forEach(btn => {
+    btn.addEventListener('click', ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const card = btn.closest('.db-kpi');
+      const def = card.querySelector('.db-kpi-def');
+      const open = def.hidden;
+      document.querySelectorAll('#kpis .db-kpi-def').forEach(d => { d.hidden = true; });
+      document.querySelectorAll('#kpis .db-kpi-q').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      def.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
   definitions();
 }
 
-/* what each headline number actually counts, on the screen, not in a footnote */
+/* the full list stays on the page, but behind one quiet line */
 function definitions() {
   const el = document.getElementById('kpiDefs');
   if (!el) return;
-  const S = D.S;
-  const defs = [
-    ['إجمالي العقارات · Total properties',
-      'كل صف في جدول properties، أي حالة · every row in properties, whatever its status',
-      num(S.total ?? 0)],
-    ['بانتظار الاعتماد · Review queue',
-      'الحالة مسودة أو قيد المراجعة · status in (draft, review)',
-      num(S.reviewQ ?? 0)],
-    ['طلبات العملاء · Leads',
-      'كل صف في search_requests، من أي مصدر · every row in search_requests',
-      num(S.leads ?? 0)],
-    ['طلبات الملاك · Owner requests',
-      'كل صف في owner_requests · every row in owner_requests',
-      num(S.ownerReq ?? 0)],
-    ['المعاينات · Viewings',
-      'كل صف في viewings، مجدولة أو تمت · every row in viewings, scheduled or done',
-      num(S.viewings ?? 0)],
-    ['الصفقات · Transactions',
-      'محسوبة من جدول الصفقات — الجدول مش موجود في قاعدة البيانات لحد الآن، فمفيش رقم. الرقم يظهر أول ما الجدول يتعمل · counted from a deals table, which does not exist yet, so no number is shown',
-      '—']
+  const rows = [
+    ['إجمالي العقارات · Total properties', 'كل صف في جدول properties، أي حالة · every row in properties, whatever its status'],
+    ['بانتظار الاعتماد · Review queue', 'الحالة مسودة أو قيد المراجعة · status in (draft, review)'],
+    ['طلبات العملاء · Leads', 'كل صف في search_requests، من أي مصدر · every row in search_requests'],
+    ['طلبات الملاك · Owner requests', 'كل صف في owner_requests · every row in owner_requests'],
+    ['المعاينات · Viewings', 'كل صف في viewings، مجدولة أو تمت · every row in viewings, scheduled or done'],
+    ['الصفقات · Transactions', 'من جدول الصفقات — مش موجود في قاعدة البيانات لحد الآن · from a deals table that does not exist yet']
   ];
-  el.innerHTML = `<div class="db-card-head"><h2>تعريف الأرقام<small>What each number counts</small></h2></div>
-    <ul class="db-defs">${defs.map(([t, d, v]) => `<li><b>${t}</b><span>${d}</span><em>${v}</em></li>`).join('')}</ul>
-    ${CAPPED ? `<p class="db-defs-note">التوزيعات تحت محسوبة على آخر ${num(CAP)} وحدة · breakdowns below cover the latest ${num(CAP)} units only</p>` : ''}`;
+  el.innerHTML = `<details class="db-defs-box">
+      <summary>كل رقم بيتحسب إزاي · how each number is counted</summary>
+      <ul class="db-defs">${rows.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
+    </details>
+    ${CAPPED ? `<p class="db-defs-note">التوزيعات تحت محسوبة على آخر ${num(CAP)} وحدة · the breakdowns below cover the latest ${num(CAP)} units only</p>` : ''}`;
 }
 
 /* ---------------- review queue ---------------- */
@@ -296,7 +306,7 @@ const unitRow = u => `<a class="db-map-unit" href="${unitHref(u)}">
 
 function mapNote(placed, unplaced) {
   return `<span class="db-map-note">${num(placed)} وحدة على الخريطة · units${unplaced ? ' · ' + num(unplaced) + ' بدون منطقة · no district' : ''}</span>
-    <span class="db-map-key">المواقع تقريبية حسب المنطقة · approximate by district</span>`;
+    <span class="db-map-key">الموقع تقريبي حسب المنطقة لحماية خصوصية المالك · approximate by district to protect the owner's privacy</span>`;
 }
 
 function mapGroups() {
