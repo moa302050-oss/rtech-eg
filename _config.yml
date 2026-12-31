@@ -1,0 +1,50 @@
+# GitHub Pages publishes this repository with Jekyll (there is no .nojekyll),
+# so this file is the only lever that decides what does *not* get served:
+# a path listed under `exclude` is left out of the built site and answers 404.
+#
+# The old design versions (v2 … v24) are history. They stay in git — nothing is
+# deleted, and deleting a line here publishes that version again — but they are
+# not the product, they were reachable on the live site, and no current page
+# links to them (checked 31 Dec 2026). The complete fix is the move to
+# Cloudflare Pages from one folder with the product only (docs/SECURITY-CHECKLIST.md
+# أ15/ب3), which is the owner's call; this is the reversible half that needs
+# nobody and breaks nothing.
+#
+# The Jekyll defaults are repeated on purpose: setting `exclude` replaces the
+# default list instead of adding to it, and `node_modules/` and `vendor/` must
+# stay unpublished exactly as they are today.
+
+exclude:
+  - .sass-cache
+  - .jekyll-cache
+  - gemfiles
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  # old design versions — kept in git, not published
+  - v2
+  - v4
+  - v5
+  - v6
+  - v7
+  - v8
+  - v9
+  - v10
+  - v11
+  - v12
+  - v13
+  - v14
+  - v15
+  - v16
+  - v17
+  - v18
+  - v19
+  - v20
+  - v21
+  - v22
+  - v23
+  - v24
