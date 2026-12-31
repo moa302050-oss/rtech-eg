@@ -169,7 +169,7 @@ const VIEWS = {
   try {
     const res = await view.load();
     document.getElementById('cxBody').innerHTML = res.html;
-    document.getElementById('cxCount').innerHTML = res.count == null ? '' : `<span style="font-size:12px;color:#A6B7CB">${num(res.count)}</span>`;
+    document.getElementById('cxCount').innerHTML = res.count == null ? '' : `<b>${num(res.count)}</b><small>إجمالي · total</small>`;
     if (res.note) {
       const note = document.getElementById('cxNote');
       note.innerHTML = res.note;
