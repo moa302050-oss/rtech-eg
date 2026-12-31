@@ -35,6 +35,13 @@ const STATUS = {
   published: ['منشورة · Published', 'ok'], reserved: ['محجوزة · Reserved', 'info'], sold_rented: ['اتباعت · Sold', 'ok'],
   paused: ['موقوفة · Paused', '']
 };
+const WHY = {
+  'no responsible': 'مفيش مسؤول · no owner', 'no next step': 'مفيش خطوة · no next step',
+  'no due date': 'مفيش ميعاد · no due date', 'overdue': 'متأخر · overdue'
+};
+const REQ_STATUS = { received: 'جديد · New', contacted: 'تم التواصل · Contacted', review: 'قيد المراجعة · In review' };
+const whyAr = w => WHY[w] || w || '—';
+const reqStatus = st => REQ_STATUS[st] || (st ? String(st) : 'جديد · New');
 const chip = (word, tone) => `<span class="db-chip ${tone || ''}">${esc(word)}</span>`;
 
 /* ---------------- districts (approximate positions on the Cairo stand-in) ---------------- */
@@ -150,8 +157,8 @@ function reviewQueue() {
       <h2>قائمة المراجعة<small>Review queue</small></h2><span class="grow"></span>
       <a class="db-link" href="../v27/review.html">افتح المراجعة · Open review</a></div>
     ${rows.length ? `<table class="db-table"><thead><tr><th>الكود · Code</th><th>المنطقة · Area</th><th>السعر · Price</th><th>الحالة · Status</th></tr></thead>
-      <tbody>${rows.map(u => `<tr><td dir="ltr">${esc(u.code || '—')}</td><td>${esc(districtOf(u) || '—')}</td>
-        <td dir="ltr">${egp(u.price)}</td><td>${chip((STATUS[u.status] || [u.status, ''])[0], 'warn')}</td></tr>`).join('')}</tbody></table>`
+      <tbody>${rows.map(u => `<tr><td data-l="الكود · Code" dir="ltr">${esc(u.code || '—')}</td><td data-l="المنطقة · Area">${esc(districtOf(u) || '—')}</td>
+        <td data-l="السعر · Price" dir="ltr">${egp(u.price)}</td><td data-l="الحالة · Status">${chip((STATUS[u.status] || [u.status, ''])[0], 'warn')}</td></tr>`).join('')}</tbody></table>`
     : `<div class="db-empty"><b>مفيش حاجة مستنية المراجعة</b><span>Nothing waiting for review</span></div>`}`;
 }
 
@@ -287,11 +294,11 @@ function requests() {
   document.getElementById('reqs').innerHTML = rows.length ? `<table class="db-table">
     <thead><tr><th>التاريخ · Date</th><th>النوع · Type</th><th>المنطقة · Area</th><th>السعر · Price</th><th>الحالة · Status</th></tr></thead>
     <tbody>${rows.map(r => `<tr>
-      <td>${dmy(r.created_at)}<small>${esc(r.tracking_code || '')}</small></td>
-      <td>${esc(r.deal === 'rent' ? 'إيجار · Rent' : r.deal === 'sale' ? 'بيع · Sale' : (r.deal || '—'))}</td>
-      <td>${esc(r.area || r.district || '—')}</td>
-      <td dir="ltr">${egp(r.price)}</td>
-      <td>${chip(r.status ? r.status : 'جديد · New', 'warn')}</td></tr>`).join('')}</tbody></table>`
+      <td data-l="التاريخ · Date">${dmy(r.created_at)}<small>${esc(r.tracking_code || '')}</small></td>
+      <td data-l="النوع · Type">${esc(r.deal === 'rent' ? 'إيجار · Rent' : r.deal === 'sale' ? 'بيع · Sale' : (r.deal || '—'))}</td>
+      <td data-l="المنطقة · Area">${esc(r.area || r.district || '—')}</td>
+      <td data-l="السعر · Price" dir="ltr">${egp(r.price)}</td>
+      <td data-l="الحالة · Status">${chip(reqStatus(r.status), 'warn')}</td></tr>`).join('')}</tbody></table>`
     : `<div class="db-empty"><b>مفيش طلبات مالكين</b><span>No owner requests yet</span></div>`;
 }
 
@@ -328,8 +335,8 @@ function quick() {
 function needs() {
   const rows = (D.late || []).slice(0, 6);
   const body = rows.length ? `<table class="db-table"><thead><tr><th>النوع · Kind</th><th>الكود · Code</th><th>السبب · Why</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${esc(r.kind === 'client' ? 'عميل · client' : 'وحدة · unit')}</td>
-      <td dir="ltr">${esc(r.code || '—')}</td><td>${esc(r.why || '—')}</td></tr>`).join('')}</tbody></table>`
+    <tbody>${rows.map(r => `<tr><td data-l="النوع · Kind">${esc(r.kind === 'client' ? 'عميل · Client' : 'وحدة · Unit')}</td>
+      <td data-l="الكود · Code" dir="ltr">${esc(r.code || '—')}</td><td data-l="السبب · Why">${esc(whyAr(r.why))}</td></tr>`).join('')}</tbody></table>`
     : `<div class="db-empty"><b>مفيش حاجة متأخرة</b><span>Nothing overdue</span></div>`;
   document.getElementById('needs').innerHTML = `<div class="db-card-head"><h2>محتاج تدخّل<small>Needs attention</small></h2></div>${body}`;
 }
