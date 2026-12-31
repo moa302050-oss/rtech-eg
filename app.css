@@ -1344,7 +1344,7 @@ body[data-page="add"] .field input,body[data-page="add"] .field select{font-size
 @media (max-width:359px){.adm-chips a{font-size:9.5px;padding:7px 6px}.adm-chips{gap:3px}}
 
 /* phase-0 consent tick — the gate before a request is sent or WhatsApp opens */
-.consent{display:flex;align-items:flex-start;gap:9px;margin-block:10px 6px;font-size:12px;line-height:1.55;color:var(--mut)}
+.consent{display:flex;align-items:center;min-height:44px;gap:9px;margin-block:10px 6px;font-size:12px;line-height:1.55;color:var(--mut)}
 .consent input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:2px 0 0;border:1px solid var(--line);
   border-radius:5px;background:rgba(255,255,255,.04);position:relative;cursor:pointer}
 .consent input:checked{background:var(--gold);border-color:var(--gold)}
@@ -1377,7 +1377,7 @@ body[data-page="add"] .field input,body[data-page="add"] .field select{font-size
 /* design review pass: 44px hit areas, no visual change */
 .icon-btn,.langsw,.brand,.brand13,.add-btn,.sec-h a,.resbar a,.sec13-h .all,.chip,.fav,.s13 .go,.s13 .micbtn,.mapstrip a{position:relative}
 .icon-btn::after,.langsw::after,.brand::after,.brand13::after,.add-btn::after,.sec-h a::after,.resbar a::after,.sec13-h .all::after,.chip::after,.fav::after,.s13 .go::after,.s13 .micbtn::after,.mapstrip a::after{content:"";position:absolute}
-.icon-btn::after{inset:-4px}
+.icon-btn::after{inset:-6px}
 .langsw::after{inset:-7px}
 .brand::after{inset:-3px}
 .brand13::after{inset:-2px}
