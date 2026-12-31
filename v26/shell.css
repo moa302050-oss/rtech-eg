@@ -83,3 +83,11 @@ body.cx .cx-main>.vs-shell{max-width:none;margin-inline:0;padding-block-end:24px
 
 /* the public site's bottom dock never belongs inside the console */
 .vs-dock,.vs-tabbar{display:none!important}
+
+/* sign out sits at the foot of the sidebar, under the data note */
+.cx-foot .cx-out{display:block;width:100%;margin-top:10px;padding:9px 10px;border-radius:10px;cursor:pointer;
+  font-family:inherit;font-size:12px;font-weight:600;color:#FFD8D8;background:rgba(255,86,86,.10);
+  border:1px solid rgba(255,86,86,.32)}
+.cx-foot .cx-out small{display:block;font-size:9.5px;letter-spacing:1.1px;opacity:.75;margin-top:2px;font-weight:500}
+.cx-foot .cx-out:hover{background:rgba(255,86,86,.16)}
+.cx-foot .cx-out[disabled]{opacity:.6;cursor:progress}
