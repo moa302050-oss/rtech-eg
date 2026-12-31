@@ -53,7 +53,15 @@ tags = ["password"]
 # key that is supposed to be visible, so a real finding stands out.
 [allowlist]
 description = "The anon/publishable key is a public value, and the lockfile carries integrity hashes, not secrets."
-regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
+regexes = [
+  '''sb_publishable_[A-Za-z0-9_-]+''',
+  # The AgentPhone skill in .claude/skills/agentphone is an upstream document
+  # copied unmodified. Two of its curl examples carry the literal placeholder
+  # YOUR_API_KEY, which the curl-auth-header rule reads as a bearer token. It is
+  # not a key and opens nothing; naming it here keeps those two example lines
+  # from turning the scan red on every push.
+  '''YOUR_API_KEY''',
+]
 paths = [
   '''live/package-lock\.json''',
 ]
