@@ -97,6 +97,17 @@
 /* map */
 .db-map{position:relative;border-radius:14px;overflow:hidden;background:#03152E;border:1px solid var(--line-soft)}
 .db-map svg{display:block;width:100%;height:auto}
+.db-map-canvas{height:246px;background:#0A1A30}
+.db-map-canvas .leaflet-container{background:#0A1A30;font:inherit}
+.db-pin-wrap{background:none;border:0}
+.db-pin-dot{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold);
+  color:#08172E;font-size:10px;font-weight:700;line-height:1;box-shadow:0 0 0 5px rgba(250,195,69,.16),0 2px 7px rgba(0,0,0,.45)}
+.db-map-tip{background:rgba(0,14,35,.94);border:1px solid rgba(250,195,69,.34);color:#EAF1FA;font-size:10.5px;
+  border-radius:8px;padding:3px 7px;box-shadow:none}
+.db-map-tip::before{display:none}
+.leaflet-control-attribution{background:rgba(0,14,35,.72)!important;color:#6E86A3!important;font-size:9px!important}
+.leaflet-control-attribution a{color:#93AAC6!important}
+.leaflet-container .leaflet-tooltip{white-space:nowrap}
 .db-pin{fill:var(--gold);stroke:#08172E;stroke-width:1.2}
 .db-map-note{position:absolute;inset-block-end:8px;inset-inline-start:8px;font-size:10px;color:var(--mut);
   background:rgba(0,14,35,.8);border:1px solid var(--line-soft);border-radius:9px;padding:3px 8px}
@@ -167,6 +178,7 @@
   .db-top{padding:10px 12px}
   .db-date{display:none}
   .db-kpi b{font-size:20px}
+  .db-map-canvas{height:212px}
   .db-donut .ring{width:112px;height:112px}
   .db-status{padding:10px 12px 96px}
 }
