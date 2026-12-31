@@ -93,7 +93,7 @@
 .vs-list{display:grid;gap:8px}
 .vs-card{
   position:relative;display:grid;
-  grid-template-columns:27% minmax(0,1fr) 25%;
+  grid-template-columns:110px minmax(0,1fr) 25%;
   grid-template-areas:"side body thumb";
   gap:8px;padding:5px;border-radius:16px;
   border:1px solid var(--v-edge);
@@ -115,11 +115,14 @@
 }
 .vs-fav svg{width:9px;height:9px}
 
-.vs-body{grid-area:body;display:grid;gap:3px;align-content:start;min-width:0;padding-block:3px}
-.vs-body h3{margin:0 0 2px;font-family:var(--v-fd);font-weight:600;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
+.vs-body{grid-area:body;display:grid;gap:3px;align-content:start;min-width:0;overflow:hidden;padding-block:3px}
+.vs-body h3{
+  margin:0 0 2px;font-family:var(--v-fd);font-weight:600;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
 .vs-row{display:flex;align-items:flex-start;gap:5px;margin:0;min-width:0;font-size:10.5px;line-height:1.45;color:var(--v-soft)}
 .vs-row svg{width:12px;height:12px;flex:0 0 auto;margin-block-start:1px;color:var(--v-gold)}
-.vs-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-row span{min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .vs-row.wrap span{white-space:normal}
 .vs-row.wrap .t{white-space:nowrap;unicode-bidi:isolate}
 
@@ -128,6 +131,7 @@
 .vs-pill{
   display:inline-flex;align-items:center;justify-content:center;gap:4px;height:25px;padding:0 7px;
   border-radius:999px;font-size:10px;font-weight:700;line-height:1;white-space:nowrap;
+  max-width:100%;overflow:hidden;
 }
 .vs-pill svg{width:12px;height:12px}
 .vs-pill.ok{background:linear-gradient(180deg,#0B9C34,var(--v-ok))}
@@ -135,11 +139,12 @@
 .vs-pill.cancel{background:linear-gradient(180deg,#2C3D5C,var(--v-grey))}
 .vs-btns{display:grid;gap:4px}
 .vs-abtn{
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:26px;padding:0 6px;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:26px;padding:0 5px;
   border-radius:999px;border:1.4px solid var(--v-gold);background:rgba(2,20,44,.35);
-  color:var(--v-gold);font-size:9.5px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;
+  color:var(--v-gold);font-size:9px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;
+  max-width:100%;overflow:hidden;
 }
-.vs-abtn svg{width:11px;height:11px;flex:0 0 auto}
+.vs-abtn svg{width:10px;height:10px;flex:0 0 auto}
 .vs-abtn:active{background:rgba(250,195,69,.16)}
 
 .vs-more{
