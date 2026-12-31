@@ -39,7 +39,8 @@
       <a class="cx-brand" href="../index.html"><img src="../img/logo-mark.png" alt="R-TECH" width="34" height="30">
         <span><b>R-TECH</b><small>REAL ESTATE PLATFORM</small></span></a>
       <nav><ul class="cx-menu">${menu}</ul></nav>
-      <div class="cx-foot"><b>R-TECH</b><small>كل الأرقام من الداتابيز</small></div>
+      <div class="cx-foot"><b>R-TECH</b><small>كل الأرقام من الداتابيز</small>
+        <button type="button" class="cx-out" id="cxOut">تسجيل الخروج<small>Sign out</small></button></div>
     </aside>
     <div class="cx-scrim" id="cxScrim"></div>`;
     document.body.classList.add('cx');
@@ -49,6 +50,18 @@
       side.classList.toggle('open'); scrim.classList.toggle('open');
     }));
     scrim.addEventListener('click', close);
+    const out = document.getElementById('cxOut');
+    if (out) out.addEventListener('click', async () => {
+      out.disabled = true;
+      out.innerHTML = 'بنخرج…<small>Signing out</small>';
+      try {
+        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+        const sb = createClient('https://zatusueldzfqyhtvhazp.supabase.co', 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop');
+        await sb.auth.signOut();
+      } catch (e) { /* the session is cleared below even if the network call fails */ }
+      try { Object.keys(localStorage).forEach(k => { if (k.indexOf('auth-token') >= 0 || k.indexOf('sb-') === 0) localStorage.removeItem(k); }); } catch (e) {}
+      location.replace('login.html');
+    });
     document.querySelectorAll('.cx-menu a').forEach(a => a.addEventListener('click', close));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
