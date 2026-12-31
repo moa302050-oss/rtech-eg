@@ -90,3 +90,29 @@ create table property_hotspots (
 Same rules as the rest of the site: Egyptian عامية, one short sentence, no claim
 about the unit that is not visible in that photo, no promise, no em dash. Describe
 what is there: «بلكونة على الشارع، تكفي ترابيزة وأربع كراسي.» not «إطلالة مميزة».
+
+## The first set: nothing can be written yet
+
+A row needs two numbers that only exist once there is a photo: `x` and `y`. None
+of the three published units has a photo (every row comes back with `imgs: []`
+while the media bucket is empty), so there is no image to place a dot on and no
+position that would mean anything. A coordinate written now would be a place on
+a photo that does not exist, which is exactly the kind of invention this file
+refuses. `hotspots.json` therefore stays `{}`, and it will stay `{}` until a unit
+has both a photo and a person who looked at that photo.
+
+What each unit's own row does support, once its photo arrives. Taken from
+`public_properties` on 1 Jan 2027, nothing added:
+
+| Unit | What the row says | What a spot could be about |
+| --- | --- | --- |
+| RT-401 | شقة للبيع، 145 م²، 3 غرف، 2 حمام، Palm Hills، التجمع الخامس، غير مفروشة، «شقة ٣ غرف بفيو جنينة» | the three bedrooms, the two bathrooms, the garden view |
+| RT-402 | شقة للإيجار، 110 م²، 2 غرف، 2 حمام، Beverly Hills، الشيخ زايد، غير مفروشة | the two bedrooms, the two bathrooms |
+| RT-403 | شاليه للبيع، 95 م²، 2 غرف، 1 حمام، Stella، العين السخنة، «شاليه على البحر» | the two bedrooms, the bathroom, the sea side |
+
+A field in the row is what a spot may talk about, not the spot itself: the
+position still has to come from someone looking at the actual photo, and the
+sentence still has to describe what is visible there.
+
+One conflict to settle before RT-402 gets any spot text: the row says
+`furnished: false` and its description says «إيجار مفروش». Both cannot be true.
