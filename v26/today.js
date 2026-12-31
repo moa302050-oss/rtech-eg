@@ -44,26 +44,12 @@ const whyAr = w => WHY[w] || w || '—';
 const reqStatus = st => REQ_STATUS[st] || (st ? String(st) : 'جديد · New');
 const chip = (word, tone) => `<span class="db-chip ${tone || ''}">${esc(word)}</span>`;
 
-/* ---------------- districts (approximate positions on the Cairo stand-in) ---------------- */
-const DISTRICTS = {
-  'الشيخ زايد': [22, 46], 'زايد': [22, 46], 'حدائق أكتوبر': [12, 56], 'أكتوبر': [12, 56], '٦ أكتوبر': [12, 56],
-  'التجمع الخامس': [74, 52], 'التجمع': [74, 52], 'الرحاب': [66, 46], 'مدينة نصر': [58, 32], 'مصر الجديدة': [50, 24],
-  'المعادي': [46, 58], 'الزمالك': [40, 22], 'الشروق': [84, 40], 'العاصمة الإدارية': [88, 62], 'الهرم': [26, 62],
-  'فيصل': [26, 56], 'الدقي': [34, 30], 'المهندسين': [32, 26], 'شبرا': [46, 14], 'حلوان': [46, 76]
-};
 const districtOf = u => u.district || u.area || '';
-const pinFor = (name, i) => {
-  const d = DISTRICTS[String(name || '').trim()];
-  if (!d) return null;
-  const j = (i % 3) * 3 - 3;
-  return [Math.max(6, Math.min(94, d[0] + j)), Math.max(6, Math.min(94, d[1] + (i % 2 ? 3 : -3)))];
-};
-
 /* ---------------- data ---------------- */
 const PCOLS = 'id,code,status,area,sector,deal,price,price_period,unit_type,size_m2,district,compound,created_at,owner_id,published_at';
 const CCOLS = 'id,reference_code,full_name,deal,area,status,next_step,next_step_due,created_at';
 const VCOLS = 'id,scheduled_at,result,property_id,created_at';
-let D = { units: [], clients: [], viewings: [], requests: [], late: [] }, LIVE = false;
+let D = { units: [], clients: [], viewings: [], requests: [], late: [], search: [] }, LIVE = false;
 
 async function load() {
   const { data } = await sb.auth.getSession();
@@ -85,6 +71,7 @@ async function load() {
   D.viewings = await grab('viewings', VCOLS);
   D.requests = await grab('owner_requests', '*');
   D.late = await grab('v_late', '*');
+  D.search = await grab('search_requests', 'id,status,created_at,full_name,area,deal');
   return true;
 }
 
@@ -97,6 +84,7 @@ const ICON = {
   review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2a7.8 7.8 0 1 1-7.4 10.2"/><path d="M12 8.2V12l2.6 1.8"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.2 2.6 2.6 5-5.2"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="3.6" height="14" rx="1.4"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.4"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 12.4 6 5.4h12l2.6 7v5.2a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M3.4 12.4h4.2l1.2 2.4h6.4l1.2-2.4h4.2"/></svg>',
   rate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7.5 15 3.6-4 3 2.4 4.4-6"/></svg>'
 };
 
@@ -138,6 +126,9 @@ function kpis() {
       d: { cls: 'flat', txt: total ? Math.round((published / total) * 100) + '% من الإجمالي · of all' : '—' } },
     { icon: ICON.pause, n: num(paused), ar: 'العقارات الموقوفة', en: 'Paused or rejected',
       d: { cls: 'flat', txt: paused ? 'مراجعة مطلوبة · review' : 'مفيش · none' } },
+    (() => { const q = countWindow(D.search, 'created_at', 30);
+      return { icon: ICON.inbox, n: num(D.search.length), ar: 'طلبات التواصل', en: 'Contact requests',
+        d: delta(q.cur, q.prev), sub: D.search.length ? num(D.search.filter(r => !r.status || r.status === 'new').length) + ' جديدة · new' : 'مفيش طلبات · none' }; })(),
     { icon: ICON.rate, n: rate == null ? '—' : rate + '%', ar: 'معدل الاعتماد', en: 'Approval rate',
       d: { cls: 'flat', txt: decided ? num(decided) + ' تم البت فيها · decided' : 'مفيش قرارات لسه · none yet' } }
   ];
@@ -176,7 +167,7 @@ function weeks(n) {
 }
 
 function chart() {
-  const W = 620, H = 220, PADL = 34, PADB = 24, PADT = 10;
+  const W = 620, H = 236, PADL = 46, PADB = 30, PADT = 14;
   const w = weeks(8);
   const series = [
     { key: 'units', ar: 'وحدات', en: 'Units', color: '#FAC345', rows: D.units },
@@ -190,23 +181,26 @@ function chart() {
     }).length)
   }));
   const max = Math.max(1, ...series.flatMap(s => s.pts));
-  const x = i => PADL + (i * (W - PADL - 8)) / (w.length - 1);
-  const y = v => PADT + (1 - v / max) * (H - PADT - PADB);
-  const grid = [0, .25, .5, .75, 1].map(f => {
-    const yy = PADT + f * (H - PADT - PADB);
-    return `<line x1="${PADL}" y1="${yy}" x2="${W - 8}" y2="${yy}" stroke="rgba(166,183,203,.12)" stroke-width="1"/>
-      <text x="${PADL - 6}" y="${yy + 3.5}" text-anchor="end" font-size="9" fill="#6E86A3">${Math.round(max * (1 - f))}</text>`;
-  }).join('');
+  const step = max <= 4 ? 1 : Math.ceil(max / 4);
+  const top = Math.ceil(max / step) * step;
+  const x = i => PADL + (i * (W - PADL - 10)) / (w.length - 1);
+  const y = v => PADT + (1 - v / top) * (H - PADT - PADB);
+  const grid = [];
+  for (let v = 0; v <= top; v += step) {
+    const yy = y(v);
+    grid.push(`<line x1="${PADL}" y1="${yy.toFixed(1)}" x2="${W - 10}" y2="${yy.toFixed(1)}" stroke="rgba(166,183,203,.13)" stroke-width="1"/>` +
+      `<text x="${PADL - 10}" y="${(yy + 4.5).toFixed(1)}" text-anchor="end" font-size="12.5" fill="#93AAC6" font-variant-numeric="tabular-nums">${v}</text>`);
+  }
   const paths = series.map(s => {
     const d = s.pts.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
-    const dots = s.pts.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join('');
-    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>${dots}`;
+    const dots = s.pts.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3" fill="${s.color}"/>`).join('');
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>${dots}`;
   }).join('');
-  const xl = w.map((b, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#6E86A3">${b.label}</text>`).join('');
+  const xl = w.map((b, i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11.5" fill="#93AAC6">${b.label}</text>`).join('');
   const flat = series.every(s => s.pts.every(v => v === 0));
   document.getElementById('chart').innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="عدد الوحدات والعملاء والمعاينات في آخر ٨ أسابيع | units, clients and viewings over the last 8 weeks">
-      ${grid}${paths}${xl}
+      ${grid.join('')}${paths}${xl}
     </svg>
     ${flat ? `<div class="db-empty"><b>مفيش بيانات في آخر ٨ أسابيع</b><span>No records in the last 8 weeks yet</span></div>` : ''}`;
   document.getElementById('chartlegend').innerHTML = series.map(s =>
@@ -243,26 +237,56 @@ function donut() {
     : `<div class="db-empty"><b>مفيش وحدات مسجّلة</b><span>No units yet</span></div>`;
 }
 
-/* ---------------- map ---------------- */
+/* ---------------- map: labelled districts of Greater Cairo, pins from real rows ---------------- */
+const ZONES = [
+  { ar: '٦ أكتوبر', en: '6 October', match: ['٦ أكتوبر', 'أكتوبر', 'حدائق أكتوبر', '6 أكتوبر'], x: 3, y: 46, w: 22, h: 22 },
+  { ar: 'الشيخ زايد', en: 'Sheikh Zayed', match: ['الشيخ زايد', 'زايد'], x: 8, y: 26, w: 24, h: 17 },
+  { ar: 'الهرم', en: 'Haram', match: ['الهرم', 'فيصل'], x: 21, y: 55, w: 16, h: 15 },
+  { ar: 'المعادي', en: 'Maadi', match: ['المعادي'], x: 39, y: 48, w: 19, h: 18 },
+  { ar: 'مدينة نصر', en: 'Nasr City', match: ['مدينة نصر'], x: 55, y: 24, w: 21, h: 16 },
+  { ar: 'مصر الجديدة', en: 'Heliopolis', match: ['مصر الجديدة', 'الزمالك', 'المهندسين', 'الدقي'], x: 45, y: 6, w: 26, h: 14 },
+  { ar: 'التجمع الخامس', en: 'Fifth Settlement', match: ['التجمع الخامس', 'التجمع', 'الرحاب', 'الشروق'], x: 64, y: 42, w: 24, h: 18 },
+  { ar: 'العاصمة الإدارية', en: 'New Capital', match: ['العاصمة الإدارية', 'العاصمة'], x: 80, y: 62, w: 17, h: 13 },
+  { ar: 'العين السخنة', en: 'Ain Sokhna', match: ['العين السخنة', 'السخنة'], x: 66, y: 66, w: 12, h: 12 }
+];
+
 function mapPanel() {
-  const placed = [];
+  const el = document.getElementById('map');
+  if (!el) return;
+  const hits = new Map();
   let unplaced = 0;
-  D.units.forEach((u, i) => {
-    const p = pinFor(districtOf(u), i);
-    if (p) placed.push({ ...u, p }); else unplaced++;
-  });
-  const pins = placed.map(u => `<g>
-      <circle class="db-pin" cx="${u.p[0]}" cy="${u.p[1]}" r="2.6"/>
-      <circle cx="${u.p[0]}" cy="${u.p[1]}" r="5.6" fill="rgba(250,195,69,.18)"/></g>`).join('');
-  document.getElementById('map').innerHTML = `<div class="db-map">
-    <svg viewBox="0 0 100 84" role="img" aria-label="خريطة تقريبية لمناطق القاهرة | approximate map of the Cairo area">
+  for (const u of D.units) {
+    const name = String(districtOf(u) || '').trim();
+    const z = ZONES.find(z => z.match.includes(name));
+    if (z) { const a = hits.get(z) || []; a.push(u); hits.set(z, a); } else unplaced++;
+  }
+  const zones = ZONES.map(z => {
+    const units = hits.get(z) || [];
+    const on = units.length > 0;
+    const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
+    const dots = units.slice(0, 3).map((u, i) => {
+      const dx = units.length === 1 ? 0 : (i - (Math.min(units.length, 3) - 1) / 2) * 4.6;
+      return `<circle class="db-pin" cx="${(cx + dx).toFixed(1)}" cy="${(cy - 1.4).toFixed(1)}" r="1.9"/>
+              <circle cx="${(cx + dx).toFixed(1)}" cy="${(cy - 1.4).toFixed(1)}" r="4.4" fill="rgba(250,195,69,.16)"/>`;
+    }).join('');
+    const more = units.length > 3 ? `<text x="${(cx + 8).toFixed(1)}" y="${(cy - 0.2).toFixed(1)}" text-anchor="middle" font-size="3.1" fill="#FAC345">+${units.length - 3}</text>` : '';
+    return `<g>
+      <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4"
+        fill="${on ? 'rgba(250,195,69,.07)' : 'rgba(166,183,203,.045)'}"
+        stroke="${on ? 'rgba(250,195,69,.34)' : 'rgba(166,183,203,.16)'}" stroke-width=".5"/>
+      <text x="${cx.toFixed(1)}" y="${(z.y + 4.4).toFixed(1)}" text-anchor="middle" font-size="3.3" fill="${on ? '#E8C87A' : '#7B93AE'}">${esc(z.ar)}</text>
+      ${dots}${more}</g>`;
+  }).join('');
+  const placed = D.units.length - unplaced;
+  el.innerHTML = `<div class="db-map">
+    <svg viewBox="0 0 100 84" role="img" aria-label="خريطة مناطق القاهرة الكبرى مع الوحدات | districts of Greater Cairo with the units">
       <rect width="100" height="84" fill="#03152E"/>
-      <path d="M0 30 H100 M0 56 H100 M26 0 V84 M52 0 V84 M78 0 V84" stroke="rgba(166,183,203,.10)" stroke-width=".6"/>
-      <path d="M6 66 C22 58 34 64 46 56 C58 48 66 52 76 44 C84 38 92 40 96 34" fill="none" stroke="#0B3E7A" stroke-width="2.6" opacity=".9"/>
-      <text x="50" y="80" text-anchor="middle" font-size="3.6" fill="#3E5A7A">القاهرة الكبرى · Greater Cairo</text>
-      ${pins}
+      <path d="M27 84 C31 66 35 52 41 38 C45 28 47 16 45 0" fill="none" stroke="#123E6B" stroke-width="4.6" stroke-linecap="round"/>
+      <text x="34" y="30" text-anchor="middle" font-size="3.1" fill="#2F5F92">النيل · Nile</text>
+      ${zones}
     </svg>
-    <span class="db-map-note">${placed.length} دبوس · pins${unplaced ? ' · ' + unplaced + ' بدون منطقة' : ''}</span>
+    <span class="db-map-note">${num(placed)} وحدة على الخريطة · units${unplaced ? ' · ' + num(unplaced) + ' بدون منطقة · no district' : ''}</span>
+    <span class="db-map-key">المواقع تقريبية حسب المنطقة · approximate by district</span>
   </div>`;
 }
 
@@ -326,8 +350,8 @@ function quick() {
   document.getElementById('qs').innerHTML = `<div class="db-qs">
     ${box(avg(sales) == null ? '—' : num(avg(sales)), 'متوسط سعر البيع · avg sale')}
     ${box(avg(rents) == null ? '—' : num(avg(rents)), 'متوسط الإيجار · avg rent')}
-    ${box(num(areas.size), 'المناطق · areas')}
-    ${box(num(owners.size), 'الملاك · owners')}
+    ${box(num(areas.size), areas.size === 1 ? 'المنطقة · area' : 'المناطق · areas')}
+    ${box(num(owners.size), owners.size === 1 ? 'المالك · owner' : 'الملاك · owners')}
   </div>`;
 }
 

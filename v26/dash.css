@@ -50,7 +50,7 @@
 /* ---------- content ---------- */
 .db-wrap{padding:16px 18px 26px;display:grid;gap:14px;max-width:1500px}
 .db-grid{display:grid;gap:14px}
-.db-kpis{grid-template-columns:repeat(5,1fr)}
+.db-kpis{grid-template-columns:repeat(6,1fr)}
 .db-sub{display:block;font-size:9.5px;color:var(--mut-2);margin-top:2px}
 .db-row-a{grid-template-columns:1.65fr 1fr}
 .db-row-b{grid-template-columns:1fr 1.25fr}
@@ -100,6 +100,7 @@
 .db-pin{fill:var(--gold);stroke:#08172E;stroke-width:1.2}
 .db-map-note{position:absolute;inset-block-end:8px;inset-inline-start:8px;font-size:10px;color:var(--mut);
   background:rgba(0,14,35,.8);border:1px solid var(--line-soft);border-radius:9px;padding:3px 8px}
+.db-map-key{position:absolute;inset-block-start:8px;inset-inline-start:8px;font-size:9.5px;color:var(--mut-2)}
 
 /* property cards */
 .db-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -182,7 +183,8 @@
   .db-table td{border:0;padding:3px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .db-table td::before{content:attr(data-l);font-size:9.5px;color:var(--mut-2);letter-spacing:.04em;white-space:nowrap}
   .db-table td:not([data-l])::before{content:""}
-  .db-status{padding-bottom:150px}
+  .db-wrap{padding-bottom:210px}
+  .db-status{padding-bottom:0}
 }
 
 /* the console's mobile dock belongs to the phone: on a wide screen the sidebar is the navigation */
