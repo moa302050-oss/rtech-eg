@@ -1349,3 +1349,24 @@ body[data-page="add"] .field input,body[data-page="add"] .field select{font-size
 .consent input:checked::after{content:"";position:absolute;inset:0;
   background:no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A1526' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
 .consent span{cursor:pointer}
+
+
+/* the wait: the page shows the shape of what is coming while the database
+   answers, in the same navy and gold. No new colour, no new component. */
+.sk{position:relative;overflow:hidden;background:rgba(246,241,231,.05);border:1px solid var(--line2);border-radius:16px}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent 0%,rgba(216,169,74,.09) 45%,transparent 100%);
+  animation:sk-sweep 1.5s ease-in-out infinite}
+@keyframes sk-sweep{to{transform:translateX(100%)}}
+.sk-line{height:11px;border-radius:6px;background:rgba(246,241,231,.07)}
+.sk-line.w70{width:70%}.sk-line.w45{width:45%}.sk-line.w30{width:30%}
+.sk-side{display:grid;gap:11px;margin-block-start:10px}
+.sk-photo{aspect-ratio:4/3;border-radius:16px}
+.sk-card{display:grid;gap:8px}
+.sk-card .sk-line{margin-inline:2px}
+@media (prefers-reduced-motion:reduce){.sk::after{animation:none;background:none}}
+
+/* the unit pager: one step back or forward in the same list, nothing else */
+.unav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block-start:16px}
+.unav a{justify-content:center;font-size:12px;gap:6px}
+.unav a .num{color:var(--mut2);font-size:11px}

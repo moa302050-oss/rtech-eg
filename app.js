@@ -353,6 +353,10 @@
       fillIcons($('#unitRoot'));
       return;
     }
+    var oi = -1;
+    for (var oi2 = 0; oi2 < U.length; oi2++) { if (U[oi2].code === u.code) { oi = oi2; break; } }
+    var prevU = oi > 0 ? U[oi - 1] : null;
+    var nextU = oi >= 0 && oi < U.length - 1 ? U[oi + 1] : null;
     var imgs = u.imgs || [];
     document.title = u.code + ' · ' + (u.typeAr || '') + ' · ريتيك';
     var fee = L.en()
@@ -427,6 +431,10 @@
       + '<div class="sec-h" style="margin-block-start:20px"><div><span class="en">SIMILAR</span><h2>وحدات قريبة</h2></div><a href="map.html?area=' + u.area + '">الكل</a></div>'
       + '<div class="prow" id="simRow"></div>'
       + '<p class="legal">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</p>'
+      + (prevU || nextU ? '<div class="unav">'
+        + (prevU ? '<a class="btn-line" href="' + url(prevU) + '">' + I.chev + ' ' + L.t('اللي قبلها', 'Previous') + ' <span class="num" dir="ltr">' + prevU.code + '</span></a>' : '<span></span>')
+        + (nextU ? '<a class="btn-line" href="' + url(nextU) + '">' + L.t('اللي بعدها', 'Next') + ' <span class="num" dir="ltr">' + nextU.code + '</span> ' + I.chevL + '</a>' : '<span></span>')
+        + '</div>' : '')
       + '</div>';
 
     /* the dots on the photo: drawn only where this unit has a spot defined and
