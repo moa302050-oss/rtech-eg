@@ -121,6 +121,7 @@ for(const [kind,f] of Object.entries(F)){
   for(const u of data||[]) F.client.elements.property_id.add(new Option(u.code,u.id));
 })();
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-pressed',x===b);F[x.dataset.t].hidden=x!==b}));
+const seg=[...document.querySelectorAll('.vs-seg button')];
+seg.forEach(b=>b.onclick=()=>seg.forEach(x=>{x.setAttribute('aria-pressed',x===b);F[x.dataset.t].hidden=x!==b}));
 
 hydrate();

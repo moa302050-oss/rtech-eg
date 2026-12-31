@@ -347,3 +347,7 @@
   color:#DCE8F6;font:600 9.5px/1.2 var(--v-fb);text-align:center;text-align-last:center;padding:0 8px;
 }
 .vs-uc-price[dir="ltr"]{text-align:right}
+.vs-panel .form-head{margin:14px 2px 8px;font-family:var(--v-fd);font-weight:600;font-size:12.5px;color:#EAF2FB}
+.vs-panel .form-head small{display:block;font-family:var(--v-fb);font-size:8px;font-weight:500;letter-spacing:.14em;color:var(--v-mute);text-transform:uppercase;margin-block-start:1px}
+.vs-panel .hint{color:var(--v-mute);font-size:9.5px}
+.vs-panel .save{display:flex;align-items:center;justify-content:center;gap:7px}
