@@ -1,129 +1,373 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
 const SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
 const SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
 const sb = createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
-import { icon, hydrate } from '../console/icons.js';
-import { emptyState, emptyLine } from '../console/ui.js';
 
-const ago=h=>new Date(Date.now()+h*36e5).toISOString();
-const demo={v_late:[{kind:'unit',code:'RT-401',why:'overdue'},{kind:'client',code:'RT-Q-0001',why:'no next step'}],
-properties:[{id:'u1',code:'RT-401',status:'review',unit_type:'شقة | Apartment',price:3500000,next_step:'مكالمة المالك | Call owner',next_step_due:ago(-5)}],
-v_clients:[{reference_code:'RT-Q-0001',full_name:'عميل تجريبي | Demo client',status:'received',property_id:'u1'},{reference_code:'RT-Q-0002',full_name:'عميل معاينة | Demo viewing',status:'viewing',next_step:'معاينة | Viewing',next_step_due:ago(0),property_id:'u1'}]};
-const L={overdue:'متأخر | Overdue','no responsible':'مفيش مسؤول | No owner','no next step':'مفيش خطوة | No next step','no due date':'مفيش ميعاد | No due date',
-  draft:'مسودة | Draft',review:'قيد المراجعة | In review',rejected:'ناقصة أو مرفوضة | Rejected',published:'منشورة | Published',
-  reserved:'محجوزة | Reserved',sold_rented:'اتباعت أو اتأجرت | Sold or rented',paused:'موقوفة | Paused',
-  received:'جديد | New',contacting:'تم التواصل | Contacted',viewing:'معاينة محددة | Viewing booked',after_viewing:'بعد المعاينة | After viewing',
-  negotiating:'تفاوض أو حجز | Negotiating',won:'تمت الصفقة | Won',closed:'مغلق | Closed',matched:'مطابق | Matched',cancelled:'ملغي | Cancelled'};
-// the chip carries the state's family as a dot and its words as text: never colour alone
-const STATE_CLASS={draft:'is-draft',review:'is-review',rejected:'is-rejected',published:'is-published',reserved:'is-reserved',
-  sold_rented:'is-ok',paused:'is-paused',received:'is-review',contacting:'is-draft',viewing:'is-reserved',
-  after_viewing:'is-reserved',negotiating:'is-review',won:'is-ok',closed:'is-paused',matched:'is-ok',cancelled:'is-paused'};
-const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
-const day=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
-const LRI='\u2066', PDI='\u2069';
-const when=d=>d?LRI+new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'})+PDI:'—';
-let D, SESSION=null, ROLE=null;
-const out=document.getElementById('out');
-const banner=()=>window.__live?'':`<p class="notice">${icon('info')}<span>بيانات تجريبية · مفيش تسجيل دخول<small>Demo data, not signed in</small></span></p>`;
-
-async function load(){
-  const { data } = await sb.auth.getSession();
-  SESSION = data.session;
-  if(!SESSION) return { data: demo, live:false };
-  const { data: prof } = await sb.from('profiles').select('full_name, app_role').eq('id', SESSION.user.id).maybeSingle();
-  ROLE = prof?.app_role || null;
-  const o={};
-  for(const t of ['v_late','properties','v_clients']){
-    const { data, error } = await sb.from(t).select('*');
-    if(error) throw error;
-    o[t]=data;
-  }
-  const ownerIds=[...new Set((o.properties||[]).map(u=>u.owner_id).filter(Boolean))];
-  if(ownerIds.length){
-    const { data:pp } = await sb.from('profiles').select('id, full_name').in('id', ownerIds);
-    o._owners=Object.fromEntries((pp||[]).map(p=>[p.id,p.full_name]));
-  }
-  o._name = prof?.full_name || SESSION.user.email;
-  return { data:o, live:true };
-}
-
-// one line per record: the code or the name first, the state at the end, an arrow to open it
-
-// the late view flags a unit with no responsible_id as 'no responsible'. A unit
-// that already has an owner must never read as unassigned, so name the owner.
-const lateWhy=r=>{
-  if(r.kind==='unit'&&r.why==='no responsible'){
-    const u=(D.properties||[]).find(x=>x.code===r.code);
-    const nm=u&&u.owner_id&&D._owners?D._owners[u.owner_id]:null;
-    if(nm) return 'المالك: '+nm;
-  }
-  return L[r.why]||r.why;
+/* ---------------- helpers ---------------- */
+const esc = s => String(s ?? '—').replace(/[<>&"]/g, c => '&#' + c.charCodeAt() + ';');
+const num = n => Number(n || 0).toLocaleString('en-US');
+const egp = n => n == null || n === '' ? '—' : num(n) + ' ج.م';
+const LRI = '\u2066', PDI = '\u2069';
+const dayKey = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const dmy = d => d ? LRI + new Date(d).toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo' }) + PDI : '—';
+const hm = d => d ? LRI + new Date(d).toLocaleTimeString('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit' }) + PDI : '—';
+const rel = d => {
+  if (!d) return '—';
+  const s = (Date.now() - new Date(d).getTime()) / 1000;
+  if (s < 60) return 'الآن · now';
+  if (s < 3600) return 'منذ ' + Math.floor(s / 60) + ' دقيقة · ' + Math.floor(s / 60) + 'm';
+  if (s < 86400) return 'منذ ' + Math.floor(s / 3600) + ' ساعة · ' + Math.floor(s / 3600) + 'h';
+  if (s < 2592000) return 'منذ ' + Math.floor(s / 86400) + ' يوم · ' + Math.floor(s / 86400) + 'd';
+  return dmy(d);
+};
+const AR_MONTH = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const todayLabel = () => {
+  const n = new Date();
+  return n.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long' }) + '، ' +
+    n.toLocaleDateString('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric' }) + ' ' +
+    AR_MONTH[Number(n.toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo', month: 'numeric' })) - 1] + ' ' +
+    n.toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo', year: 'numeric' });
 };
 
-/* ---------- the screen, in the viewings template ---------- */
-const chip=(word,tone)=>`<span class="vs-pill ${tone}"><i class="vs-dot" aria-hidden="true"></i>${esc(word)}</span>`;
-const row=(href,main,sub,right)=>`<a class="vs-r" href="${href}">
-  <span class="vs-r-k">${main}${sub?`<small>${sub}</small>`:''}</span>
-  ${right||''}
-  <span class="vs-r-c">${icon('chevL')}</span></a>`;
+const STATUS = {
+  draft: ['مسودة · Draft', ''], review: ['قيد المراجعة · In review', 'warn'], rejected: ['مرفوضة · Rejected', 'warn'],
+  published: ['منشورة · Published', 'ok'], reserved: ['محجوزة · Reserved', 'info'], sold_rented: ['اتباعت · Sold', 'ok'],
+  paused: ['موقوفة · Paused', '']
+};
+const chip = (word, tone) => `<span class="db-chip ${tone || ''}">${esc(word)}</span>`;
 
-const unitRow=u=>row('#unit/'+u.code,esc(u.code),esc(u.unit_type||''),chip(L[u.status]||u.status,STATE_CLASS[u.status]==='is-ok'?'ok':STATE_CLASS[u.status]==='is-review'?'next':'cancel'));
-const clientRow=c=>row('#client/'+c.reference_code,esc(c.full_name),
-  c.status==='viewing'?esc(when(c.next_step_due)):esc(c.property_id?'':''),
-  c.status==='viewing'?chip('معاينة','next'):chip(L[c.status]||c.status,'next'));
+/* ---------------- districts (approximate positions on the Cairo stand-in) ---------------- */
+const DISTRICTS = {
+  'الشيخ زايد': [22, 46], 'زايد': [22, 46], 'حدائق أكتوبر': [12, 56], 'أكتوبر': [12, 56], '٦ أكتوبر': [12, 56],
+  'التجمع الخامس': [74, 52], 'التجمع': [74, 52], 'الرحاب': [66, 46], 'مدينة نصر': [58, 32], 'مصر الجديدة': [50, 24],
+  'المعادي': [46, 58], 'الزمالك': [40, 22], 'الشروق': [84, 40], 'العاصمة الإدارية': [88, 62], 'الهرم': [26, 62],
+  'فيصل': [26, 56], 'الدقي': [34, 30], 'المهندسين': [32, 26], 'شبرا': [46, 14], 'حلوان': [46, 76]
+};
+const districtOf = u => u.district || u.area || '';
+const pinFor = (name, i) => {
+  const d = DISTRICTS[String(name || '').trim()];
+  if (!d) return null;
+  const j = (i % 3) * 3 - 3;
+  return [Math.max(6, Math.min(94, d[0] + j)), Math.max(6, Math.min(94, d[1] + (i % 2 ? 3 : -3)))];
+};
 
-const stat=(n,ar,en)=>`<div class="vs-stat"><b>${n}</b><span>${ar}<small>${en}</small></span></div>`;
-const sec=(ar,en,rows)=>`<section class="vs-sec">
-  <h2>${ar}<span class="n">${rows.length}</span><small>${en}</small></h2>
-  ${rows.length?`<div class="vs-rows">${rows.join('')}</div>`:emptyLine('مفيش حاجة هنا','Nothing here')}
-</section>`;
+/* ---------------- data ---------------- */
+const PCOLS = 'id,code,status,area,sector,deal,price,price_period,unit_type,size_m2,district,compound,created_at,owner_id,published_at';
+const CCOLS = 'id,reference_code,full_name,deal,area,status,next_step,next_step_due,created_at';
+const VCOLS = 'id,scheduled_at,result,property_id,created_at';
+let D = { units: [], clients: [], viewings: [], requests: [], late: [] }, LIVE = false;
 
-function strip(g){
-  return `<section class="vs-strip vs-strip-4" aria-label="ملخص النهاردة | Today at a glance">
-    ${stat(g.late.length,'متأخر','LATE')}
-    ${stat(g.review.length,'مراجعة','REVIEW')}
-    ${stat(g.noReply.length,'بدون رد','NO REPLY')}
-    ${stat(g.today.length,'معاينات','TODAY')}
-  </section>`;
+async function load() {
+  const { data } = await sb.auth.getSession();
+  const session = data.session;
+  if (!session) return false;
+  const { data: prof } = await sb.from('profiles').select('full_name, app_role').eq('id', session.user.id).maybeSingle();
+  const name = prof?.full_name || session.user.email || '—';
+  document.getElementById('uname').textContent = name;
+  document.getElementById('who').textContent = prof?.app_role ? 'الدور · ' + prof.app_role : 'مستخدم · user';
+  document.getElementById('avatar').textContent = (name || 'R').trim().charAt(0);
+
+  const grab = async (table, cols) => {
+    const { data, error } = await sb.from(table).select(cols);
+    if (error) { console.warn(table, error.message); return []; }
+    return data || [];
+  };
+  D.units = await grab('properties', PCOLS);
+  D.clients = await grab('v_clients', CCOLS);
+  D.viewings = await grab('viewings', VCOLS);
+  D.requests = await grab('owner_requests', '*');
+  D.late = await grab('v_late', '*');
+  return true;
 }
 
-function show(){
-  const [kind,code]=location.hash.slice(1).split('/');
-  document.querySelector('main').classList.toggle('is-detail',!!code);
-  document.getElementById('who').textContent=window.__live&&D._name?`${D._name}${ROLE?' · '+(L[ROLE]||ROLE):''}`:'';
-  if(!code){
-    const late=D.v_late.map(r=>row(`#${r.kind}/${r.code}`,esc(r.code),r.kind==='unit'?'وحدة | Unit':'عميل | Client',chip(lateWhy(r),'cancel')));
-    const review=D.properties.filter(u=>u.status==='review').map(unitRow);
-    const noReply=D.v_clients.filter(c=>c.status==='received').map(clientRow);
-    const today=D.v_clients.filter(c=>c.status==='viewing'&&c.next_step_due&&day(c.next_step_due)===day(Date.now())).map(clientRow);
-    const g={late,review,noReply,today};
-    const nothing=!late.length&&!review.length&&!noReply.length&&!today.length;
-    out.innerHTML=banner()+`<a class="vs-add" href="add.html">${icon('add')}<span>ضيف وحدة أو عميل<small>Add unit or client</small></span></a>`
-      +strip(g)
-      +(nothing
-        ? emptyState({glyph:'today',title:'مفيش حاجة محتاجة منك النهاردة',en:'Nothing needs you today',
-            note:'المتأخر، والوحدات اللي مستنية مراجعة، والعملاء اللي من غير رد، ومعاينات النهاردة. كلهم هيتجمعوا هنا.',
-            noteEn:'Late items, units waiting for review, clients with no reply and today’s viewings collect here.'})
-        : sec('المتأخر','Late',late)
-          +sec('مستني مراجعة','Waiting for review',review)
-          +sec('عملاء بدون رد','Clients with no reply',noReply)
-          +sec('معاينات اليوم','Today’s viewings',today));
-    return;
+/* ---------------- KPI ---------------- */
+const ICON = {
+  units: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21V7.5L12 3l8.5 4.5V21"/><path d="M9 21v-5h6v5"/></svg>',
+  clients: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.4" r="3.4"/><path d="M2.8 20c.8-3.4 3.3-5.2 6.2-5.2s5.4 1.8 6.2 5.2"/><path d="M16.4 5.6a3.4 3.4 0 0 1 0 6.4"/></svg>',
+  viewings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5" width="17.2" height="15.4" rx="2.4"/><path d="M3.4 10h17.2M8.2 3.4v3.2M15.8 3.4v3.2"/></svg>',
+  owners: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9.4 20v-6h5.2v6"/></svg>',
+  review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2a7.8 7.8 0 1 1-7.4 10.2"/><path d="M12 8.2V12l2.6 1.8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.2 2.6 2.6 5-5.2"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="3.6" height="14" rx="1.4"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.4"/></svg>',
+  rate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7.5 15 3.6-4 3 2.4 4.4-6"/></svg>'
+};
+
+function delta(now, before) {
+  if (!before && !now) return { cls: 'flat', txt: '— · لا تغيير' };
+  if (!before) return { cls: 'flat', txt: 'جديد · new' };
+  const pct = Math.round(((now - before) / before) * 100);
+  if (pct === 0) return { cls: 'flat', txt: '0% · ثابت' };
+  return { cls: pct > 0 ? 'up' : 'down', txt: (pct > 0 ? '↑ +' : '↓ ') + pct + '%' };
+}
+
+function countWindow(rows, field, days) {
+  const now = Date.now(), span = days * 86400000;
+  let cur = 0, prev = 0;
+  for (const r of rows) {
+    const t = new Date(r[field] || 0).getTime();
+    if (!t) continue;
+    if (t > now - span) cur++;
+    else if (t > now - span * 2) prev++;
   }
-  const x=kind==='unit'?D.properties.find(u=>u.code===code):D.v_clients.find(c=>c.reference_code===code);
-  const bi=v=>{const t=String(v??'—'),i=t.indexOf(' | ');return i<0?esc(t):`${esc(t.slice(0,i))}<small>${esc(t.slice(i+3))}</small>`};
-  const f=(ar,v)=>`<div class="kv"><span class="k">${ar}</span><span class="v">${bi(v)}</span></div>`;
-  out.innerHTML=`<a class="vs-back" href="#">${icon('chev')}رجوع | Back</a>`+banner()
-    +(!x?`<p class="msg">مش موجود أو مش متاح لدورك | Not found or not allowed</p>`
-      :`<div class="vs-rec"><h2>${esc(code)}</h2>`
-        +f('الحالة | State',L[x.status]||x.status)+f('الخطوة الجاية | Next step',x.next_step)+f('الميعاد | Due',when(x.next_step_due))
-        +(kind==='unit'
-          ?f('النوع | Type',x.unit_type)+f('السعر | Price',x.price!=null?Number(x.price).toLocaleString('en-US'):'—')
-          :f('الاسم | Name',x.full_name)+f('واتساب | WhatsApp',x.whatsapp_phone||'مخفي | Hidden')
-            +D.properties.filter(u=>u.id===x.property_id).map(u=>f('الوحدة | Unit',u.code+' · '+(L[u.status]||u.status))).join(''))
-        +`</div>`);
-  scrollTo(0,0);
+  return { cur, prev };
 }
 
-load().then(({data,live})=>{D=data;window.__live=live;onhashchange=show;hydrate();show()})
-  .catch(e=>{out.textContent='متحمّلش: '+e.message+' · Could not load, refresh'});
+function kpis() {
+  const byStatus = st => D.units.filter(u => u.status === st).length;
+  const total = D.units.length;
+  const review = byStatus('review') + byStatus('draft');
+  const published = byStatus('published') + byStatus('reserved') + byStatus('sold_rented');
+  const paused = byStatus('paused') + byStatus('rejected');
+  const decided = D.units.filter(u => ['published', 'reserved', 'sold_rented', 'rejected', 'paused'].includes(u.status)).length;
+  const rate = decided ? Math.round((published / decided) * 100) : null;
+  const w = countWindow(D.units, 'created_at', 30);
+  const cards = [
+    { icon: ICON.units, n: num(total), ar: 'إجمالي العقارات', en: 'All properties', d: delta(w.cur, w.prev),
+      sub: num(byStatus('draft')) + ' مسودة · drafts' },
+    { icon: ICON.review, n: num(review), ar: 'بانتظار المراجعة', en: 'Waiting for review',
+      d: { cls: 'flat', txt: review ? 'محتاج قرار · needs a call' : 'مفيش حاجة · clear' } },
+    { icon: ICON.check, n: num(published), ar: 'العقارات المنشورة', en: 'Published',
+      d: { cls: 'flat', txt: total ? Math.round((published / total) * 100) + '% من الإجمالي · of all' : '—' } },
+    { icon: ICON.pause, n: num(paused), ar: 'العقارات الموقوفة', en: 'Paused or rejected',
+      d: { cls: 'flat', txt: paused ? 'مراجعة مطلوبة · review' : 'مفيش · none' } },
+    { icon: ICON.rate, n: rate == null ? '—' : rate + '%', ar: 'معدل الاعتماد', en: 'Approval rate',
+      d: { cls: 'flat', txt: decided ? num(decided) + ' تم البت فيها · decided' : 'مفيش قرارات لسه · none yet' } }
+  ];
+  document.getElementById('kpis').innerHTML = cards.map(k => `<article class="db-card db-kpi">
+    <span class="ico" aria-hidden="true">${k.icon}</span>
+    <div><b>${k.n}</b><span class="lbl">${k.ar}<small>${k.en}</small></span>
+    <span class="db-delta ${k.d.cls}">${k.d.txt}</span>${k.sub ? `<span class="db-sub">${k.sub}</span>` : ''}</div></article>`).join('');
+}
+
+/* ---------------- review queue ---------------- */
+function reviewQueue() {
+  const rows = D.units.filter(u => u.status === 'review' || u.status === 'draft')
+    .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0)).slice(0, 6);
+  const el = document.getElementById('review');
+  if (!el) return;
+  el.innerHTML = `<div class="db-card-head">
+      <h2>قائمة المراجعة<small>Review queue</small></h2><span class="grow"></span>
+      <a class="db-link" href="../v27/review.html">افتح المراجعة · Open review</a></div>
+    ${rows.length ? `<table class="db-table"><thead><tr><th>الكود · Code</th><th>المنطقة · Area</th><th>السعر · Price</th><th>الحالة · Status</th></tr></thead>
+      <tbody>${rows.map(u => `<tr><td dir="ltr">${esc(u.code || '—')}</td><td>${esc(districtOf(u) || '—')}</td>
+        <td dir="ltr">${egp(u.price)}</td><td>${chip((STATUS[u.status] || [u.status, ''])[0], 'warn')}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="db-empty"><b>مفيش حاجة مستنية المراجعة</b><span>Nothing waiting for review</span></div>`}`;
+}
+
+/* ---------------- line chart: last 8 weeks ---------------- */
+function weeks(n) {
+  const out = [], now = new Date();
+  const start = new Date(now); start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  for (let i = n - 1; i >= 0; i--) {
+    const s = new Date(start); s.setDate(s.getDate() - i * 7);
+    const e = new Date(s); e.setDate(e.getDate() + 7);
+    out.push({ s, e, label: s.toLocaleDateString('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' }) });
+  }
+  return out;
+}
+
+function chart() {
+  const W = 620, H = 220, PADL = 34, PADB = 24, PADT = 10;
+  const w = weeks(8);
+  const series = [
+    { key: 'units', ar: 'وحدات', en: 'Units', color: '#FAC345', rows: D.units },
+    { key: 'clients', ar: 'عملاء', en: 'Clients', color: '#4FA3FF', rows: D.clients },
+    { key: 'viewings', ar: 'معاينات', en: 'Viewings', color: '#35D07F', rows: D.viewings }
+  ].map(s => ({
+    ...s,
+    pts: w.map(b => s.rows.filter(r => {
+      const t = new Date(r.created_at || 0);
+      return t >= b.s && t < b.e;
+    }).length)
+  }));
+  const max = Math.max(1, ...series.flatMap(s => s.pts));
+  const x = i => PADL + (i * (W - PADL - 8)) / (w.length - 1);
+  const y = v => PADT + (1 - v / max) * (H - PADT - PADB);
+  const grid = [0, .25, .5, .75, 1].map(f => {
+    const yy = PADT + f * (H - PADT - PADB);
+    return `<line x1="${PADL}" y1="${yy}" x2="${W - 8}" y2="${yy}" stroke="rgba(166,183,203,.12)" stroke-width="1"/>
+      <text x="${PADL - 6}" y="${yy + 3.5}" text-anchor="end" font-size="9" fill="#6E86A3">${Math.round(max * (1 - f))}</text>`;
+  }).join('');
+  const paths = series.map(s => {
+    const d = s.pts.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    const dots = s.pts.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="${s.color}"/>`).join('');
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>${dots}`;
+  }).join('');
+  const xl = w.map((b, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#6E86A3">${b.label}</text>`).join('');
+  const flat = series.every(s => s.pts.every(v => v === 0));
+  document.getElementById('chart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="عدد الوحدات والعملاء والمعاينات في آخر ٨ أسابيع | units, clients and viewings over the last 8 weeks">
+      ${grid}${paths}${xl}
+    </svg>
+    ${flat ? `<div class="db-empty"><b>مفيش بيانات في آخر ٨ أسابيع</b><span>No records in the last 8 weeks yet</span></div>` : ''}`;
+  document.getElementById('chartlegend').innerHTML = series.map(s =>
+    `<span><i style="background:${s.color}"></i>${s.ar} · ${s.en}</span>`).join('');
+}
+
+/* ---------------- donut: units by type ---------------- */
+function donut() {
+  const groups = {};
+  for (const u of D.units) {
+    const raw = String(u.unit_type || 'غير محدد').split('|')[0].trim();
+    groups[raw] = (groups[raw] || 0) + 1;
+  }
+  const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+  const total = D.units.length;
+  const COLORS = ['#FAC345', '#4FA3FF', '#35D07F', '#B07BFF', '#F5A623', '#FF6B6B'];
+  const R = 52, C = 2 * Math.PI * R;
+  let acc = 0;
+  const arcs = entries.map(([k, v], i) => {
+    const frac = total ? v / total : 0;
+    const seg = `<circle cx="66" cy="66" r="${R}" fill="none" stroke="${COLORS[i % COLORS.length]}" stroke-width="15"
+      stroke-dasharray="${(frac * C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc * C).toFixed(2)}"
+      transform="rotate(-90 66 66)" stroke-linecap="butt"/>`;
+    acc += frac;
+    return seg;
+  }).join('');
+  const legend = entries.map(([k, v], i) => `<li><i style="background:${COLORS[i % COLORS.length]}"></i>${esc(k)}
+    <b>${total ? Math.round((v / total) * 100) : 0}%</b></li>`).join('');
+  document.getElementById('donut').innerHTML = total ? `<div class="db-donut">
+    <div class="ring"><svg viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="توزيع الوحدات حسب النوع | units by type">
+      <circle cx="66" cy="66" r="${R}" fill="none" stroke="rgba(166,183,203,.14)" stroke-width="15"/>${arcs}</svg>
+      <div class="mid"><b>${num(total)}</b><small>وحدات · units</small></div></div>
+    <ul>${legend}</ul></div>`
+    : `<div class="db-empty"><b>مفيش وحدات مسجّلة</b><span>No units yet</span></div>`;
+}
+
+/* ---------------- map ---------------- */
+function mapPanel() {
+  const placed = [];
+  let unplaced = 0;
+  D.units.forEach((u, i) => {
+    const p = pinFor(districtOf(u), i);
+    if (p) placed.push({ ...u, p }); else unplaced++;
+  });
+  const pins = placed.map(u => `<g>
+      <circle class="db-pin" cx="${u.p[0]}" cy="${u.p[1]}" r="2.6"/>
+      <circle cx="${u.p[0]}" cy="${u.p[1]}" r="5.6" fill="rgba(250,195,69,.18)"/></g>`).join('');
+  document.getElementById('map').innerHTML = `<div class="db-map">
+    <svg viewBox="0 0 100 84" role="img" aria-label="خريطة تقريبية لمناطق القاهرة | approximate map of the Cairo area">
+      <rect width="100" height="84" fill="#03152E"/>
+      <path d="M0 30 H100 M0 56 H100 M26 0 V84 M52 0 V84 M78 0 V84" stroke="rgba(166,183,203,.10)" stroke-width=".6"/>
+      <path d="M6 66 C22 58 34 64 46 56 C58 48 66 52 76 44 C84 38 92 40 96 34" fill="none" stroke="#0B3E7A" stroke-width="2.6" opacity=".9"/>
+      <text x="50" y="80" text-anchor="middle" font-size="3.6" fill="#3E5A7A">القاهرة الكبرى · Greater Cairo</text>
+      ${pins}
+    </svg>
+    <span class="db-map-note">${placed.length} دبوس · pins${unplaced ? ' · ' + unplaced + ' بدون منطقة' : ''}</span>
+  </div>`;
+}
+
+/* ---------------- property cards ---------------- */
+function props() {
+  const rows = [...D.units].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 6);
+  document.getElementById('props').innerHTML = rows.length ? `<div class="db-cards">${rows.map(u => {
+    const st = STATUS[u.status] || [u.status || '—', ''];
+    const price = u.deal === 'rent'
+      ? egp(u.price) + (u.price_period === 'monthly' ? ' / شهر' : '')
+      : egp(u.price);
+    return `<a class="db-prop" href="../unit.html?code=${encodeURIComponent(u.code || '')}">
+      <span class="ph">مفيش صورة · no photo</span>
+      <span class="bd">
+        <span style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+          <span class="db-code" style="font-size:10px;color:var(--gold);font-weight:700">${esc(u.code || '—')}</span>
+          ${chip(st[0], st[1])}
+        </span>
+        <b>${esc((u.unit_type || 'وحدة').split('|')[0].trim())}${u.size_m2 ? ' · ' + num(u.size_m2) + ' م²' : ''}</b>
+        <span class="loc">${esc(districtOf(u) || 'بدون منطقة')}</span>
+        <span class="price" dir="ltr">${price}</span>
+      </span></a>`;
+  }).join('')}</div>` : `<div class="db-empty"><b>مفيش وحدات مسجّلة</b><span>No units yet</span></div>`;
+}
+
+/* ---------------- owner requests table ---------------- */
+function requests() {
+  const rows = [...D.requests].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 6);
+  document.getElementById('reqs').innerHTML = rows.length ? `<table class="db-table">
+    <thead><tr><th>التاريخ · Date</th><th>النوع · Type</th><th>المنطقة · Area</th><th>السعر · Price</th><th>الحالة · Status</th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td>${dmy(r.created_at)}<small>${esc(r.tracking_code || '')}</small></td>
+      <td>${esc(r.deal === 'rent' ? 'إيجار · Rent' : r.deal === 'sale' ? 'بيع · Sale' : (r.deal || '—'))}</td>
+      <td>${esc(r.area || r.district || '—')}</td>
+      <td dir="ltr">${egp(r.price)}</td>
+      <td>${chip(r.status ? r.status : 'جديد · New', 'warn')}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="db-empty"><b>مفيش طلبات مالكين</b><span>No owner requests yet</span></div>`;
+}
+
+/* ---------------- activity feed ---------------- */
+function activity() {
+  const ev = [];
+  D.units.forEach(u => ev.push({ t: u.created_at, ic: '⌂', tx: 'وحدة جديدة · ' + (u.code || '') + ' — ' + (districtOf(u) || 'بدون منطقة'), sub: 'New unit' }));
+  D.clients.forEach(c => ev.push({ t: c.created_at, ic: '☰', tx: 'طلب عميل · ' + (c.full_name || c.reference_code || ''), sub: 'Client request' }));
+  D.viewings.forEach(v => ev.push({ t: v.created_at || v.scheduled_at, ic: '◷', tx: 'معاينة · ' + (v.result || 'مجدولة'), sub: 'Viewing' }));
+  D.requests.forEach(r => ev.push({ t: r.created_at, ic: '✎', tx: 'طلب مالك · ' + (r.tracking_code || ''), sub: 'Owner request' }));
+  const rows = ev.filter(e => e.t).sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 6);
+  document.getElementById('act').innerHTML = rows.length ? `<ul class="db-act">${rows.map(e =>
+    `<li><span class="ic" aria-hidden="true">${e.ic}</span><span class="tx">${esc(e.tx)}<small>${esc(e.sub)} · ${rel(e.t)}</small></span></li>`).join('')}</ul>`
+    : `<div class="db-empty"><b>مفيش نشاط لسه</b><span>No activity yet</span></div>`;
+}
+
+/* ---------------- quick stats ---------------- */
+function quick() {
+  const sales = D.units.filter(u => u.deal === 'sale' && u.price);
+  const rents = D.units.filter(u => u.deal === 'rent' && u.price);
+  const avg = a => a.length ? Math.round(a.reduce((s, u) => s + Number(u.price), 0) / a.length) : null;
+  const areas = new Set(D.units.map(districtOf).filter(Boolean));
+  const owners = new Set(D.units.map(u => u.owner_id).filter(Boolean));
+  const box = (b, s) => `<div><b>${b}</b><small>${s}</small></div>`;
+  document.getElementById('qs').innerHTML = `<div class="db-qs">
+    ${box(avg(sales) == null ? '—' : num(avg(sales)), 'متوسط سعر البيع · avg sale')}
+    ${box(avg(rents) == null ? '—' : num(avg(rents)), 'متوسط الإيجار · avg rent')}
+    ${box(num(areas.size), 'المناطق · areas')}
+    ${box(num(owners.size), 'الملاك · owners')}
+  </div>`;
+}
+
+/* ---------------- needs attention ---------------- */
+function needs() {
+  const rows = (D.late || []).slice(0, 6);
+  const body = rows.length ? `<table class="db-table"><thead><tr><th>النوع · Kind</th><th>الكود · Code</th><th>السبب · Why</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.kind === 'client' ? 'عميل · client' : 'وحدة · unit')}</td>
+      <td dir="ltr">${esc(r.code || '—')}</td><td>${esc(r.why || '—')}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="db-empty"><b>مفيش حاجة متأخرة</b><span>Nothing overdue</span></div>`;
+  document.getElementById('needs').innerHTML = `<div class="db-card-head"><h2>محتاج تدخّل<small>Needs attention</small></h2></div>${body}`;
+}
+
+/* ---------------- status strip ---------------- */
+function statusStrip(ok) {
+  const el = document.getElementById('status');
+  el.innerHTML = `<span class="ok"><i></i>${ok ? 'النظام شغال · System OK' : 'الداتابيز مش راجعة · Database not answering'}</span>
+    <span>آخر تحديث · Updated ${hm(new Date().toISOString())}</span>
+    <span class="sep"></span>
+    <span>${num(D.units.length)} وحدة · units</span><span>${num(D.clients.length)} عميل · clients</span>
+    <span>${num(D.viewings.length)} معاينة · viewings</span><span>${num(D.requests.length)} طلب مالك · owner requests</span>`;
+}
+
+function notSignedIn() {
+  const box = id => { const e = document.getElementById(id); if (e) e.innerHTML = `<div class="db-empty"><b>مفيش تسجيل دخول</b><span>Not signed in — nothing is shown, no demo numbers</span></div>`; };
+  ['chart', 'donut', 'map', 'props', 'reqs', 'act', 'qs', 'needs', 'review'].forEach(box);
+  document.getElementById('kpis').innerHTML = '';
+  document.getElementById('chartlegend').innerHTML = '';
+  statusStrip(false);
+  document.getElementById('status').insertAdjacentHTML('afterbegin', '<span>مفيش جلسة · no session</span>');
+}
+
+/* ---------------- boot ---------------- */
+(async function boot() {
+  document.getElementById('today').textContent = todayLabel();
+  const burger = document.getElementById('burger'), side = document.getElementById('side'), scrim = document.getElementById('scrim');
+  const close = () => { side.classList.remove('open'); scrim.classList.remove('open'); };
+  burger && burger.addEventListener('click', () => { side.classList.toggle('open'); scrim.classList.toggle('open'); });
+  scrim && scrim.addEventListener('click', close);
+  document.querySelectorAll('.db-menu a').forEach(a => a.addEventListener('click', close));
+  const mic = document.getElementById('mic');
+  if (mic) mic.addEventListener('click', () => { location.href = '../assistant.html'; });
+  document.querySelectorAll('[data-mic]').forEach(b => b.addEventListener('click', () => { location.href = '../assistant.html'; }));
+
+  let ok = false;
+  try { ok = await load(); } catch (e) { console.warn(e); }
+  if (!ok) return notSignedIn();
+  LIVE = true;
+  kpis(); chart(); donut(); mapPanel(); props(); reviewQueue(); requests(); activity(); quick(); needs(); statusStrip(true);
+})();

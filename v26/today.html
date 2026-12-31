@@ -10,40 +10,112 @@
 <link rel="stylesheet" href="../console/console.css">
 <link rel="stylesheet" href="../console/viewings-assets.css">
 <link rel="stylesheet" href="../console/viewings.css">
-</head><body class="vs">
-<div class="vs-shell">
+<link rel="stylesheet" href="dash.css">
+</head><body class="vs db">
+<div class="db-shell">
 
-  <header class="vs-banner">
-    <div class="vs-acts">
-      <a class="vs-ico" href="../notifications.html" aria-label="التنبيهات | Notifications">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a5 5 0 0 0-5 5v3.2L5.4 16h13.2L17 12.4V9.2a5 5 0 0 0-5-5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/></svg>
-        <span class="vs-badge" id="bellcount" hidden></span>
+  <aside class="db-side" id="side" aria-label="القائمة | Menu">
+    <a class="db-brand" href="../index.html">
+      <img src="../img/logo-mark.png" alt="R-TECH" width="34" height="30">
+      <span><b>R-TECH</b><small>REAL ESTATE PLATFORM</small></span>
+    </a>
+    <nav><ul class="db-menu">
+      <li><a href="today.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/></svg><span>الرئيسية<small>Home</small></span></a></li>
+      <li><a href="../listings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21V7.5L12 3l8.5 4.5V21"/><path d="M9 21v-5h6v5M7 11h2M15 11h2M7 14.5h2M15 14.5h2"/></svg><span>إدارة العقارات<small>Properties</small></span></a></li>
+      <li><a href="../v27/clients.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.4" r="3.4"/><path d="M2.8 20c.8-3.4 3.3-5.2 6.2-5.2s5.4 1.8 6.2 5.2"/><path d="M16.4 5.6a3.4 3.4 0 0 1 0 6.4M18 14.9c2 .6 3.3 2.2 3.8 5.1"/></svg><span>طلبات العملاء<small>Client requests</small></span></a></li>
+      <li><a href="../owner.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.9-3.6 3.6-5.4 7-5.4s6.1 1.8 7 5.4"/></svg><span>إدارة الملاك<small>Owners</small></span></a></li>
+      <li><a href="../v27/review.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.2 2.6 2.6 5-5.2"/></svg><span>المراجعة والاعتماد<small>Review</small></span></a></li>
+      <li><a href="../feed.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="5.2" width="17.6" height="13.6" rx="2.4"/><circle cx="8.6" cy="10" r="1.5"/><path d="m4.4 17 4.7-4.4 3.3 3 2.8-2.6 4.4 4"/></svg><span>الصور والفيديو<small>Media</small></span></a></li>
+      <li><a href="../dash.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg><span>التقارير والتحليلات<small>Reports</small></span></a></li>
+      <li><a href="../team.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.4" cy="8.6" r="3.2"/><circle cx="16.4" cy="9.6" r="2.6"/><path d="M2.8 19.6c.7-3.2 3-4.9 5.6-4.9s4.9 1.7 5.6 4.9"/><path d="M15.2 14.9c2 .4 3.4 1.8 3.9 4.2"/></svg><span>إدارة المستخدمين<small>Users</small></span></a></li>
+      <li><a href="../admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v2.2M12 18.4v2.2M4.9 7.9l1.9 1.1M17.2 15l1.9 1.1M4.9 16.1l1.9-1.1M17.2 9l1.9-1.1"/></svg><span>الإعدادات العامة<small>Settings</small></span></a></li>
+      <li><a href="../contact.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6v.4"/><path d="M12 17.2h.01"/></svg><span>الدعم والمساعدة<small>Help</small></span></a></li>
+      <li><a href="../activity.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2a7.8 7.8 0 1 1-7.4 10.2"/><path d="M12 8.2V12l2.6 1.8"/><path d="M3.4 7.6 5 4l3.4 1"/></svg><span>سجل النشاط<small>Activity log</small></span></a></li>
+    </ul></nav>
+    <div class="db-side-foot">
+      <b>R-TECH</b>
+      <small>كل الأرقام من الداتابيز</small>
+    </div>
+  </aside>
+
+  <div class="db-main">
+    <header class="db-top">
+      <button class="db-icon-btn db-burger" type="button" id="burger" aria-label="القائمة | Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <a class="db-icon-btn" href="../notifications.html" aria-label="التنبيهات | Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2a5 5 0 0 0-5 5v3.2L5.4 16h13.2L17 12.4V9.2a5 5 0 0 0-5-5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/></svg><span class="dot" id="belldot" hidden></span></a>
+      <span class="grow"></span>
+      <span class="db-date" id="today"></span>
+      <span class="db-chip info" title="اللغة | Language">العربية · AR</span>
+      <a class="db-user" href="../profile.html">
+        <span class="av" id="avatar">R</span>
+        <span><b id="uname">—</b><small id="who">—</small></span>
       </a>
-      <a class="vs-ico home" href="../v26/today.html" aria-label="الرئيسية | Home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/></svg>
-      </a>
+    </header>
+
+    <div class="db-wrap" id="out">
+      <section class="db-grid db-kpis" id="kpis" aria-label="المؤشرات | KPIs"></section>
+
+      <div class="db-grid db-row-a">
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>الأداء<small>Performance</small></h2>
+            <span class="grow"></span>
+            <div class="db-legend" id="chartlegend"></div>
+          </div>
+          <div class="db-chart" id="chart"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head"><h2>توزيع الوحدات حسب النوع<small>Units by type</small></h2></div>
+          <div id="donut"></div>
+        </section>
+      </div>
+
+      <div class="db-grid db-row-b">
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>الوحدات على الخريطة<small>Units on the map</small></h2>
+            <span class="grow"></span>
+            <a class="db-link" href="../map.html">عرض الخريطة · Open map</a>
+          </div>
+          <div id="map"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>أحدث الوحدات<small>Latest units</small></h2>
+            <span class="grow"></span>
+            <a class="db-link" href="../listings.html">عرض الكل · See all</a>
+          </div>
+          <div id="props"></div>
+        </section>
+      </div>
+
+      <section class="db-card" id="review"></section>
+
+      <div class="db-grid db-row-c">
+        <section class="db-card">
+          <div class="db-card-head">
+            <h2>طلبات المالكين الأخيرة<small>Latest owner requests</small></h2>
+            <span class="grow"></span>
+            <a class="db-link" href="../v27/review.html">عرض الكل · See all</a>
+          </div>
+          <div id="reqs"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head"><h2>سجل النشاط<small>Activity</small></h2></div>
+          <div id="act"></div>
+        </section>
+        <section class="db-card">
+          <div class="db-card-head"><h2>أرقام سريعة<small>Quick stats</small></h2></div>
+          <div id="qs"></div>
+        </section>
+      </div>
+
+      <section class="db-card" id="needs"></section>
     </div>
 
-    <div class="vs-hdr">
-      <a class="vs-brand" href="../index.html">
-        <img src="../img/logo-mark.png" alt="R-TECH" width="38" height="34">
-        <span><b>R-TECH</b><small>REAL ESTATE · SMARTER</small></span>
-      </a>
-    </div>
-
-    <div class="vs-head">
-      <span class="vs-headicon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2.3M12 18.9v2.3M4.5 4.5 6.1 6.1M17.9 17.9l1.6 1.6M2.8 12h2.3M18.9 12h2.3M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg>
-      </span>
-      <h1>النهاردة<small>Today</small></h1>
-    </div>
-  </header>
-
-  <main class="vs-panel">
-    <p id="who" class="vs-who"></p>
-
-    <div id="out"></div>
-  </main>
+    <div class="db-status" id="status"></div>
+  </div>
+</div>
+<div class="db-scrim" id="scrim"></div>
 
   <div class="vs-dock">
     <nav class="vs-tabbar" aria-label="التنقل | Navigation">
