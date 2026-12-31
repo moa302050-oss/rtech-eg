@@ -125,8 +125,8 @@ function listView(){
   const rows=V.filter(v=>inRange(v.scheduled_at,PERIOD_DAYS[PERIOD_ON])).filter(v=>!want||v.result===want);
   if(!rows.length) return emptyState({
     glyph:'viewings',
-    title:FILTER_ON==='all'?'مفيش معاينات في الفترة دي':`مفيش معاينات ${FILTER_ON==='next'?'قادمة':FILTER_ON==='done'?'تمت':'ملغاة'}`,
-    en:FILTER_ON==='all'?'No viewings from today to seven days ahead':`No ${FILTER_ON} viewings`,
+    title:FILTER_ON==='all'?(PERIOD_ON==='today'?'مفيش معاينات النهاردة':'مفيش معاينات في الفترة دي'):`مفيش معاينات ${FILTER_ON==='next'?'قادمة':FILTER_ON==='done'?'تمت':'ملغاة'}`,
+    en:FILTER_ON==='all'?(PERIOD_ON==='today'?'No viewings today':PERIOD_ON==='month'?'No viewings from today to thirty days ahead':'No viewings from today to seven days ahead'):`No ${FILTER_ON} viewings`,
     note:'أي معاينة تتحدد هتظهر هنا باليوم والساعة والعميل.',
     noteEn:'A viewing you schedule shows here with its day, time and client.',
   });
