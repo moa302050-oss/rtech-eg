@@ -46,7 +46,7 @@
 .cx-burger{display:none}
 @media (max-width:1023px){
   .cx-shell{grid-template-columns:1fr;grid-template-areas:"main"}
-  .cx-side{position:fixed;inset-block:0;inset-inline-end:0;width:min(78vw,300px);transform:translateX(110%);transition:transform .2s}
+  .cx-side{position:fixed;inset-block:0;inset-inline-start:0;width:min(78vw,300px);transform:translateX(110%);transition:transform .2s}
   .cx-side.open{transform:none}
   .cx-scrim{position:fixed;inset:0;background:rgba(0,8,20,.6);z-index:30;display:none}
   .cx-scrim.open{display:block}
@@ -58,3 +58,12 @@
 body.cx .vs-tabbar{display:none}
 body.cx .vs-shell{padding-bottom:0}
 body.cx .cx-main>.vs-shell{min-height:100vh}
+
+/* the screens that came from v27 are phone-first: inside the console they take the full column,
+   and their own bottom dock gives way to the console sidebar */
+body.cx .vs-dock{display:none}
+body.cx .cx-main>.vs-shell{max-width:none;margin-inline:0;padding-block-end:24px}
+@media (min-width:1024px){
+  body.cx .cx-main .vs-shell{max-width:none;margin-inline:0;padding-block-end:24px}
+  body.cx .cx-main .vs-banner{height:150px}
+}
