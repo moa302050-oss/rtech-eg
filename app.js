@@ -429,6 +429,10 @@
       + '<p class="legal">الوحدات دي من إعلانات السوق، مش عروض من ريتيك.</p>'
       + '</div>';
 
+    /* the dots on the photo: drawn only where this unit has a spot defined and
+       a photo to put it on, nothing otherwise */
+    if (window.RT_HOTSPOTS && $('#galImg')) window.RT_HOTSPOTS.mount($('#galImg'), u, 0);
+
     var ua = AREAS.filter(function (a) { return a.areaKey === u.area; })[0];
     if (ua && window.L) {
       var um = window.L.map(document.getElementById('unitMap'), { zoomControl: false, scrollWheelZoom: false,
@@ -467,6 +471,7 @@
         idx = (idx + Number(b.getAttribute('data-gal')) + imgs.length) % imgs.length;
         $('#galImg').src = img(u, idx);
         $('#galCount').textContent = (idx + 1) + '/' + imgs.length;
+        if (window.RT_HOTSPOTS && $('#galImg')) window.RT_HOTSPOTS.mount($('#galImg'), u, idx);
       });
     });
 
