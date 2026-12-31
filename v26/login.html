@@ -4,57 +4,113 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://zatusueldzfqyhtvhazp.supabase.co; connect-src 'self' https://zatusueldzfqyhtvhazp.supabase.co wss://zatusueldzfqyhtvhazp.supabase.co; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#001739">
+<meta name="theme-color" content="#021428">
 <title>ريتيك · الدخول | Sign in</title>
 <link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="login-bg.css">
 <style>
-  :root{--gold:#FAC345;--ink:#001739;--line:rgba(255,255,255,.10)}
+  :root{
+    --cy:#3fe3ff; --cy2:#12a8d8; --ink:#021428; --line:rgba(120,215,255,.45);
+    --muted:#9dc2dd;
+  }
   *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
-    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;
-    background:radial-gradient(1200px 600px at 80% -10%,#0b2a52 0%,#001739 55%,#00122b 100%)}
-  .card{width:100%;max-width:400px;background:rgba(9,32,62,.86);border:1px solid var(--line);
-    border-radius:22px;padding:28px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-  .brand img{width:40px;height:36px}
-  .brand b{display:block;font-size:16px;letter-spacing:.4px}
-  .brand small{display:block;font-size:9.5px;letter-spacing:1.6px;color:#9DB2CC;margin-top:2px}
-  h1{font-size:20px;margin:0 0 4px;font-weight:700}
-  h1 small{display:block;font-size:11px;letter-spacing:1.4px;color:#9DB2CC;font-weight:400;margin-top:5px;text-transform:uppercase}
-  label{display:block;margin-top:16px;font-size:12.5px;color:#C9D6E6}
-  label small{display:block;font-size:10px;letter-spacing:1.1px;color:#7E93AE;margin-top:3px;text-transform:uppercase}
-  input{width:100%;margin-top:8px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
-    background:#04182F;color:#fff;font-size:14px;font-family:inherit;outline:none}
-  input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(250,195,69,.14)}
-  button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:12px;cursor:pointer;
-    background:linear-gradient(180deg,#FFD264,#FAC345);color:#0A2A18;font-weight:700;font-size:15px;font-family:inherit}
-  button small{display:block;font-size:10px;letter-spacing:1.2px;font-weight:600;opacity:.72;margin-top:3px;text-transform:uppercase}
-  button[disabled]{opacity:.6;cursor:progress}
-  .err{margin-top:14px;padding:11px 13px;border-radius:10px;font-size:12.5px;line-height:1.6;
-    background:rgba(255,86,86,.10);border:1px solid rgba(255,86,86,.35);color:#FFC9C9}
+  html,body{height:100%}
+  body{margin:0;min-height:100%;display:grid;place-items:center;padding:28px 16px;
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff;background-color:#021428}
+
+  .card{width:min(92vw,520px);padding:30px 34px 26px;border-radius:24px;
+    background:linear-gradient(180deg,rgba(6,32,58,.82) 0%,rgba(3,18,36,.92) 100%);
+    border:1px solid var(--line);
+    box-shadow:0 0 0 1px rgba(63,227,255,.10), 0 0 48px rgba(35,170,225,.35), 0 30px 70px rgba(0,0,0,.55),
+               inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(10px)}
+
+  .mark{display:flex;align-items:center;justify-content:center;gap:12px}
+  .mark img{width:46px;height:41px;filter:brightness(0) invert(1) drop-shadow(0 0 10px rgba(63,227,255,.55))}
+  .mark b{font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1}
+  .tagline{margin:10px 0 0;text-align:center;font-size:11px;letter-spacing:5.5px;color:#dbe9f5;opacity:.9}
+  .rule{height:1px;margin:20px 4px 22px;background:linear-gradient(90deg,transparent,rgba(63,227,255,.55),transparent)}
+
+  h1{margin:0;text-align:center;font-size:26px;font-weight:700;line-height:1.35}
+  .sub{margin:8px 0 22px;text-align:center;font-size:11.5px;letter-spacing:2.6px;color:#bcd8ec}
+
+  .field{margin-top:16px}
+  .field label{display:block;text-align:right;font-size:13px;color:#d6e7f4;margin-bottom:9px}
+  .wrap{position:relative}
+  .wrap input{width:100%;padding:15px 16px 15px 48px;border-radius:13px;font-family:inherit;font-size:14px;
+    color:#eaf6ff;background:rgba(3,20,38,.72);border:1px solid rgba(120,200,235,.28);outline:none;
+    transition:border-color .15s, box-shadow .15s}
+  .wrap input::placeholder{color:#7fa3bd}
+  .wrap input:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(63,227,255,.16), 0 0 22px rgba(63,227,255,.18)}
+  .wrap .ico{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;
+    color:#9fc6dd;pointer-events:none}
+  .wrap input:focus ~ .ico{color:var(--cy)}
+
+  .go{width:100%;margin-top:24px;padding:15px 18px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;
+    color:#022B3A;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px;
+    background:linear-gradient(180deg,#5fe9ff 0%,#2fd0f2 45%,#10a3cf 100%);
+    box-shadow:0 10px 26px rgba(20,160,210,.35), inset 0 1px 0 rgba(255,255,255,.45)}
+  .go svg{width:22px;height:22px}
+  .go span{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .go small{font-size:10px;letter-spacing:2.2px;font-weight:700;opacity:.72;margin-top:2px}
+  .go[disabled]{opacity:.65;cursor:progress}
+
+  .err{margin-top:16px;padding:11px 13px;border-radius:11px;font-size:12.5px;line-height:1.6;
+    background:rgba(255,86,86,.12);border:1px solid rgba(255,86,86,.4);color:#FFC9C9}
   .err small{display:block;font-size:10.5px;letter-spacing:.6px;opacity:.85;margin-top:2px}
-  .foot{margin-top:18px;font-size:10.5px;color:#7E93AE;text-align:center;line-height:1.7}
+
+  .diamond{margin:22px auto 10px;width:9px;height:9px;background:var(--cy);transform:rotate(45deg);
+    box-shadow:0 0 12px rgba(63,227,255,.8)}
+  .foot{margin:0;text-align:center;font-size:12px;color:#c3dced;line-height:1.9}
+  .foot small{display:block;font-size:11px;color:#8fb2c9}
   [hidden]{display:none!important}
+
+  @media (max-width:480px){
+    body{padding:18px 12px}
+    .card{padding:24px 20px 20px;border-radius:20px}
+    .mark b{font-size:26px}
+    h1{font-size:22px}
+    .sub{font-size:10.5px;letter-spacing:2px;margin-bottom:18px}
+  }
 </style>
-</head><body>
+</head><body class="login">
 <script defer src="../security.js"></script>
 <form class="card" id="f" novalidate>
-  <div class="brand">
-    <img src="../img/logo-mark.png" alt="R-TECH" width="40" height="36">
-    <span><b>R-TECH</b><small>REAL ESTATE PLATFORM</small></span>
+  <div class="mark">
+    <img src="../img/logo-mark.png" alt="R-TECH" width="46" height="41">
+    <b>R-TECH</b>
   </div>
-  <h1>الدخول إلى لوحة التحكم<small>Sign in to the console</small></h1>
+  <p class="tagline">REAL ESTATE PLATFORM</p>
+  <div class="rule"></div>
 
-  <label for="em">البريد الإلكتروني<small>Email</small></label>
-  <input id="em" name="email" type="email" autocomplete="username" dir="ltr" required>
+  <h1>الدخول إلى لوحة التحكم</h1>
+  <p class="sub">SIGN IN TO THE CONSOLE</p>
 
-  <label for="pw">كلمة المرور<small>Password</small></label>
-  <input id="pw" name="password" type="password" autocomplete="current-password" dir="ltr" required>
+  <div class="field">
+    <label for="em">البريد الإلكتروني</label>
+    <div class="wrap">
+      <input id="em" name="email" type="email" placeholder="Email" autocomplete="username" dir="ltr" required>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5.2" width="18.4" height="13.6" rx="2.4"/><path d="m3.4 6.6 8.6 6.2 8.6-6.2"/></svg>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="pw">كلمة المرور</label>
+    <div class="wrap">
+      <input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" dir="ltr" required>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.4" y="10.2" width="15.2" height="10.4" rx="2.4"/><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>
+    </div>
+  </div>
 
   <div class="err" id="err" role="alert" hidden></div>
 
-  <button type="submit" id="go">دخول<small>Sign in</small></button>
-  <p class="foot">الدخول للمالك وفريق ريتيك فقط.<br>Owner and R-TECH staff only.</p>
+  <button type="submit" class="go" id="go">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5.5 7.5 12 14 18.5"/><path d="M20 12H8"/></svg>
+    <span>دخول<small>SIGN IN</small></span>
+  </button>
+
+  <div class="diamond"></div>
+  <p class="foot">الدخول لمالك وفريق ريتيك فقط<small>Owner and R-TECH staff only.</small></p>
 </form>
 <script type="module" src="login.js"></script>
 </body></html>
