@@ -5,16 +5,88 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://zatusueldzfqyhtvhazp.supabase.co; connect-src 'self' https://zatusueldzfqyhtvhazp.supabase.co wss://zatusueldzfqyhtvhazp.supabase.co; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- security:end -->
-<script defer src="../security.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>ريتيك · المعاينات | Viewings</title><link rel="stylesheet" href="../v25/fonts.css">
+<script defer src="../security.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04101F"><title>ريتيك · المعاينات | Viewings</title>
+<link rel="stylesheet" href="../fonts.css">
 <link rel="stylesheet" href="../console/console.css">
-</head><body><main class="app">
-<header class="appbar"><p id="who" class="who"></p><h1 class="page-title">المعاينات<small>Viewings</small></h1></header>
-<nav class="tabs" aria-label="أقسام الكونسول | Console sections">
-  <a href="../v26/today.html" data-icon="today">النهاردة<small>Today</small></a>
-  <a href="review.html" data-icon="review">المراجعة<small>Review</small></a>
-  <a href="clients.html" data-icon="clients">العملاء<small>Clients</small></a>
-  <a href="viewings.html" data-icon="viewings" aria-current="true">المعاينات<small>Viewings</small></a>
-</nav>
-<div id="out"></div>
-</main>
+<link rel="stylesheet" href="../console/viewings.css">
+</head><body class="vs">
+<div class="vs-shell">
+
+  <header class="vs-banner">
+    <div class="vs-acts">
+      <a class="vs-ico" href="../notifications.html" aria-label="التنبيهات | Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a5 5 0 0 0-5 5v3.2L5.4 16h13.2L17 12.4V9.2a5 5 0 0 0-5-5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/></svg>
+        <span class="vs-badge" id="bellcount" hidden></span>
+      </a>
+      <a class="vs-ico home" href="../v26/today.html" aria-label="الرئيسية | Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/></svg>
+      </a>
+    </div>
+
+    <div class="vs-hdr">
+      <a class="vs-brand" href="../index.html">
+        <img src="../img/logo-mark.png" alt="R-TECH" width="40" height="36">
+        <span><b>R-TECH</b><small>REAL ESTATE · SMARTER</small></span>
+      </a>
+    </div>
+
+    <div class="vs-head">
+      <span class="vs-headicon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.6" width="18" height="16.4" rx="3.4"/><path d="M8 2.6v4M16 2.6v4M3 10h18"/><path d="M8.6 15.6c1-1.7 2.5-2.6 4.4-2.6s3.4.9 4.4 2.6c-1 1.7-2.5 2.6-4.4 2.6s-3.4-.9-4.4-2.6Z"/><circle cx="13" cy="15.6" r="1.3"/></svg>
+      </span>
+      <h1>المعاينات<small>Viewings</small></h1>
+    </div>
+  </header>
+
+  <main class="vs-panel">
+    <p id="who" class="vs-who"></p>
+
+    <nav class="vs-filters" aria-label="تصفية المعاينات | Filter viewings">
+      <button type="button" data-filter="all" aria-pressed="true">جميع المعاينات
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="15.2" rx="3.2"/><path d="M8 3.2v4M16 3.2v4M3.4 10.6h17.2"/></svg>
+      </button>
+      <button type="button" data-filter="next" aria-pressed="false">قادمة
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6V12l3 1.9"/></svg>
+      </button>
+      <button type="button" data-filter="done" aria-pressed="false">تمت
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+      </button>
+      <button type="button" data-filter="cancel" aria-pressed="false">ملغاة
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>
+      </button>
+    </nav>
+
+    <div id="out"></div>
+  </main>
+
+  <nav class="vs-tabbar" aria-label="التنقل | Navigation">
+    <a class="vs-tab" href="../v26/today.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>الرئيسية<small>Home</small></span>
+    </a>
+    <a class="vs-tab" href="../map.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.8v13.4L9 18l6 2.4 5.5-2.3V4.6L15 7z"/><path d="M9 4.5V18M15 7v13.4"/></svg>
+      <span>خريطة<small>Map</small></span>
+    </a>
+    <a class="vs-tab" href="../saved.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.2-4.6-7.2-9.4A4 4 0 0 1 12 7.6 4 4 0 0 1 19.2 10.6C19.2 15.4 12 20 12 20Z"/></svg>
+      <span>المحفوظات<small>Saved</small></span>
+    </a>
+    <button class="vs-mic" type="button" id="mic">
+      <span class="bubble">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 18v3"/></svg>
+      </span>
+      <span>بحث صوتي<small>Voice Search</small></span>
+    </button>
+    <a class="vs-tab" href="../notifications.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2a5 5 0 0 0-5 5v3.2L5.4 16h13.2L17 12.4V9.2a5 5 0 0 0-5-5Z"/><path d="M9.8 19a2.4 2.4 0 0 0 4.4 0"/></svg>
+      <span>التنبيهات<small>Notifications</small></span>
+    </a>
+    <a class="vs-tab" href="../profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.4 3.6-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>
+      <span>حسابي<small>My Account</small></span>
+    </a>
+  </nav>
+
+</div>
 <script type="module" src="viewings.js"></script></body></html>
