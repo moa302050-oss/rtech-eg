@@ -37,9 +37,15 @@ tags = ["password"]
   # purpose: the same string in any new commit still fails the scan.
   [[rules.allowlists]]
   description = "the demo password before the accounts were rotated"
+  # f0f1f36 is the security checklist itself: it listed the same, already
+  # rotated password in a before/after table while recording the rotation.
+  # The next commit (f656e9e) took the value out of the document, so the string
+  # exists in that one commit only. Same closed finding, same pinned shape: the
+  # value in any new commit still fails the scan.
   commits = [
     "70d9917329286bcf0f03eabe0440987ec02ff05a",
     "729c725a46e71dba50eac851db3159cd870e9567",
+    "f0f1f36012e2994d32a46bea20a99b86de524d24",
   ]
 
 # The publishable/anon key is public by design: it is in the pages on purpose
