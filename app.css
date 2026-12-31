@@ -154,7 +154,8 @@ input,select{font:inherit;color:inherit}
   font-size:9.5px;padding:3px 9px;color:var(--ink)}
 
 /* ---------- unit page ---------- */
-.gal{position:relative;margin:-56px 0 0}
+.gal{position:relative;margin:0}
+.gal:has(img){margin:-56px 0 0}
 .gal img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .gal::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,16,29,.72) 0%,transparent 30%,transparent 60%,var(--navy) 100%)}
 .gal .count{position:absolute;bottom:12px;inset-inline-end:14px;font-size:10px;color:var(--ink);
@@ -279,6 +280,7 @@ input,select{font:inherit;color:inherit}
   #mapSheet{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .shotcount{display:none}
   .ugrid2{display:grid;grid-template-columns:1.5fr .9fr;gap:22px;align-items:start}
+  .ugrid2:not(:has(.gal img)){grid-template-columns:minmax(0,412px);justify-content:start}
   .gal{border-radius:22px;overflow:hidden;margin:0}
   .gal img{aspect-ratio:16/10}
   .gal::after{display:none}
@@ -530,7 +532,7 @@ body::before{background:radial-gradient(120% 55% at 50% 0%,#0D2438 0%,#061220 62
 .pcard .pmeta span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .pcard .pmeta svg{width:9px;height:9px;color:#8A99AA;flex:0 0 9px}
 .pcard .pmeta .en{font-family:'Poppins',var(--fd);font-size:7.5px}
-.pcard .price{margin-block-start:5px;font-family:'Poppins',var(--fd);font-weight:700;font-size:12px;color:#C08E2C;
+.pcard .price{margin-block-start:5px;font-family:'Poppins',var(--fd);font-weight:700;font-size:12px;color:#8F6317;
   direction:ltr;text-align:center;white-space:nowrap}
 .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 
