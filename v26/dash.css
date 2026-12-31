@@ -184,3 +184,6 @@
   .db-table td:not([data-l])::before{content:""}
   .db-status{padding-bottom:150px}
 }
+
+/* the console's mobile dock belongs to the phone: on a wide screen the sidebar is the navigation */
+@media (min-width:1024px){.vs-dock{display:none}}
