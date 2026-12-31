@@ -58,3 +58,12 @@
 body.cx .vs-tabbar{display:none}
 body.cx .vs-shell{padding-bottom:0}
 body.cx .cx-main>.vs-shell{min-height:100vh}
+
+/* the screens that came from v27 are phone-first: inside the console they take the full column,
+   and their own bottom dock gives way to the console sidebar */
+body.cx .vs-dock{display:none}
+body.cx .cx-main>.vs-shell{max-width:none;margin-inline:0;padding-block-end:24px}
+@media (min-width:1024px){
+  body.cx .cx-main .vs-shell{max-width:none;margin-inline:0;padding-block-end:24px}
+  body.cx .cx-main .vs-banner{height:150px}
+}
