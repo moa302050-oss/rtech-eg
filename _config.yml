@@ -6,13 +6,23 @@
 # deleted, and deleting a line here publishes that version again — but they are
 # not the product, they were reachable on the live site, and no current page
 # links to them (checked 31 Dec 2026). The complete fix is the move to
-# Cloudflare Pages from one folder with the product only (docs/SECURITY-CHECKLIST.md
-# أ15/ب3), which is the owner's call; this is the reversible half that needs
-# nobody and breaks nothing.
+# Cloudflare Pages from one folder with the product only
+# (docs/SECURITY-CHECKLIST.md أ15/ب3), which is the owner's call; this is the
+# reversible half that needs nobody.
 #
-# The Jekyll defaults are repeated on purpose: setting `exclude` replaces the
-# default list instead of adding to it, and `node_modules/` and `vendor/` must
-# stay unpublished exactly as they are today.
+# Two things learned the hard way on 31 Dec 2026, both written here so the next
+# person does not repeat them:
+#
+# 1. Pages matches an entry as a **path prefix**, not as a whole name. The first
+#    version of this file listed `v2`, which also swallowed v20 … v27 — the
+#    console pages went 404 on the live site. Every version entry therefore
+#    carries a trailing slash: `v2/` cannot match `v25/`.
+# 2. The Jekyll defaults are repeated below on purpose: setting `exclude`
+#    replaces the default list instead of adding to it, and `node_modules/` and
+#    `vendor/` have to stay unpublished exactly as they are today.
+#
+# Each version is listed twice (`v2/` and `v2/**`) so the exclusion holds under
+# either reading of the matcher, prefix or glob.
 
 exclude:
   - .sass-cache
@@ -26,25 +36,47 @@ exclude:
   - vendor/gems/
   - vendor/ruby/
   # old design versions — kept in git, not published
-  - v2
-  - v4
-  - v5
-  - v6
-  - v7
-  - v8
-  - v9
-  - v10
-  - v11
-  - v12
-  - v13
-  - v14
-  - v15
-  - v16
-  - v17
-  - v18
-  - v19
-  - v20
-  - v21
-  - v22
-  - v23
-  - v24
+  - v2/
+  - v4/
+  - v5/
+  - v6/
+  - v7/
+  - v8/
+  - v9/
+  - v10/
+  - v11/
+  - v12/
+  - v13/
+  - v14/
+  - v15/
+  - v16/
+  - v17/
+  - v18/
+  - v19/
+  - v20/
+  - v21/
+  - v22/
+  - v23/
+  - v24/
+  - v2/**
+  - v4/**
+  - v5/**
+  - v6/**
+  - v7/**
+  - v8/**
+  - v9/**
+  - v10/**
+  - v11/**
+  - v12/**
+  - v13/**
+  - v14/**
+  - v15/**
+  - v16/**
+  - v17/**
+  - v18/**
+  - v19/**
+  - v20/**
+  - v21/**
+  - v22/**
+  - v23/**
+  - v24/**
