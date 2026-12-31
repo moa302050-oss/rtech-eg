@@ -74,3 +74,9 @@ body.cx .cx-main>.vs-shell{max-width:none;margin-inline:0;padding-block-end:24px
   body.cx .cx-side{left:auto!important;right:0!important;transform:translateX(110%)}
   body.cx .cx-side.open{transform:none}
 }
+
+/* the row count belongs beside the screen title, as a labelled chip */
+.cx-h .cx-count{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#A6B7CB;
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 11px;margin-inline-start:10px}
+.cx-h .cx-count b{font-size:13px;color:#fff;font-weight:600}
+.cx-h .cx-count small{font-size:11px;opacity:.8}
