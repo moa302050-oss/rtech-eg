@@ -49,7 +49,9 @@ const districtOf = u => u.district || u.area || '';
 const PCOLS = 'id,code,status,area,sector,deal,price,price_period,unit_type,size_m2,district,compound,created_at,owner_id,published_at';
 const CCOLS = 'id,reference_code,full_name,deal,area,status,next_step,next_step_due,created_at';
 const VCOLS = 'id,scheduled_at,result,property_id,created_at';
-let D = { units: [], clients: [], viewings: [], requests: [], late: [], search: [] }, LIVE = false;
+const CAP = 1000;                       /* hard ceiling on any row-returning query */
+let D = { rows: [], latest: [], review: [], requests: [], late: [], clients: [], viewings: [],
+          chart: { units: [], clients: [], viewings: [] }, S: {} }, LIVE = false, CAPPED = false;
 
 async function load() {
   const { data } = await sb.auth.getSession();
@@ -61,17 +63,46 @@ async function load() {
   document.getElementById('who').textContent = prof?.app_role ? 'الدور · ' + prof.app_role : 'مستخدم · user';
   document.getElementById('avatar').textContent = (name || 'R').trim().charAt(0);
 
-  const grab = async (table, cols) => {
-    const { data, error } = await sb.from(table).select(cols);
-    if (error) { console.warn(table, error.message); return []; }
-    return data || [];
+  /* headline numbers: server-side counts, zero rows transferred */
+  const head = (table, build) => {
+    let q = sb.from(table).select('id', { count: 'exact', head: true });
+    if (build) q = build(q);
+    return q.then(r => (r.error ? null : (r.count || 0)));
   };
-  D.units = await grab('properties', PCOLS);
-  D.clients = await grab('v_clients', CCOLS);
-  D.viewings = await grab('viewings', VCOLS);
-  D.requests = await grab('owner_requests', '*');
-  D.late = await grab('v_late', '*');
-  D.search = await grab('search_requests', 'id,status,created_at,full_name,area,deal');
+  const rowsQ = (table, cols, build) => {
+    let q = sb.from(table).select(cols);
+    if (build) q = build(q);
+    return q.then(r => (r.error ? [] : (r.data || [])));
+  };
+  const since = new Date(Date.now() - 8 * 7 * 864e5).toISOString();
+
+  const [total, reviewQ, leads, ownerReq, viewingsN] = await Promise.all([
+    head('properties'),
+    head('properties', q => q.in('status', ['draft', 'review'])),
+    head('search_requests'),
+    head('owner_requests'),
+    head('viewings')
+  ]);
+  D.S = { total, reviewQ, leads, ownerReq, viewings: viewingsN, deals: null };
+
+  /* rows: one narrow, capped slice for the breakdowns, plus small lists for the panels */
+  const [rows, latest, review, reqs, late, clients, viewRows, chUnits, chClients, chView] = await Promise.all([
+    rowsQ('properties', 'unit_type,district,area,owner_id,price,deal', q => q.limit(CAP)),
+    rowsQ('properties', PCOLS, q => q.order('created_at', { ascending: false }).limit(6)),
+    rowsQ('properties', PCOLS, q => q.in('status', ['review', 'draft']).order('created_at').limit(6)),
+    rowsQ('owner_requests', '*', q => q.order('created_at', { ascending: false }).limit(6)),
+    rowsQ('v_late', '*', q => q.limit(6)),
+    rowsQ('v_clients', CCOLS, q => q.order('created_at', { ascending: false }).limit(6)),
+    rowsQ('viewings', VCOLS, q => q.order('created_at', { ascending: false }).limit(6)),
+    rowsQ('properties', 'created_at', q => q.gte('created_at', since)),
+    rowsQ('v_clients', 'created_at', q => q.gte('created_at', since)),
+    rowsQ('viewings', 'created_at', q => q.gte('created_at', since))
+  ]);
+  D.rows = rows;
+  CAPPED = (total || 0) > CAP;
+  D.latest = latest; D.review = review; D.requests = reqs; D.late = late;
+  D.clients = clients; D.viewings = viewRows;
+  D.chart = { units: chUnits, clients: chClients, viewings: chView };
   return true;
 }
 
@@ -84,64 +115,68 @@ const ICON = {
   review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2a7.8 7.8 0 1 1-7.4 10.2"/><path d="M12 8.2V12l2.6 1.8"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.2 2.6 2.6 5-5.2"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="3.6" height="14" rx="1.4"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.4"/></svg>',
+  deal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.6 12 4l8 4.6v6.8L12 20l-8-4.6z"/><path d="M12 11.4v8.6M4 8.6l8 2.8 8-2.8"/></svg>',
   inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 12.4 6 5.4h12l2.6 7v5.2a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6z"/><path d="M3.4 12.4h4.2l1.2 2.4h6.4l1.2-2.4h4.2"/></svg>',
   rate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7.5 15 3.6-4 3 2.4 4.4-6"/></svg>'
 };
 
-function delta(now, before) {
-  if (!before && !now) return { cls: 'flat', txt: '— · لا تغيير' };
-  if (!before) return { cls: 'flat', txt: 'جديد · new' };
-  const pct = Math.round(((now - before) / before) * 100);
-  if (pct === 0) return { cls: 'flat', txt: '0% · ثابت' };
-  return { cls: pct > 0 ? 'up' : 'down', txt: (pct > 0 ? '↑ +' : '↓ ') + pct + '%' };
-}
-
-function countWindow(rows, field, days) {
-  const now = Date.now(), span = days * 86400000;
-  let cur = 0, prev = 0;
-  for (const r of rows) {
-    const t = new Date(r[field] || 0).getTime();
-    if (!t) continue;
-    if (t > now - span) cur++;
-    else if (t > now - span * 2) prev++;
-  }
-  return { cur, prev };
-}
-
 function kpis() {
-  const byStatus = st => D.units.filter(u => u.status === st).length;
-  const total = D.units.length;
-  const review = byStatus('review') + byStatus('draft');
-  const published = byStatus('published') + byStatus('reserved') + byStatus('sold_rented');
-  const paused = byStatus('paused') + byStatus('rejected');
-  const decided = D.units.filter(u => ['published', 'reserved', 'sold_rented', 'rejected', 'paused'].includes(u.status)).length;
-  const rate = decided ? Math.round((published / decided) * 100) : null;
-  const w = countWindow(D.units, 'created_at', 30);
+  const S = D.S, dash = '—';
+  const card = (icon, n, ar, en, sub, link) => ({ icon, n, ar, en, sub, link });
   const cards = [
-    { icon: ICON.units, n: num(total), ar: 'إجمالي العقارات', en: 'All properties', d: delta(w.cur, w.prev),
-      sub: num(byStatus('draft')) + ' مسودة · drafts' },
-    { icon: ICON.review, n: num(review), ar: 'بانتظار المراجعة', en: 'Waiting for review',
-      d: { cls: 'flat', txt: review ? 'محتاج قرار · needs a call' : 'مفيش حاجة · clear' } },
-    { icon: ICON.check, n: num(published), ar: 'العقارات المنشورة', en: 'Published',
-      d: { cls: 'flat', txt: total ? Math.round((published / total) * 100) + '% من الإجمالي · of all' : '—' } },
-    { icon: ICON.pause, n: num(paused), ar: 'العقارات الموقوفة', en: 'Paused or rejected',
-      d: { cls: 'flat', txt: paused ? 'مراجعة مطلوبة · review' : 'مفيش · none' } },
-    (() => { const q = countWindow(D.search, 'created_at', 30);
-      return { icon: ICON.inbox, n: num(D.search.length), ar: 'طلبات التواصل', en: 'Contact requests',
-        d: delta(q.cur, q.prev), sub: D.search.length ? 'آخر ٣٠ يوم · last 30d: ' + num(q.cur) : 'مفيش طلبات · none' }; })(),
-    { icon: ICON.rate, n: rate == null ? '—' : rate + '%', ar: 'معدل الاعتماد', en: 'Approval rate',
-      d: { cls: 'flat', txt: decided ? num(decided) + ' تم البت فيها · decided' : 'مفيش قرارات لسه · none yet' } }
+    card(ICON.units, num(S.total ?? 0), 'إجمالي العقارات', 'Total properties', 'كل الحالات · every status'),
+    card(ICON.review, num(S.reviewQ ?? 0), 'بانتظار الاعتماد', 'Review queue',
+      (S.reviewQ ? 'محتاج قرار · needs a call' : 'مفيش حاجة · clear'), '../v27/review.html'),
+    card(ICON.clients, num(S.leads ?? 0), 'طلبات العملاء', 'Leads', 'طلبات التواصل · contact requests', '../v27/clients.html'),
+    card(ICON.inbox, num(S.ownerReq ?? 0), 'طلبات الملاك', 'Owner requests', 'طلبات الإضافة · listing requests', '../owner.html'),
+    card(ICON.viewings, num(S.viewings ?? 0), 'المعاينات', 'Viewings', 'كل المعاينات · all viewings', '../v27/viewings.html'),
+    card(ICON.deal, S.deals == null ? dash : num(S.deals), 'الصفقات', 'Transactions',
+      S.deals == null ? 'مفيش جدول صفقات · no deals table yet' : 'صفوف جدول الصفقات · deals table')
   ];
-  document.getElementById('kpis').innerHTML = cards.map(k => `<article class="db-card db-kpi">
-    <span class="ico" aria-hidden="true">${k.icon}</span>
-    <div><b>${k.n}</b><span class="lbl">${k.ar}<small>${k.en}</small></span>
-    <span class="db-delta ${k.d.cls}">${k.d.txt}</span>${k.sub ? `<span class="db-sub">${k.sub}</span>` : ''}</div></article>`).join('');
+  document.getElementById('kpis').innerHTML = cards.map(k => {
+    const body = `<span class="ico" aria-hidden="true">${k.icon}</span>
+      <div><b>${k.n}</b><span class="lbl">${k.ar}<small>${k.en}</small></span>
+      <span class="db-delta flat">${k.sub}</span></div>`;
+    return k.link
+      ? `<a class="db-card db-kpi" href="${k.link}">${body}</a>`
+      : `<article class="db-card db-kpi">${body}</article>`;
+  }).join('');
+  definitions();
+}
+
+/* what each headline number actually counts, on the screen, not in a footnote */
+function definitions() {
+  const el = document.getElementById('kpiDefs');
+  if (!el) return;
+  const S = D.S;
+  const defs = [
+    ['إجمالي العقارات · Total properties',
+      'كل صف في جدول properties، أي حالة · every row in properties, whatever its status',
+      num(S.total ?? 0)],
+    ['بانتظار الاعتماد · Review queue',
+      'الحالة مسودة أو قيد المراجعة · status in (draft, review)',
+      num(S.reviewQ ?? 0)],
+    ['طلبات العملاء · Leads',
+      'كل صف في search_requests، من أي مصدر · every row in search_requests',
+      num(S.leads ?? 0)],
+    ['طلبات الملاك · Owner requests',
+      'كل صف في owner_requests · every row in owner_requests',
+      num(S.ownerReq ?? 0)],
+    ['المعاينات · Viewings',
+      'كل صف في viewings، مجدولة أو تمت · every row in viewings, scheduled or done',
+      num(S.viewings ?? 0)],
+    ['الصفقات · Transactions',
+      'محسوبة من جدول الصفقات — الجدول مش موجود في قاعدة البيانات لحد الآن، فمفيش رقم. الرقم يظهر أول ما الجدول يتعمل · counted from a deals table, which does not exist yet, so no number is shown',
+      '—']
+  ];
+  el.innerHTML = `<div class="db-card-head"><h2>تعريف الأرقام<small>What each number counts</small></h2></div>
+    <ul class="db-defs">${defs.map(([t, d, v]) => `<li><b>${t}</b><span>${d}</span><em>${v}</em></li>`).join('')}</ul>
+    ${CAPPED ? `<p class="db-defs-note">التوزيعات تحت محسوبة على آخر ${num(CAP)} وحدة · breakdowns below cover the latest ${num(CAP)} units only</p>` : ''}`;
 }
 
 /* ---------------- review queue ---------------- */
 function reviewQueue() {
-  const rows = D.units.filter(u => u.status === 'review' || u.status === 'draft')
-    .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0)).slice(0, 6);
+  const rows = D.review;
   const el = document.getElementById('review');
   if (!el) return;
   el.innerHTML = `<div class="db-card-head">
@@ -170,9 +205,9 @@ function chart() {
   const W = 620, H = 236, PADL = 46, PADB = 30, PADT = 14;
   const w = weeks(8);
   const series = [
-    { key: 'units', ar: 'وحدات', en: 'Units', color: '#FAC345', rows: D.units },
-    { key: 'clients', ar: 'عملاء', en: 'Clients', color: '#4FA3FF', rows: D.clients },
-    { key: 'viewings', ar: 'معاينات', en: 'Viewings', color: '#35D07F', rows: D.viewings }
+    { key: 'units', ar: 'وحدات', en: 'Units', color: '#FAC345', rows: D.chart.units },
+    { key: 'clients', ar: 'عملاء', en: 'Clients', color: '#4FA3FF', rows: D.chart.clients },
+    { key: 'viewings', ar: 'معاينات', en: 'Viewings', color: '#35D07F', rows: D.chart.viewings }
   ].map(s => ({
     ...s,
     pts: w.map(b => s.rows.filter(r => {
@@ -210,12 +245,12 @@ function chart() {
 /* ---------------- donut: units by type ---------------- */
 function donut() {
   const groups = {};
-  for (const u of D.units) {
+  for (const u of D.rows) {
     const raw = String(u.unit_type || 'غير محدد').split('|')[0].trim();
     groups[raw] = (groups[raw] || 0) + 1;
   }
   const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
-  const total = D.units.length;
+  const total = D.rows.length;
   const COLORS = ['#FAC345', '#4FA3FF', '#35D07F', '#B07BFF', '#F5A623', '#FF6B6B'];
   const R = 52, C = 2 * Math.PI * R;
   let acc = 0;
@@ -238,48 +273,57 @@ function donut() {
 }
 
 /* ---------------- map: real Esri tiles (same source as the public site), pins from real rows ---------------- */
-const LL = {
-  'الشيخ زايد': [30.010, 30.975], 'زايد': [30.010, 30.975], 'حدائق أكتوبر': [29.950, 30.870],
-  '٦ أكتوبر': [29.928, 30.918], 'أكتوبر': [29.928, 30.918], '6 أكتوبر': [29.928, 30.918],
-  'التجمع الخامس': [30.030, 31.470], 'التجمع': [30.030, 31.470], 'الرحاب': [30.062, 31.490],
-  'القاهرة الجديدة': [30.030, 31.470], 'الشروق': [30.145, 31.620], 'العبور': [30.220, 31.470],
-  'العاصمة الإدارية': [30.005, 31.735], 'العاصمة': [30.005, 31.735], 'العين السخنة': [29.600, 32.330],
-  'السخنة': [29.600, 32.330], 'المعادي': [29.960, 31.257], 'مدينة نصر': [30.051, 31.366],
-  'مصر الجديدة': [30.091, 31.330], 'الزمالك': [30.060, 31.220], 'المهندسين': [30.060, 31.200],
-  'الدقي': [30.038, 31.210], 'الهرم': [29.977, 31.134], 'فيصل': [29.995, 31.160],
-  'شبرا': [30.100, 31.245], 'حلوان': [29.850, 31.330], 'الساحل': [30.950, 28.750]
-};
+/* the nine areas the site works in, with their real coordinates — the same list the public map uses */
+const AREAS = [
+  { ar: 'العاصمة الإدارية', en: 'New Capital', ll: [30.005, 31.735], aliases: ['العاصمة الإدارية', 'العاصمة'], x: 82, y: 50, w: 16, h: 12 },
+  { ar: 'مستقبل سيتي', en: 'Mostakbal City', ll: [30.085, 31.635], aliases: ['مستقبل سيتي', 'مستقبل'], x: 66, y: 22, w: 18, h: 12 },
+  { ar: 'القاهرة الجديدة', en: 'New Cairo', ll: [30.030, 31.470], aliases: ['القاهرة الجديدة', 'التجمع الخامس', 'التجمع', 'الرحاب'], x: 56, y: 46, w: 18, h: 14 },
+  { ar: 'الشيخ زايد', en: 'Sheikh Zayed', ll: [30.010, 30.975], aliases: ['الشيخ زايد', 'زايد'], x: 12, y: 34, w: 20, h: 14 },
+  { ar: '6 أكتوبر', en: '6th of October', ll: [29.928, 30.918], aliases: ['6 أكتوبر', '٦ أكتوبر', 'أكتوبر', 'حدائق أكتوبر'], x: 8, y: 52, w: 20, h: 14 },
+  { ar: 'الساحل', en: 'North Coast', ll: [30.950, 28.750], aliases: ['الساحل', 'الساحل الشمالي'], x: 2, y: 6, w: 22, h: 14 },
+  { ar: 'العين السخنة', en: 'Ain Sokhna', ll: [29.600, 32.330], aliases: ['العين السخنة', 'السخنة'], x: 70, y: 66, w: 16, h: 12 },
+  { ar: 'العبور', en: 'El Obour', ll: [30.220, 31.470], aliases: ['العبور'], x: 56, y: 8, w: 16, h: 12 },
+  { ar: 'الشروق', en: 'El Shorouk', ll: [30.145, 31.620], aliases: ['الشروق'], x: 72, y: 34, w: 14, h: 11 }
+];
+const AREA_OF = name => AREAS.find(a => a.aliases.includes(String(name || '').trim())) || null;
 let MAPOBJ = null;
+
+const unitHref = u => '../unit.html?code=' + encodeURIComponent(u.code || '');
+const unitRow = u => `<a class="db-map-unit" href="${unitHref(u)}">
+    <b dir="ltr">${esc(u.code || '—')}</b>
+    <span>${esc((u.unit_type || 'وحدة').split('|')[0].trim())}${u.size_m2 ? ' · ' + num(u.size_m2) + ' م²' : ''}</span>
+    <small>${esc(districtOf(u) || 'بدون منطقة')}${u.price ? ' · ' + egp(u.price) : ''}</small></a>`;
 
 function mapNote(placed, unplaced) {
   return `<span class="db-map-note">${num(placed)} وحدة على الخريطة · units${unplaced ? ' · ' + num(unplaced) + ' بدون منطقة · no district' : ''}</span>
     <span class="db-map-key">المواقع تقريبية حسب المنطقة · approximate by district</span>`;
 }
 
+function mapGroups() {
+  const groups = new Map();
+  let unplaced = 0;
+  for (const u of D.rows) {
+    const area = AREA_OF(districtOf(u));
+    if (!area) { unplaced++; continue; }
+    const g = groups.get(area.ar) || { area, units: [] };
+    g.units.push(u);
+    groups.set(area.ar, g);
+  }
+  return { groups, unplaced, placed: [...groups.values()].reduce((n, g) => n + g.units.length, 0) };
+}
+
 function mapPanel() {
   const el = document.getElementById('map');
   if (!el) return;
-  const groups = new Map();
-  let unplaced = 0;
-  for (const u of D.units) {
-    const name = String(districtOf(u) || '').trim();
-    const ll = LL[name];
-    if (!ll) { unplaced++; continue; }
-    const g = groups.get(name) || { ll, units: [] };
-    g.units.push(u);
-    groups.set(name, g);
-  }
-  const placed = [...groups.values()].reduce((n, g) => n + g.units.length, 0);
+  const { groups, unplaced, placed } = mapGroups();
   const list = [...groups.values()];
 
-  if (!window.L || !list.length) { schematicMap(el, placed, unplaced); return; }
+  if (!window.L) { schematicMap(el, groups, placed, unplaced); return; }
 
   el.innerHTML = `<div class="db-map"><div class="db-map-canvas" id="mapCanvas"></div>${mapNote(placed, unplaced)}</div>`;
   const canvas = document.getElementById('mapCanvas');
   if (MAPOBJ) { try { MAPOBJ.remove(); } catch (e) {} MAPOBJ = null; }
-  const map = window.L.map(canvas, {
-    zoomControl: false, scrollWheelZoom: false, attributionControl: false, worldCopyJump: false
-  });
+  const map = window.L.map(canvas, { zoomControl: false, scrollWheelZoom: false, attributionControl: false, worldCopyJump: false });
   MAPOBJ = map;
   window.L.control.attribution({ prefix: false }).addTo(map);
   let tileErrors = 0;
@@ -289,7 +333,7 @@ function mapPanel() {
   });
   tiles.on('tileerror', () => {
     tileErrors++;
-    if (tileErrors >= 3) { try { map.remove(); } catch (e) {} MAPOBJ = null; schematicMap(el, placed, unplaced); }
+    if (tileErrors >= 3) { try { map.remove(); } catch (e) {} MAPOBJ = null; schematicMap(el, groups, placed, unplaced); }
   });
   tiles.addTo(map);
   const pts = [];
@@ -300,66 +344,72 @@ function mapPanel() {
       html: `<span class="db-pin-dot">${n > 1 ? n : ''}</span>`,
       iconSize: [18, 18], iconAnchor: [9, 9]
     });
-    window.L.marker(g.ll, { icon, keyboard: false, riseOnHover: true }).addTo(map)
-      .bindTooltip(`${esc(g.units[0] ? districtOf(g.units[0]) : '')} · ${num(n)} ${n === 1 ? 'وحدة · unit' : 'وحدات · units'}`,
-        { direction: 'top', offset: [0, -8], className: 'db-map-tip' });
-    pts.push(g.ll);
+    const marker = window.L.marker(g.area.ll, { icon, keyboard: true, riseOnHover: true, title: g.area.ar });
+    marker.addTo(map);
+    if (n === 1) {
+      marker.bindTooltip(`${esc(g.area.ar)} · ${esc(g.units[0].code || '')}`, { direction: 'top', offset: [0, -8], className: 'db-map-tip' });
+      marker.on('click', () => { location.href = unitHref(g.units[0]); });
+    } else {
+      marker.bindTooltip(`${esc(g.area.ar)} · ${num(n)} وحدات · units`, { direction: 'top', offset: [0, -8], className: 'db-map-tip' });
+      marker.bindPopup(`<div class="db-map-pop"><b>${esc(g.area.ar)} · ${num(n)} وحدات</b>${g.units.map(unitRow).join('')}</div>`,
+        { className: 'db-map-popwrap', maxWidth: 260, minWidth: 200, autoPan: true });
+      marker.on('click', () => marker.openPopup());
+    }
+    pts.push(g.area.ll);
   }
-  map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: 11 });
+  if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: 11 });
+  else map.setView([30.03, 31.35], 9);
   setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 250);
 }
 
-/* fallback: labelled districts drawn by hand, used when Leaflet or the tiles are unavailable */
-function schematicMap(el, placed, unplaced) {
-  const ZONES = [
-    { ar: '٦ أكتوبر', match: ['٦ أكتوبر', 'أكتوبر', 'حدائق أكتوبر', '6 أكتوبر'], x: 3, y: 46, w: 22, h: 22 },
-    { ar: 'الشيخ زايد', match: ['الشيخ زايد', 'زايد'], x: 8, y: 26, w: 24, h: 17 },
-    { ar: 'الهرم', match: ['الهرم', 'فيصل'], x: 21, y: 55, w: 16, h: 15 },
-    { ar: 'المعادي', match: ['المعادي'], x: 39, y: 48, w: 19, h: 18 },
-    { ar: 'مدينة نصر', match: ['مدينة نصر'], x: 55, y: 24, w: 21, h: 16 },
-    { ar: 'مصر الجديدة', match: ['مصر الجديدة', 'الزمالك', 'المهندسين', 'الدقي'], x: 45, y: 6, w: 26, h: 14 },
-    { ar: 'التجمع الخامس', match: ['التجمع الخامس', 'التجمع', 'الرحاب', 'الشروق'], x: 64, y: 42, w: 24, h: 18 },
-    { ar: 'العاصمة الإدارية', match: ['العاصمة الإدارية', 'العاصمة'], x: 80, y: 62, w: 17, h: 13 },
-    { ar: 'العين السخنة', match: ['العين السخنة', 'السخنة'], x: 66, y: 66, w: 12, h: 12 }
-  ];
-  const hits = new Map();
-  for (const u of D.units) {
-    const name = String(districtOf(u) || '').trim();
-    const z = ZONES.find(z => z.match.includes(name));
-    if (z) { const a = hits.get(z) || []; a.push(u); hits.set(z, a); }
-  }
-  const zones = ZONES.map(z => {
-    const units = hits.get(z) || [];
+/* fallback: the same nine areas drawn by hand, used when Leaflet or the tiles are unavailable */
+function schematicMap(el, groups, placed, unplaced) {
+  const zones = AREAS.map((a, i) => {
+    const g = groups.get(a.ar);
+    const units = g ? g.units : [];
     const on = units.length > 0;
-    const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
-    const dots = units.slice(0, 3).map((u, i) => {
-      const dx = units.length === 1 ? 0 : (i - (Math.min(units.length, 3) - 1) / 2) * 4.6;
-      return `<circle class="db-pin" cx="${(cx + dx).toFixed(1)}" cy="${(cy - 1.4).toFixed(1)}" r="1.9"/>
-              <circle cx="${(cx + dx).toFixed(1)}" cy="${(cy - 1.4).toFixed(1)}" r="4.4" fill="rgba(250,195,69,.16)"/>`;
-    }).join('');
-    return `<g>
-      <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4"
+    const cx = a.x + a.w / 2, cy = a.y + a.h / 2;
+    const dot = on ? `<circle class="db-pin" cx="${cx.toFixed(1)}" cy="${(cy + 1.4).toFixed(1)}" r="2.1"/>
+      <circle cx="${cx.toFixed(1)}" cy="${(cy + 1.4).toFixed(1)}" r="4.8" fill="rgba(250,195,69,.16)"/>
+      ${units.length > 1 ? `<text x="${(cx + 6).toFixed(1)}" y="${(cy + 2.6).toFixed(1)}" text-anchor="middle" font-size="3" fill="#FAC345">${units.length}</text>` : ''}` : '';
+    return `<g class="db-zone${on ? ' on' : ''}" data-area="${i}" role="button" tabindex="0" aria-label="${esc(a.ar)}">
+      <rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="4"
         fill="${on ? 'rgba(250,195,69,.07)' : 'rgba(166,183,203,.045)'}"
         stroke="${on ? 'rgba(250,195,69,.34)' : 'rgba(166,183,203,.16)'}" stroke-width=".5"/>
-      <text x="${cx.toFixed(1)}" y="${(z.y + 4.4).toFixed(1)}" text-anchor="middle" font-size="3.3" fill="${on ? '#E8C87A' : '#7B93AE'}">${esc(z.ar)}</text>
-      ${dots}</g>`;
+      <text x="${cx.toFixed(1)}" y="${(a.y + 4.4).toFixed(1)}" text-anchor="middle" font-size="3.1" fill="${on ? '#E8C87A' : '#7B93AE'}">${esc(a.ar)}</text>
+      ${dot}</g>`;
   }).join('');
   el.innerHTML = `<div class="db-map">
-    <svg viewBox="0 0 100 84" role="img" aria-label="خريطة مناطق القاهرة الكبرى مع الوحدات | districts of Greater Cairo with the units">
+    <svg viewBox="0 0 100 84" role="img" aria-label="خريطة مناطق القاهرة الكبرى مع الوحدات | the nine areas with their units">
       <rect width="100" height="84" fill="#03152E"/>
-      <path d="M27 84 C31 66 35 52 41 38 C45 28 47 16 45 0" fill="none" stroke="#123E6B" stroke-width="4.6" stroke-linecap="round"/>
-      <text x="36.5" y="17.5" text-anchor="middle" font-size="3.1" fill="#2F5F92">النيل · Nile</text>
+      <path d="M40 84 C42 66 44 52 47 38 C49 26 48 14 46 0" fill="none" stroke="#123E6B" stroke-width="4.2" stroke-linecap="round"/>
+      <text x="43" y="30" text-anchor="middle" font-size="2.8" fill="#2F5F92">النيل · Nile</text>
       ${zones}
     </svg>
     ${mapNote(placed, unplaced)}
+    <div class="db-map-list" id="mapList" hidden></div>
   </div>`;
+  const open = i => {
+    const a = AREAS[i];
+    const g = groups.get(a.ar);
+    const box = el.querySelector('#mapList');
+    if (!box) return;
+    if (!g) { box.hidden = true; return; }
+    box.innerHTML = `<b>${esc(a.ar)} · ${num(g.units.length)} وحدات</b>${g.units.map(unitRow).join('')}`;
+    box.hidden = false;
+  };
+  el.querySelectorAll('.db-zone').forEach(z => {
+    const go = () => open(Number(z.dataset.area));
+    z.addEventListener('click', go);
+    z.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  });
 }
 
 window.addEventListener('resize', () => { if (MAPOBJ) { try { MAPOBJ.invalidateSize(); } catch (e) {} } });
 
 /* ---------------- property cards ---------------- */
 function props() {
-  const rows = [...D.units].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 6);
+  const rows = D.latest;
   document.getElementById('props').innerHTML = rows.length ? `<div class="db-cards">${rows.map(u => {
     const st = STATUS[u.status] || [u.status || '—', ''];
     const price = u.deal === 'rent'
@@ -381,7 +431,7 @@ function props() {
 
 /* ---------------- owner requests table ---------------- */
 function requests() {
-  const rows = [...D.requests].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)).slice(0, 6);
+  const rows = D.requests;
   document.getElementById('reqs').innerHTML = rows.length ? `<table class="db-table">
     <thead><tr><th>التاريخ · Date</th><th>النوع · Type</th><th>المنطقة · Area</th><th>السعر · Price</th><th>الحالة · Status</th></tr></thead>
     <tbody>${rows.map(r => `<tr>
@@ -396,7 +446,7 @@ function requests() {
 /* ---------------- activity feed ---------------- */
 function activity() {
   const ev = [];
-  D.units.forEach(u => ev.push({ t: u.created_at, ic: '⌂', tx: 'وحدة جديدة · ' + (u.code || '') + ' — ' + (districtOf(u) || 'بدون منطقة'), sub: 'New unit' }));
+  D.latest.forEach(u => ev.push({ t: u.created_at, ic: '⌂', tx: 'وحدة جديدة · ' + (u.code || '') + ' — ' + (districtOf(u) || 'بدون منطقة'), sub: 'New unit' }));
   D.clients.forEach(c => ev.push({ t: c.created_at, ic: '☰', tx: 'طلب عميل · ' + (c.full_name || c.reference_code || ''), sub: 'Client request' }));
   D.viewings.forEach(v => ev.push({ t: v.created_at || v.scheduled_at, ic: '◷', tx: 'معاينة · ' + (v.result || 'مجدولة'), sub: 'Viewing' }));
   D.requests.forEach(r => ev.push({ t: r.created_at, ic: '✎', tx: 'طلب مالك · ' + (r.tracking_code || ''), sub: 'Owner request' }));
@@ -408,11 +458,11 @@ function activity() {
 
 /* ---------------- quick stats ---------------- */
 function quick() {
-  const sales = D.units.filter(u => u.deal === 'sale' && u.price);
-  const rents = D.units.filter(u => u.deal === 'rent' && u.price);
+  const sales = D.rows.filter(u => u.deal === 'sale' && u.price);
+  const rents = D.rows.filter(u => u.deal === 'rent' && u.price);
   const avg = a => a.length ? Math.round(a.reduce((s, u) => s + Number(u.price), 0) / a.length) : null;
-  const areas = new Set(D.units.map(districtOf).filter(Boolean));
-  const owners = new Set(D.units.map(u => u.owner_id).filter(Boolean));
+  const areas = new Set(D.rows.map(districtOf).filter(Boolean));
+  const owners = new Set(D.rows.map(u => u.owner_id).filter(Boolean));
   const box = (b, s) => `<div><b>${b}</b><small>${s}</small></div>`;
   document.getElementById('qs').innerHTML = `<div class="db-qs">
     ${box(avg(sales) == null ? '—' : num(avg(sales)), 'متوسط سعر البيع · avg sale')}
@@ -424,7 +474,7 @@ function quick() {
 
 /* ---------------- needs attention ---------------- */
 function needs() {
-  const rows = (D.late || []).slice(0, 6);
+  const rows = D.late;
   const body = rows.length ? `<table class="db-table"><thead><tr><th>النوع · Kind</th><th>الكود · Code</th><th>السبب · Why</th></tr></thead>
     <tbody>${rows.map(r => `<tr><td data-l="النوع · Kind">${esc(r.kind === 'client' ? 'عميل · Client' : 'وحدة · Unit')}</td>
       <td data-l="الكود · Code" dir="ltr">${esc(r.code || '—')}</td><td data-l="السبب · Why">${esc(whyAr(r.why))}</td></tr>`).join('')}</tbody></table>`
@@ -438,13 +488,13 @@ function statusStrip(ok) {
   el.innerHTML = `<span class="ok"><i></i>${ok ? 'النظام شغال · System OK' : 'الداتابيز مش راجعة · Database not answering'}</span>
     <span>آخر تحديث · Updated ${hm(new Date().toISOString())}</span>
     <span class="sep"></span>
-    <span>${num(D.units.length)} وحدة · units</span><span>${num(D.clients.length)} عميل · clients</span>
-    <span>${num(D.viewings.length)} معاينة · viewings</span><span>${num(D.requests.length)} طلب مالك · owner requests</span>`;
+    <span>${num(D.S.total ?? 0)} وحدة · units</span><span>${num(D.S.leads ?? 0)} طلب عميل · leads</span>
+    <span>${num(D.S.viewings ?? 0)} معاينة · viewings</span><span>${num(D.S.ownerReq ?? 0)} طلب مالك · owner requests</span>`;
 }
 
 function notSignedIn() {
   const box = id => { const e = document.getElementById(id); if (e) e.innerHTML = `<div class="db-empty"><b>مفيش تسجيل دخول</b><span>Not signed in — nothing is shown, no demo numbers</span></div>`; };
-  ['chart', 'donut', 'map', 'props', 'reqs', 'act', 'qs', 'needs', 'review'].forEach(box);
+  ['chart', 'donut', 'map', 'props', 'reqs', 'act', 'qs', 'needs', 'review', 'kpiDefs'].forEach(box);
   document.getElementById('kpis').innerHTML = '';
   document.getElementById('chartlegend').innerHTML = '';
   statusStrip(false);
