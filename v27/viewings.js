@@ -20,6 +20,11 @@ const PILL={
   'اتأجلت':{t:'اتأجلت',c:'next'},
 };
 const FILTER={'all':null,'next':'لسه','done':'حضر','cancel':'اتلغت'};
+/* the strip's periods: the pipeline ahead of today, in Cairo days */
+const PERIOD_DAYS={today:1,week:7,month:30};
+let PERIOD_ON='week';
+const inRange=(d,days)=>{const t=new Date(d).getTime();return t>=cairoMidnight(0).getTime()&&t<cairoMidnight(days).getTime()};
+const countPeriod=k=>V.filter(v=>inRange(v.scheduled_at,PERIOD_DAYS[k])).length;
 
 const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
 const LRI='\u2066', PDI='\u2069';
@@ -102,7 +107,7 @@ function cardHtml(v,i){
       <p class="vs-row">${G.user}<span>مع العميل: ${esc(clientName)}</span></p>
     </div>
     <div class="vs-side">
-      <span class="vs-pill ${pill.c}">${esc(pill.t)}${pill.c==='ok'?G.check:pill.c==='next'?G.clock:G.xcircle}</span>
+      <span class="vs-pill ${pill.c}"><i class="vs-dot" aria-hidden="true"></i>${esc(pill.t)}</span>
       <div class="vs-btns">${acts.join('')}</div>
     </div>
     ${open?`<div class="vs-more">
@@ -117,7 +122,7 @@ function cardHtml(v,i){
 
 function listView(){
   const want=FILTER[FILTER_ON];
-  const rows=want?V.filter(v=>v.result===want):V;
+  const rows=V.filter(v=>inRange(v.scheduled_at,PERIOD_DAYS[PERIOD_ON])).filter(v=>!want||v.result===want);
   if(!rows.length) return emptyState({
     glyph:'viewings',
     title:FILTER_ON==='all'?'مفيش معاينات في الفترة دي':`مفيش معاينات ${FILTER_ON==='next'?'قادمة':FILTER_ON==='done'?'تمت':'ملغاة'}`,
@@ -145,10 +150,22 @@ function formHtml(){
   </form></section>`;
 }
 
+function stripHtml(){
+  const tiles=[['today','النهاردة','TODAY'],['week','الأسبوع','WEEK'],['month','الشهر','MONTH']];
+  return `<section class="vs-strip" aria-label="ملخص المعاينات | Viewings at a glance">
+    <label class="vs-period"><span class="vs-sr">الفترة | Period</span><select id="period">
+      ${[['today','اليوم'],['week','الأسبوع'],['month','الشهر']].map(([k,t])=>`<option value="${k}"${PERIOD_ON===k?' selected':''}>${t}</option>`).join('')}
+    </select></label>
+    ${tiles.map(([k,t,en])=>`<div class="vs-stat${PERIOD_ON===k?' on':''}"><b>${countPeriod(k)}</b><span>${t}<small>${en}</small></span></div>`).join('')}
+  </section>`;
+}
+
 function paint(){
   document.getElementById('who').textContent=LIVE?(NAME||'')+(ROLE?' · '+ROLE:''):'';
   if(NOTICE){ out.innerHTML=NOTICE; return; }
-  out.innerHTML=banner()+listView()+formHtml();
+  out.innerHTML=banner()+stripHtml()+listView()+formHtml();
+  const per=document.getElementById('period');
+  if(per) per.onchange=()=>{ PERIOD_ON=per.value; paint(); };
   out.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const id=b.dataset.open;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);paint()});
   out.querySelectorAll('[data-cancelview]').forEach(b=>b.onclick=()=>cancelView(b.dataset.cancelview));
   const f=document.getElementById('f');
@@ -198,7 +215,7 @@ async function cancelView(id){
 }
 
 async function load(){
-  const from=cairoMidnight(0), to=cairoMidnight(8);
+  const from=cairoMidnight(0), to=cairoMidnight(PERIOD_DAYS.month);
   const {data,error}=await sb.from('viewings').select(VCOLS).gte('scheduled_at',from.toISOString()).lt('scheduled_at',to.toISOString()).order('scheduled_at',{ascending:true});
   if(error){ NOTICE=''; out.innerHTML=banner()+`<p class="msg">متحمّلتش | Could not load: ${esc(error.message)}</p>`; return; }
   V=data||[];
