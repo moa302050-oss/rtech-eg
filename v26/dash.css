@@ -76,18 +76,32 @@ a.db-kpi:hover{border-color:rgba(250,195,69,.34)}
 .db-delta{display:inline-flex;align-items:center;gap:3px;font-size:10.4px;margin-top:5px;font-weight:600}
 .db-delta.up{color:var(--ok)}.db-delta.down{color:var(--bad)}.db-delta.flat{color:var(--mut-2)}
 
-/* what each number counts */
-.db-defs-card{padding:12px 14px}
-.db-defs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
-.db-defs li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0;border-top:1px solid rgba(166,183,203,.09)}
-.db-defs li:nth-child(-n+2){border-top:0}
-.db-defs b{font-size:11px;color:var(--gold)}
-.db-defs span{grid-column:1;font-size:10px;color:var(--mut-2);line-height:1.5}
-.db-defs em{grid-column:2;grid-row:1;font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+/* what each number counts: quiet by default */
+.db-defs-card{padding:10px 14px}
+.db-defs-box{font-size:11px;color:var(--mut-2)}
+.db-defs-box summary{cursor:pointer;color:var(--mut);list-style:none;font-size:11.5px}
+.db-defs-box summary::-webkit-details-marker{display:none}
+.db-defs-box summary::before{content:"؟";display:inline-grid;place-items:center;width:15px;height:15px;margin-inline-end:6px;
+  border-radius:50%;border:1px solid var(--line-soft);font-size:9.5px;color:var(--gold)}
+.db-defs-box[open] summary{color:var(--gold);margin-bottom:8px}
+.db-defs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.db-defs li{display:grid;gap:1px;padding:5px 0;border-top:1px solid rgba(166,183,203,.09)}
+.db-defs b{font-size:10.5px;color:var(--mut);font-weight:600}
+.db-defs span{font-size:10px;color:var(--mut-2);line-height:1.5}
 .db-defs-note{margin:8px 0 0;font-size:10px;color:var(--mut-2)}
 @media (max-width:767px){.db-defs{grid-template-columns:1fr}}
 
-/* chart */
+/* the small ? on each card */
+.db-kpi{position:relative}
+.db-kpi-q{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:18px;height:18px;border-radius:50%;
+  display:grid;place-items:center;font-size:10px;line-height:1;cursor:pointer;color:var(--mut);
+  border:1px solid var(--line-soft);background:rgba(2,28,63,.7);padding:0}
+.db-kpi-q:hover,.db-kpi-q[aria-expanded="true"]{color:#08172E;background:var(--gold);border-color:var(--gold)}
+.db-kpi-def{position:absolute;inset-inline:10px;inset-block-end:8px;z-index:3;font-size:10px;line-height:1.5;
+  color:var(--ink);background:rgba(0,14,35,.98);border:1px solid rgba(250,195,69,.34);border-radius:9px;padding:6px 8px}
+@media (hover:hover){.db-kpi:hover .db-kpi-def:not([hidden]){display:block}}
+
+/* chart *//* chart */
 .db-chart{position:relative}
 .db-chart svg{display:block;width:100%;height:auto;overflow:visible}
 .db-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
