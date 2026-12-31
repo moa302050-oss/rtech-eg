@@ -1,0 +1,60 @@
+/* R-TECH console — one shell for every v26 screen: sidebar, top bar, page frame. */
+.cx{--gold:#FAC345;--gold-2:#FFD873;--page:#001739;--panel:#021C3F;--panel-2:#042A5B;
+  --line:rgba(250,195,69,.16);--line-soft:rgba(166,183,203,.14);--ink:#EAF2FF;--mut:#A6B7CB;--mut-2:#6E86A3;
+  --ok:#35D07F;--warn:#F5A623;--bad:#FF6B6B;background:var(--page);color:var(--ink)}
+.cx-shell{display:grid;grid-template-columns:1fr 268px;grid-template-areas:"main side";min-height:100vh}
+.cx-side{grid-area:side;border-inline-start:1px solid var(--line-soft);
+  background:linear-gradient(180deg,rgba(2,28,63,.96),rgba(0,14,35,.98));
+  padding:16px 14px 22px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto;z-index:40}
+.cx-main{grid-area:main;min-width:0;display:flex;flex-direction:column}
+.cx-brand{display:flex;align-items:center;gap:9px;padding:6px 4px 12px;border-bottom:1px solid var(--line-soft);text-decoration:none;color:inherit}
+.cx-brand b{display:block;font-size:15px;letter-spacing:.06em}
+.cx-brand small{display:block;font-size:8.5px;letter-spacing:.16em;color:var(--mut)}
+.cx-menu{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.cx-menu a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;color:var(--mut);
+  text-decoration:none;font-size:12.5px;line-height:1.25}
+.cx-menu a svg{width:17px;height:17px;flex:0 0 auto;opacity:.9}
+.cx-menu a small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut-2)}
+.cx-menu a[aria-current="page"]{color:#08172E;background:linear-gradient(180deg,var(--gold-2),var(--gold));font-weight:700}
+.cx-menu a[aria-current="page"] small{color:rgba(8,23,46,.65)}
+.cx-foot{margin-top:auto;border-radius:16px;border:1px solid var(--line-soft);padding:12px;text-align:center;
+  background:linear-gradient(160deg,rgba(4,42,91,.9),rgba(0,14,35,.9))}
+.cx-foot b{display:block;font-size:13px;letter-spacing:.05em}
+.cx-foot small{display:block;font-size:9.5px;color:var(--mut);letter-spacing:.08em;margin-top:2px}
+.cx-top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,rgba(2,28,63,.75),rgba(0,23,57,0))}
+.cx-top .grow{flex:1 1 auto}
+.cx-ico{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:var(--ink);
+  border:1px solid var(--line-soft);background:rgba(2,28,63,.7);text-decoration:none;position:relative;flex:0 0 auto}
+.cx-ico svg{width:19px;height:19px}
+.cx-date{font-size:12px;color:var(--mut);white-space:nowrap}
+.cx-user{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit}
+.cx-user .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#08172E;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold));font-size:14px}
+.cx-user b{display:block;font-size:13px;line-height:1.3}
+.cx-user small{display:block;font-size:10.5px;color:var(--mut)}
+.cx-wrap{padding:16px 18px 26px;display:grid;gap:14px;max-width:1500px}
+.cx-card{background:linear-gradient(160deg,var(--panel-2),#000E23);border:1px solid var(--line-soft);border-radius:18px;padding:14px;min-width:0}
+.cx-h{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.cx-h h2{font-size:14px;margin:0}
+.cx-h h2 small{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut-2);margin-top:2px}
+.cx-table{width:100%;border-collapse:collapse;font-size:12px}
+.cx-table th{font-size:10px;color:var(--mut-2);text-align:start;padding:6px 8px;border-bottom:1px solid var(--line-soft);font-weight:600}
+.cx-table td{padding:8px;border-bottom:1px solid rgba(166,183,203,.08)}
+.cx-empty{display:grid;place-items:center;gap:4px;padding:26px 12px;text-align:center;color:var(--mut-2);font-size:12px}
+.cx-empty b{color:var(--mut);font-size:13px}
+.cx-burger{display:none}
+@media (max-width:1023px){
+  .cx-shell{grid-template-columns:1fr;grid-template-areas:"main"}
+  .cx-side{position:fixed;inset-block:0;inset-inline-end:0;width:min(78vw,300px);transform:translateX(110%);transition:transform .2s}
+  .cx-side.open{transform:none}
+  .cx-scrim{position:fixed;inset:0;background:rgba(0,8,20,.6);z-index:30;display:none}
+  .cx-scrim.open{display:block}
+  .cx-burger{display:grid}
+  .cx-wrap{padding:12px 12px 24px}
+}
+
+/* screens that came from v27 keep their own banner; the console sidebar is the only navigation */
+body.cx .vs-tabbar{display:none}
+body.cx .vs-shell{padding-bottom:0}
+body.cx .cx-main>.vs-shell{min-height:100vh}

@@ -514,9 +514,9 @@ function notSignedIn() {
 /* ---------------- boot ---------------- */
 (async function boot() {
   document.getElementById('today').textContent = todayLabel();
-  const burger = document.getElementById('burger'), side = document.getElementById('side'), scrim = document.getElementById('scrim');
-  const close = () => { side.classList.remove('open'); scrim.classList.remove('open'); };
-  burger && burger.addEventListener('click', () => { side.classList.toggle('open'); scrim.classList.toggle('open'); });
+  const burger = document.getElementById('burger'), side = document.getElementById('cxSide') || document.getElementById('side'), scrim = document.getElementById('cxScrim') || document.getElementById('scrim');
+  const close = () => { if (side) side.classList.remove('open'); if (scrim) scrim.classList.remove('open'); };
+  burger && side && scrim && burger.addEventListener('click', () => { side.classList.toggle('open'); scrim.classList.toggle('open'); });
   scrim && scrim.addEventListener('click', close);
   document.querySelectorAll('.db-menu a').forEach(a => a.addEventListener('click', close));
   const mic = document.getElementById('mic');
