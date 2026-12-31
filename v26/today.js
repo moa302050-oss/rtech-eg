@@ -128,7 +128,7 @@ function kpis() {
       d: { cls: 'flat', txt: paused ? 'مراجعة مطلوبة · review' : 'مفيش · none' } },
     (() => { const q = countWindow(D.search, 'created_at', 30);
       return { icon: ICON.inbox, n: num(D.search.length), ar: 'طلبات التواصل', en: 'Contact requests',
-        d: delta(q.cur, q.prev), sub: D.search.length ? num(D.search.filter(r => !r.status || r.status === 'new').length) + ' جديدة · new' : 'مفيش طلبات · none' }; })(),
+        d: delta(q.cur, q.prev), sub: D.search.length ? 'آخر ٣٠ يوم · last 30d: ' + num(q.cur) : 'مفيش طلبات · none' }; })(),
     { icon: ICON.rate, n: rate == null ? '—' : rate + '%', ar: 'معدل الاعتماد', en: 'Approval rate',
       d: { cls: 'flat', txt: decided ? num(decided) + ' تم البت فيها · decided' : 'مفيش قرارات لسه · none yet' } }
   ];
@@ -282,7 +282,7 @@ function mapPanel() {
     <svg viewBox="0 0 100 84" role="img" aria-label="خريطة مناطق القاهرة الكبرى مع الوحدات | districts of Greater Cairo with the units">
       <rect width="100" height="84" fill="#03152E"/>
       <path d="M27 84 C31 66 35 52 41 38 C45 28 47 16 45 0" fill="none" stroke="#123E6B" stroke-width="4.6" stroke-linecap="round"/>
-      <text x="34" y="30" text-anchor="middle" font-size="3.1" fill="#2F5F92">النيل · Nile</text>
+      <text x="36.5" y="17.5" text-anchor="middle" font-size="3.1" fill="#2F5F92">النيل · Nile</text>
       ${zones}
     </svg>
     <span class="db-map-note">${num(placed)} وحدة على الخريطة · units${unplaced ? ' · ' + num(unplaced) + ' بدون منطقة · no district' : ''}</span>
