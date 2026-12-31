@@ -20,6 +20,10 @@ const esc=s=>String(s??'—').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
 // LRI/PDI: one amount is one isolated run, so a min and a max never swap under bidi
 const LRI='\u2066', PDI='\u2069';
 const money=v=>v==null?'—':LRI+Number(v).toLocaleString('en-US')+' ج.م'+PDI;
+// a range is set as one LTR run with a single currency at its end, or the two
+// amounts swap places under bidi
+const num=v=>v==null?'—':Number(v).toLocaleString('en-US');
+const moneyRange=(a,b)=>a==null&&b==null?'—':num(a)+' – '+num(b)+' ج.م';
 const when=d=>d?LRI+new Date(d).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'})+PDI:'—';
 const ddmm=s=>{const m=String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2}))?$/);if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1],+(m[4]||9),+(m[5]||0));return isNaN(d.getTime())?null:d};
 
@@ -43,56 +47,63 @@ function shown(){
   return C.filter(c=>(!F.noReply||c.status==='received')&&(!F.state||c.status===F.state));
 }
 
+const biParts=v=>{const t=String(v??'—'),i=t.indexOf(' | ');return i<0?[t,'']:[t.slice(0,i),t.slice(i+3)]};
+const stChip=st=>{const [ar,en]=biParts(CS[st]||st);
+  const tone=STATE_CLASS[st]==='is-ok'?'ok':STATE_CLASS[st]==='is-reserved'?'next':'cancel';
+  return `<span class="vs-pill ${tone}"><i class="vs-dot" aria-hidden="true"></i><span>${esc(ar)}<small>${esc(en)}</small></span></span>`};
+const stat=(n,ar,en)=>`<div class="vs-stat"><b>${n}</b><span>${ar}<small>${en}</small></span></div>`;
+
+/* one client: the name and its state, the code and the phone, what he is asking for */
 function rowHtml(c){
-  const bits=[];
-  bits.push(`<span>${icon('unit','i-sm')}${esc(codeOf(c.property_id))}</span>`);
-  bits.push(`<span>${icon('area','i-sm')}${esc(AREA[c.area]||c.area)}</span>`);
-  bits.push(`<span>${icon('money','i-sm')}<span>${esc(money(c.budget_min)+' – '+money(c.budget_max))}</span></span>`);
-  if(c.next_step) bits.push(`<span>${icon('pen','i-sm')}${esc(c.next_step)}</span>`);
-  if(c.next_step_due) bits.push(`<span>${icon('clock','i-sm')}<span class="ltr">${esc(when(c.next_step_due))}</span></span>`);
-  return `<a class="card" href="#${esc(c.reference_code)}">
-    <div class="card-top wrap"><b class="name">${esc(c.full_name)}</b>${chip(c.status)}</div>
-    <p class="meta"><span class="ltr">${esc(c.reference_code)}</span><span>${icon('phone','i-sm')}<span class="ltr">${esc(c.whatsapp_phone||'مخفي | Hidden')}</span></span></p>
-    <p class="meta">${bits.join('')}</p>
-    <div class="card-foot"><span>${icon('user','i-sm')}${esc(nameOf(c.responsible_id||c.assigned_to))}</span><span class="go">${icon('chevL')}</span></div>
+  const meta=[[AREA[c.area]||c.area],[DEAL[c.deal]||c.deal]].filter(Boolean).map(biParts)
+    .map(([ar,en])=>`<span>${esc(ar)}${en?`<small>${esc(en)}</small>`:''}</span>`).join('');
+  return `<a class="vs-uc" href="#${esc(c.reference_code)}">
+    <div class="vs-uc-top"><b>${esc(c.full_name)}</b>${stChip(c.status)}</div>
+    <p class="vs-uc-sub"><span class="ltr">${esc(c.reference_code)}</span><span class="ltr">${esc(c.whatsapp_phone||'مخفي · Hidden')}</span></p>
+    <p class="vs-uc-price" dir="ltr">${moneyRange(c.budget_min,c.budget_max)}</p>
+    <p class="vs-uc-meta">${meta}</p>
+    ${c.next_step?`<p class="vs-uc-meta"><span>${icon('pen','i-sm')}${esc(c.next_step)}</span>${c.next_step_due?`<span>${icon('clock','i-sm')}<span class="ltr">${esc(when(c.next_step_due))}</span></span>`:''}</p>`:''}
+    <div class="vs-uc-foot"><span>${icon('user','i-sm')}${esc(nameOf(c.responsible_id||c.assigned_to))}</span><span class="vs-uc-go">${icon('chevL')}</span></div>
   </a>`;
 }
 
 function listView(){
   const rows=shown();
-  const body=rows.length?`<div class="rows">${rows.map(rowHtml).join('')}</div>`
+  const noReply=C.filter(c=>c.status==='received').length;
+  const strip=`<section class="vs-strip vs-strip-2" aria-label="ملخص العملاء | Clients at a glance">
+    ${stat(C.length,'عملاء','CLIENTS')}${stat(noReply,'بدون رد','NO REPLY')}</section>`;
+  const body=rows.length?`<div class="vs-rows">${rows.map(rowHtml).join('')}</div>`
     :(C.length
       ? emptyState({glyph:'search',title:'مفيش عملاء مطابقين للفلتر ده',en:'Nothing matches this filter',
           note:'شيل شرط أو غيّر الحالة.',noteEn:'Drop a condition or change the state.'})
       : emptyState({glyph:'clients',title:'مفيش عملاء لسه',en:'No clients yet',
           note:'أول عميل يتسجّل هيتفتح هنا بخطوته الجاية.',noteEn:'The first client you register opens here with its next step.'}));
-  return `<section class="sec"><div class="sec-head"><h2>العملاء<span class="count">${rows.length}</span><small>Clients, ${C.length} in total</small></h2></div>${body}</section>`;
+  return strip+`<section class="vs-sec"><h2>العملاء<span class="n">${rows.length}</span><small>${C.length} in total</small></h2>${body}</section>`;
 }
 
 function detail(c){
   const canEdit=LIVE&&CAPS.has('client.edit_assigned');
   const due=c.next_step_due?new Date(c.next_step_due).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'}).replace(',',''):'';
-  return `<a class="back" href="#">${icon('chev')}رجوع | Back</a>
-  ${banner()}
-  <div class="rec"><h1>${esc(c.full_name)}<small>${esc(c.reference_code)}</small></h1>
-  <p class="when">${esc(CS[c.status]||c.status)} · ${esc(when(c.updated_at||c.created_at))}</p></div>
-  <dl class="fields">
-    ${field('واتساب','WhatsApp',c.whatsapp_phone||'مخفي | Hidden',true)}
-    ${field('شراء ولا إيجار','Buy or rent',DEAL[c.deal]||c.deal)}
-    ${field('المنطقة','Area',AREA[c.area]||c.area)}
-    ${field('الميزانية','Budget',(money(c.budget_min)+' – '+money(c.budget_max)),true)}
-    ${field('الوحدة المطلوبة','Unit asked about',codeOf(c.property_id),true)}
-    ${field('المسؤول','Responsible',nameOf(c.responsible_id||c.assigned_to))}
-    ${field('الخطوة الجاية','Next step',c.next_step)}
-    ${field('ميعاد الخطوة','Next step due',when(c.next_step_due),true)}
-  </dl>
-  ${canEdit?`<section class="sec"><div class="sec-head"><h2>تعديل المتابعة<small>Change the follow-up</small></h2></div>
+  const [stAr,stEn]=biParts(CS[c.status]||c.status);
+  const kv=(ar,en,v,ltr)=>`<div class="kv"><span class="k">${ar} <small>${en}</small></span><span class="v${ltr?' ltr':''}">${bi(v)}</span></div>`;
+  return `<a class="vs-back" href="#">${icon('chev')}رجوع | Back</a>${banner()}
+  <div class="vs-rec"><h2>${esc(c.full_name)} <small class="vs-rec-state">${esc(c.reference_code)} · ${esc(stAr)} · ${esc(stEn)}</small></h2>
+    ${kv('واتساب','WhatsApp',c.whatsapp_phone||'مخفي | Hidden',true)}
+    ${kv('شراء ولا إيجار','Buy or rent',DEAL[c.deal]||c.deal)}
+    ${kv('المنطقة','Area',AREA[c.area]||c.area)}
+    ${kv('الميزانية','Budget',moneyRange(c.budget_min,c.budget_max),true)}
+    ${kv('الوحدة المطلوبة','Unit asked about',codeOf(c.property_id),true)}
+    ${kv('المسؤول','Responsible',nameOf(c.responsible_id||c.assigned_to))}
+    ${kv('الخطوة الجاية','Next step',c.next_step)}
+    ${kv('ميعاد الخطوة','Next step due',when(c.next_step_due),true)}
+  </div>
+  ${canEdit?`<section class="vs-sec"><h2>تعديل المتابعة<small>Change the follow-up</small></h2>
   <form id="f">
-    <label>الحالة<small>State</small><select name="status">${statesFor().map(s=>`<option value="${s}"${s===c.status?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
+    <label>الحالة<small>State</small><select name="status">${statesFor().map(s=>{const [a,e]=biParts(CS[s]);return `<option value="${s}"${s===c.status?' selected':''}>${a}${e?' · '+e:''}</option>`}).join('')}</select></label>
     <label>الخطوة الجاية<small>Next step</small><input name="next_step" maxlength="120" value="${esc(c.next_step||'')}" placeholder="اتصال، معاينة، تفاوض…"></label>
     <label>الميعاد<small>Due date · dd/mm/yyyy hh:mm</small><input name="next_step_due" inputmode="numeric" value="${esc(due)}" placeholder="27/12/2026 18:00"></label>
-    <label>سبب الإغلاق<small>Close reason · required when the state is «مغلق»</small><input name="close_reason" maxlength="200" value="${esc(c.close_reason||'')}" placeholder="ليه العميل اتقفل"></label>
-    <button class="btn btn-gold save" type="submit">احفظ<small>Save</small></button>
+    <label>سبب الإغلاق<small>Close reason · needed when the state is closed</small><input name="close_reason" maxlength="200" value="${esc(c.close_reason||'')}" placeholder="ليه العميل اتقفل"></label>
+    <button class="btn save" type="submit">احفظ<small>Save</small></button>
     <p class="msg" id="msg" role="status"></p>
   </form></section>`:`<p class="hint">${LIVE?'مش من حق دورك تعدّل العميل ده | Your role cannot edit this client':'مفيش تسجيل دخول، مفيش حفظ | Not signed in, nothing is saved'}</p>`}`;
 }
@@ -103,10 +114,10 @@ function paint(){
   const [code]=location.hash.slice(1).split('/');
   document.querySelector('main').classList.toggle('is-detail',!!code);
   if(!code){
-    out.innerHTML=banner()+`<div class="toolbar">
-      <button type="button" class="btn" id="nr" aria-pressed="${F.noReply}">${icon('filter')}<span>عملاء بدون رد<small>No reply yet</small></span></button>
-      <label><small>الحالة | State</small><select id="st"><option value="">كل الحالات | All states</option>${statesFor().map(s=>`<option value="${s}"${F.state===s?' selected':''}>${CS[s]}</option>`).join('')}</select></label>
-    </div>`+listView();
+    out.innerHTML=banner()+`<nav class="vs-filters vs-filters-2" aria-label="تصفية العملاء | Filter clients">
+      <button type="button" id="nr" aria-pressed="${F.noReply}"><span>عملاء بدون رد<small>No reply yet</small></span>${icon('filter')}</button>
+      <label class="vs-pick"><span class="vs-sr">الحالة | State</span><select id="st"><option value="">كل الحالات · All states</option>${statesFor().map(s=>{const [a,e]=biParts(CS[s]);return `<option value="${s}"${F.state===s?' selected':''}>${a}${e?' · '+e:''}</option>`}).join('')}</select></label>
+    </nav>`+listView();
     document.getElementById('nr').onclick=()=>{F.noReply=!F.noReply;paint()};
     document.getElementById('st').onchange=e=>{F.state=e.target.value;paint()};
     scrollTo(0,0); return;
