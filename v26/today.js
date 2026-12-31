@@ -237,28 +237,96 @@ function donut() {
     : `<div class="db-empty"><b>مفيش وحدات مسجّلة</b><span>No units yet</span></div>`;
 }
 
-/* ---------------- map: labelled districts of Greater Cairo, pins from real rows ---------------- */
-const ZONES = [
-  { ar: '٦ أكتوبر', en: '6 October', match: ['٦ أكتوبر', 'أكتوبر', 'حدائق أكتوبر', '6 أكتوبر'], x: 3, y: 46, w: 22, h: 22 },
-  { ar: 'الشيخ زايد', en: 'Sheikh Zayed', match: ['الشيخ زايد', 'زايد'], x: 8, y: 26, w: 24, h: 17 },
-  { ar: 'الهرم', en: 'Haram', match: ['الهرم', 'فيصل'], x: 21, y: 55, w: 16, h: 15 },
-  { ar: 'المعادي', en: 'Maadi', match: ['المعادي'], x: 39, y: 48, w: 19, h: 18 },
-  { ar: 'مدينة نصر', en: 'Nasr City', match: ['مدينة نصر'], x: 55, y: 24, w: 21, h: 16 },
-  { ar: 'مصر الجديدة', en: 'Heliopolis', match: ['مصر الجديدة', 'الزمالك', 'المهندسين', 'الدقي'], x: 45, y: 6, w: 26, h: 14 },
-  { ar: 'التجمع الخامس', en: 'Fifth Settlement', match: ['التجمع الخامس', 'التجمع', 'الرحاب', 'الشروق'], x: 64, y: 42, w: 24, h: 18 },
-  { ar: 'العاصمة الإدارية', en: 'New Capital', match: ['العاصمة الإدارية', 'العاصمة'], x: 80, y: 62, w: 17, h: 13 },
-  { ar: 'العين السخنة', en: 'Ain Sokhna', match: ['العين السخنة', 'السخنة'], x: 66, y: 66, w: 12, h: 12 }
-];
+/* ---------------- map: real Esri tiles (same source as the public site), pins from real rows ---------------- */
+const LL = {
+  'الشيخ زايد': [30.010, 30.975], 'زايد': [30.010, 30.975], 'حدائق أكتوبر': [29.950, 30.870],
+  '٦ أكتوبر': [29.928, 30.918], 'أكتوبر': [29.928, 30.918], '6 أكتوبر': [29.928, 30.918],
+  'التجمع الخامس': [30.030, 31.470], 'التجمع': [30.030, 31.470], 'الرحاب': [30.062, 31.490],
+  'القاهرة الجديدة': [30.030, 31.470], 'الشروق': [30.145, 31.620], 'العبور': [30.220, 31.470],
+  'العاصمة الإدارية': [30.005, 31.735], 'العاصمة': [30.005, 31.735], 'العين السخنة': [29.600, 32.330],
+  'السخنة': [29.600, 32.330], 'المعادي': [29.960, 31.257], 'مدينة نصر': [30.051, 31.366],
+  'مصر الجديدة': [30.091, 31.330], 'الزمالك': [30.060, 31.220], 'المهندسين': [30.060, 31.200],
+  'الدقي': [30.038, 31.210], 'الهرم': [29.977, 31.134], 'فيصل': [29.995, 31.160],
+  'شبرا': [30.100, 31.245], 'حلوان': [29.850, 31.330], 'الساحل': [30.950, 28.750]
+};
+let MAPOBJ = null;
+
+function mapNote(placed, unplaced) {
+  return `<span class="db-map-note">${num(placed)} وحدة على الخريطة · units${unplaced ? ' · ' + num(unplaced) + ' بدون منطقة · no district' : ''}</span>
+    <span class="db-map-key">المواقع تقريبية حسب المنطقة · approximate by district</span>`;
+}
 
 function mapPanel() {
   const el = document.getElementById('map');
   if (!el) return;
-  const hits = new Map();
+  const groups = new Map();
   let unplaced = 0;
   for (const u of D.units) {
     const name = String(districtOf(u) || '').trim();
+    const ll = LL[name];
+    if (!ll) { unplaced++; continue; }
+    const g = groups.get(name) || { ll, units: [] };
+    g.units.push(u);
+    groups.set(name, g);
+  }
+  const placed = [...groups.values()].reduce((n, g) => n + g.units.length, 0);
+  const list = [...groups.values()];
+
+  if (!window.L || !list.length) { schematicMap(el, placed, unplaced); return; }
+
+  el.innerHTML = `<div class="db-map"><div class="db-map-canvas" id="mapCanvas"></div>${mapNote(placed, unplaced)}</div>`;
+  const canvas = document.getElementById('mapCanvas');
+  if (MAPOBJ) { try { MAPOBJ.remove(); } catch (e) {} MAPOBJ = null; }
+  const map = window.L.map(canvas, {
+    zoomControl: false, scrollWheelZoom: false, attributionControl: false, worldCopyJump: false
+  });
+  MAPOBJ = map;
+  window.L.control.attribution({ prefix: false }).addTo(map);
+  let tileErrors = 0;
+  const tiles = window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 16,
+    attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+  });
+  tiles.on('tileerror', () => {
+    tileErrors++;
+    if (tileErrors >= 3) { try { map.remove(); } catch (e) {} MAPOBJ = null; schematicMap(el, placed, unplaced); }
+  });
+  tiles.addTo(map);
+  const pts = [];
+  for (const g of list) {
+    const n = g.units.length;
+    const icon = window.L.divIcon({
+      className: 'db-pin-wrap',
+      html: `<span class="db-pin-dot">${n > 1 ? n : ''}</span>`,
+      iconSize: [18, 18], iconAnchor: [9, 9]
+    });
+    window.L.marker(g.ll, { icon, keyboard: false, riseOnHover: true }).addTo(map)
+      .bindTooltip(`${esc(g.units[0] ? districtOf(g.units[0]) : '')} · ${num(n)} ${n === 1 ? 'وحدة · unit' : 'وحدات · units'}`,
+        { direction: 'top', offset: [0, -8], className: 'db-map-tip' });
+    pts.push(g.ll);
+  }
+  map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: 11 });
+  setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 250);
+}
+
+/* fallback: labelled districts drawn by hand, used when Leaflet or the tiles are unavailable */
+function schematicMap(el, placed, unplaced) {
+  const ZONES = [
+    { ar: '٦ أكتوبر', match: ['٦ أكتوبر', 'أكتوبر', 'حدائق أكتوبر', '6 أكتوبر'], x: 3, y: 46, w: 22, h: 22 },
+    { ar: 'الشيخ زايد', match: ['الشيخ زايد', 'زايد'], x: 8, y: 26, w: 24, h: 17 },
+    { ar: 'الهرم', match: ['الهرم', 'فيصل'], x: 21, y: 55, w: 16, h: 15 },
+    { ar: 'المعادي', match: ['المعادي'], x: 39, y: 48, w: 19, h: 18 },
+    { ar: 'مدينة نصر', match: ['مدينة نصر'], x: 55, y: 24, w: 21, h: 16 },
+    { ar: 'مصر الجديدة', match: ['مصر الجديدة', 'الزمالك', 'المهندسين', 'الدقي'], x: 45, y: 6, w: 26, h: 14 },
+    { ar: 'التجمع الخامس', match: ['التجمع الخامس', 'التجمع', 'الرحاب', 'الشروق'], x: 64, y: 42, w: 24, h: 18 },
+    { ar: 'العاصمة الإدارية', match: ['العاصمة الإدارية', 'العاصمة'], x: 80, y: 62, w: 17, h: 13 },
+    { ar: 'العين السخنة', match: ['العين السخنة', 'السخنة'], x: 66, y: 66, w: 12, h: 12 }
+  ];
+  const hits = new Map();
+  for (const u of D.units) {
+    const name = String(districtOf(u) || '').trim();
     const z = ZONES.find(z => z.match.includes(name));
-    if (z) { const a = hits.get(z) || []; a.push(u); hits.set(z, a); } else unplaced++;
+    if (z) { const a = hits.get(z) || []; a.push(u); hits.set(z, a); }
   }
   const zones = ZONES.map(z => {
     const units = hits.get(z) || [];
@@ -269,15 +337,13 @@ function mapPanel() {
       return `<circle class="db-pin" cx="${(cx + dx).toFixed(1)}" cy="${(cy - 1.4).toFixed(1)}" r="1.9"/>
               <circle cx="${(cx + dx).toFixed(1)}" cy="${(cy - 1.4).toFixed(1)}" r="4.4" fill="rgba(250,195,69,.16)"/>`;
     }).join('');
-    const more = units.length > 3 ? `<text x="${(cx + 8).toFixed(1)}" y="${(cy - 0.2).toFixed(1)}" text-anchor="middle" font-size="3.1" fill="#FAC345">+${units.length - 3}</text>` : '';
     return `<g>
       <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4"
         fill="${on ? 'rgba(250,195,69,.07)' : 'rgba(166,183,203,.045)'}"
         stroke="${on ? 'rgba(250,195,69,.34)' : 'rgba(166,183,203,.16)'}" stroke-width=".5"/>
       <text x="${cx.toFixed(1)}" y="${(z.y + 4.4).toFixed(1)}" text-anchor="middle" font-size="3.3" fill="${on ? '#E8C87A' : '#7B93AE'}">${esc(z.ar)}</text>
-      ${dots}${more}</g>`;
+      ${dots}</g>`;
   }).join('');
-  const placed = D.units.length - unplaced;
   el.innerHTML = `<div class="db-map">
     <svg viewBox="0 0 100 84" role="img" aria-label="خريطة مناطق القاهرة الكبرى مع الوحدات | districts of Greater Cairo with the units">
       <rect width="100" height="84" fill="#03152E"/>
@@ -285,10 +351,11 @@ function mapPanel() {
       <text x="36.5" y="17.5" text-anchor="middle" font-size="3.1" fill="#2F5F92">النيل · Nile</text>
       ${zones}
     </svg>
-    <span class="db-map-note">${num(placed)} وحدة على الخريطة · units${unplaced ? ' · ' + num(unplaced) + ' بدون منطقة · no district' : ''}</span>
-    <span class="db-map-key">المواقع تقريبية حسب المنطقة · approximate by district</span>
+    ${mapNote(placed, unplaced)}
   </div>`;
 }
+
+window.addEventListener('resize', () => { if (MAPOBJ) { try { MAPOBJ.invalidateSize(); } catch (e) {} } });
 
 /* ---------------- property cards ---------------- */
 function props() {
