@@ -89,11 +89,36 @@
   box-shadow:0 8px 18px rgba(250,195,69,.32);
 }
 
+/* ---------- the count strip: today / week / month ---------- */
+.vs-strip{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;margin:10px 0 9px}
+.vs-stat{
+  position:relative;display:grid;justify-items:center;align-content:center;gap:2px;
+  padding:9px 3px 7px;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(150,200,255,.18);background:linear-gradient(180deg,#04254B,#01132C);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.vs-stat::before{content:"";position:absolute;inset-block-start:0;inset-inline:0;height:2px;background:var(--v-gold)}
+.vs-stat b{font-family:var(--v-fd);font-weight:700;font-size:22px;line-height:1;color:#F2F7FD;font-variant-numeric:tabular-nums}
+.vs-stat span{font-size:7.5px;font-weight:600;letter-spacing:.1em;color:#A9BFD8;line-height:1.2;text-align:center}
+.vs-stat span small{display:block;font-size:6px;font-weight:500;letter-spacing:.16em;color:#6F88A6;margin-block-start:1px}
+.vs-stat.on{background:linear-gradient(180deg,#0A3768,#01132C);border-color:rgba(250,195,69,.5)}
+.vs-stat.on b{color:var(--v-gold)}
+.vs-stat.on span{color:#E4EDF8}
+.vs-period{display:grid;align-items:stretch}
+.vs-period select{
+  -webkit-appearance:none;appearance:none;width:74px;height:100%;min-height:56px;
+  border-radius:12px;border:1px solid rgba(250,195,69,.45);background:#01132C;
+  color:var(--v-gold);font-family:var(--v-fb);font-weight:700;font-size:8.5px;letter-spacing:.06em;
+  text-align:center;text-align-last:center;padding:0 2px;cursor:pointer;
+}
+.vs-period select:focus-visible{outline:2px solid var(--v-gold);outline-offset:2px}
+.vs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 /* ---------- the card ---------- */
 .vs-list{display:grid;gap:8px}
 .vs-card{
   position:relative;display:grid;
-  grid-template-columns:110px minmax(0,1fr) 25%;
+  grid-template-columns:max-content minmax(0,1fr) 25%;
   grid-template-areas:"side body thumb";
   gap:8px;padding:5px;border-radius:16px;
   border:1px solid var(--v-edge);
@@ -129,14 +154,14 @@
 /* his right-hand column: the status pill, the action buttons under it */
 .vs-side{grid-area:side;display:grid;gap:5px;align-content:start;justify-items:stretch;padding-block:3px}
 .vs-pill{
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;height:25px;padding:0 7px;
-  border-radius:999px;font-size:10px;font-weight:700;line-height:1;white-space:nowrap;
-  max-width:100%;overflow:hidden;
+  display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;
+  font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap;color:#E9F1FA;
 }
+.vs-dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;background:var(--v-grey);box-shadow:0 0 6px rgba(0,0,0,.5)}
 .vs-pill svg{width:12px;height:12px}
-.vs-pill.ok{background:linear-gradient(180deg,#0B9C34,var(--v-ok))}
-.vs-pill.next{background:linear-gradient(180deg,#1D62C8,var(--v-blue))}
-.vs-pill.cancel{background:linear-gradient(180deg,#2C3D5C,var(--v-grey))}
+.vs-pill.ok .vs-dot{background:#00842B;box-shadow:0 0 0 1px rgba(0,132,43,.55),0 0 7px rgba(0,132,43,.9)}
+.vs-pill.next .vs-dot{background:#0041AD;box-shadow:0 0 0 1px rgba(0,65,173,.6),0 0 7px rgba(0,65,173,.95)}
+.vs-pill.cancel .vs-dot{background:#233354;box-shadow:0 0 0 1px rgba(170,195,230,.4),0 0 6px rgba(35,51,84,.9)}
 .vs-btns{display:grid;gap:4px}
 .vs-abtn{
   display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:26px;padding:0 5px;
