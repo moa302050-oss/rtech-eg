@@ -126,6 +126,23 @@ Cyan `#3FB0DC` appears exactly once in the identity: the `&` in the wordmark. It
 
 The home hero is the owner's own composite, shipped as pixels (`v13/img/hero-his.png`, 756×412). The header gradient above it is sampled from the crop's own top row (`#011432 → #00142C → #013161`) so there is no seam. Nothing is drawn on top of it, nothing is redrawn from it, and no stock photograph replaces it.
 
+### Colour
+
+Approved by the owner on 1 Jan 2027. These six values are the reference, and the site carries them as they are.
+
+| Role | Value | Job |
+| --- | --- | --- |
+| BASE | `#061220` | page background |
+| SURFACE | `#0F2033` | cards and panels |
+| CARD | `#FFFFFF` | listing cards |
+| INK | `#F2F7FC` | text on dark |
+| MUTED | `#93A8BF` | labels and second lines |
+| GOLD | `#F0CE8B → #D8A94A` | price, primary CTA and logo only |
+
+On white cards the price uses the darker end, `#D8A94A`, for contrast.
+
+The rule: navy holds the space, white does the reading, gold does the money, one accent used small.
+
 ## 2. Type
 
 Alexandria for Arabic display, IBM Plex Sans Arabic for body, Poppins for Latin numerals and the wordmark. Three families is the ceiling and Poppins is only ever used for short Latin strings.
