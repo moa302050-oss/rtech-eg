@@ -80,3 +80,7 @@ exclude:
   - v22/**
   - v23/**
   - v24/**
+  # the reel kit is a production tool, not a page: it makes the videos, it is
+  # not one. Kept in git, kept off the site.
+  - reel/
+  - reel/**
