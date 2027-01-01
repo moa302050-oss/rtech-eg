@@ -259,9 +259,11 @@
       ? list.map(pcard).join('')
         + (more > 0 ? '<a class="more" href="listings.html?' + q.toString() + '">شوف الـ' + out.length + ' وحدة كلهم ' + I.chevL + '</a>' : '')
       : '<div class="empty" style="margin:6px 0"><b>مفيش وحدات بالفلتر ده</b><p>جرّب منطقة تانية أو وسّع السعر.</p><a class="btn-line" href="filters.html">غيّر الفلاتر</a></div>';
-    $('#shotCount').textContent = list.length ? '1/' + (list[0].imgs || []).length : '';
-    var sc = $('#shotCount'); if (sc) sc.hidden = !list.length;
-    var all = $('#mapAll'); if (all) all.setAttribute('href', 'listings.html?' + q.toString());
+    /* it counts photos: one photo is not a gallery, and a unit with none must
+       not print "1/0" */
+    var shots = list.length ? (list[0].imgs || []).length : 0;
+    var sc = $('#shotCount');
+    if (sc) { sc.textContent = shots > 1 ? '1/' + shots : ''; sc.hidden = shots < 2; }
   }
 
 
@@ -822,14 +824,19 @@
           ' — I could not read that request. Say the bedrooms, the area and the price, for example: “3 bedrooms in New Cairo up to 7M”.') + '</div>';
     }
 
-    /* the mic: speech to text, then the same parser and the same answer screen */
-    bindVoice($('#chatMic'), $('#chatText'), function (t) {
-      $('#chatText').value = '';
-      var o2 = parseAsk(t);
+    /* one answer path: what is spoken and what is typed get the same parser and
+       the same answer screen, built from the units the database returned */
+    function reply(text) {
+      var o2 = parseAsk(text);
       if (!o2.deal) o2.deal = 'sale';
-      $('#thread').insertAdjacentHTML('beforeend', '<div class="bub me">' + esc(t) + '</div>');
+      $('#thread').insertAdjacentHTML('beforeend', '<div class="bub me">' + esc(text) + '</div>');
       $('#thread').insertAdjacentHTML('beforeend', o2.ok ? answerHtml(o2) : notUnderstood());
       window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    bindVoice($('#chatMic'), $('#chatText'), function (t) {
+      $('#chatText').value = '';
+      reply(t);
     }, $('#vNote'));
 
     var form = $('#chatForm');
@@ -837,11 +844,8 @@
       e.preventDefault();
       var v = $('#chatText').value.trim();
       if (!v) return;
-      $('#thread').insertAdjacentHTML('beforeend', '<div class="bub me">' + esc(v) + '</div>');
       $('#chatText').value = '';
-      $('#thread').insertAdjacentHTML('beforeend',
-        '<div class="bub bot">ده عرض للشكل في الديمو. المساعد الحقيقي لسه مش متوصل — بنجهزه على نفس البيانات.</div>');
-      window.scrollTo(0, document.body.scrollHeight);
+      reply(v);
     });
     $$('#chatSugg button').forEach(function (b) {
       b.addEventListener('click', function () { $('#chatText').value = b.textContent; form.dispatchEvent(new Event('submit')); });
@@ -1092,9 +1096,11 @@
     var nameEl = $('#pName'), phoneEl = $('#pPhone');
     function paint() {
       var p = st.profile();
-      if (nameEl) nameEl.textContent = p.name || 'محمد أحمد';
-      if (phoneEl) phoneEl.textContent = p.phone || '+20 109 269 4195';
-      if ($('#pAvatar')) $('#pAvatar').textContent = (p.name || 'محمد').trim().charAt(0);
+      /* an empty account is empty: it never borrows the owner's name or number */
+      var blank = !(p.name || p.phone);
+      if (nameEl) nameEl.textContent = p.name || (blank ? L.t('أضف بياناتك', 'Add your details') : '');
+      if (phoneEl) phoneEl.textContent = p.phone || '';
+      if ($('#pAvatar')) $('#pAvatar').textContent = (p.name || '').trim().charAt(0) || '·';
       if ($('#reqCount')) $('#reqCount').textContent = st.reqs().length;
       if ($('#savedCount')) $('#savedCount').textContent = st.saved().length;
     }

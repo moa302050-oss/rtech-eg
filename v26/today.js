@@ -53,6 +53,12 @@ const CAP = 1000;                       /* hard ceiling on any row-returning que
 let D = { rows: [], latest: [], review: [], requests: [], late: [], clients: [], viewings: [],
           chart: { units: [], clients: [], viewings: [] }, S: {} }, LIVE = false, CAPPED = false;
 
+/* A read that failed is not an empty table. The message is kept so the strip at
+   the top can say the database is not answering, instead of printing zeros under
+   a green "System OK". */
+const ERRS = [];
+const noteErr = (where, r) => { if (r && r.error) ERRS.push(where + ': ' + (r.error.message || 'error')); return r; };
+
 async function load() {
   const { data } = await sb.auth.getSession();
   const session = data.session;
@@ -67,12 +73,12 @@ async function load() {
   const head = (table, build) => {
     let q = sb.from(table).select('id', { count: 'exact', head: true });
     if (build) q = build(q);
-    return q.then(r => (r.error ? null : (r.count || 0)));
+    return q.then(r => (noteErr(table, r).error ? null : (r.count || 0)));
   };
   const rowsQ = (table, cols, build) => {
     let q = sb.from(table).select(cols);
     if (build) q = build(q);
-    return q.then(r => (r.error ? [] : (r.data || [])));
+    return q.then(r => (noteErr(table, r).error ? [] : (r.data || [])));
   };
   const since = new Date(Date.now() - 8 * 7 * 864e5).toISOString();
 
@@ -131,7 +137,7 @@ function kpis() {
       'الحالة مسودة أو قيد المراجعة · status in (draft, review)'),
     card(ICON.clients, num(S.leads ?? 0), 'طلبات العملاء', 'Leads', 'طلبات التواصل · contact requests', '../v27/clients.html',
       'كل صف في search_requests، من أي مصدر · every row in search_requests'),
-    card(ICON.inbox, num(S.ownerReq ?? 0), 'طلبات الملاك', 'Owner requests', 'طلبات الإضافة · listing requests', '../owner.html',
+    card(ICON.inbox, num(S.ownerReq ?? 0), 'طلبات الملاك', 'Owner requests', 'طلبات الإضافة · listing requests', '../v26/review.html',
       'كل صف في owner_requests · every row in owner_requests'),
     card(ICON.viewings, num(S.viewings ?? 0), 'المعاينات', 'Viewings', 'كل المعاينات · all viewings', '../v27/viewings.html',
       'كل صف في viewings، مجدولة أو تمت · every row in viewings, scheduled or done'),
@@ -495,7 +501,10 @@ function needs() {
 /* ---------------- status strip ---------------- */
 function statusStrip(ok) {
   const el = document.getElementById('status');
-  el.innerHTML = `<span class="ok"><i></i>${ok ? 'النظام شغال · System OK' : 'الداتابيز مش راجعة · Database not answering'}</span>
+  const dot = ok ? '' : ' style="color:#FF6B6B"';
+  const mark = ok ? '' : ' style="background:#FF6B6B;box-shadow:0 0 0 3px rgba(255,107,107,.15)"';
+  const why = ERRS.length ? `<span${dot}>${esc(ERRS[0])}${ERRS.length > 1 ? ' · +' + (ERRS.length - 1) : ''}</span>` : '';
+  el.innerHTML = `<span class="ok"${dot}><i${mark}></i>${ok ? 'النظام شغال · System OK' : 'الداتابيز مش راجعة · Database not answering'}</span>${why}
     <span>آخر تحديث · Updated ${hm(new Date().toISOString())}</span>
     <span class="sep"></span>
     <span>${num(D.S.total ?? 0)} وحدة · units</span><span>${num(D.S.leads ?? 0)} طلب عميل · leads</span>
@@ -527,5 +536,6 @@ function notSignedIn() {
   try { ok = await load(); } catch (e) { console.warn(e); }
   if (!ok) return notSignedIn();
   LIVE = true;
-  kpis(); chart(); donut(); mapPanel(); props(); reviewQueue(); requests(); activity(); quick(); needs(); statusStrip(true);
+  kpis(); chart(); donut(); mapPanel(); props(); reviewQueue(); requests(); activity(); quick(); needs();
+  statusStrip(ERRS.length === 0);
 })();
