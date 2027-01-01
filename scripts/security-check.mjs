@@ -14,16 +14,18 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 const PAGES = [
-  'index.html',
-  'v25/index.html',
-  'v25/app.html',
-  'v26/add.html',
-  'v26/today.html',
-  'v27/clients.html',
-  'v27/review.html',
-  'v27/viewings.html',
-  'live/public/index.html',
-  'live/public/units.html',
+  // the public site GitHub Pages serves from the root
+  'index.html', 'about.html', 'activity.html', 'add.html', 'admin.html', 'areas.html',
+  'assistant.html', 'commission.html', 'contact.html', 'dash.html', 'feed.html',
+  'filters.html', 'finishing.html', 'leads.html', 'listings.html', 'login.html',
+  'map.html', 'notifications.html', 'owner.html', 'profile.html', 'queue.html',
+  'requests.html', 'saved.html', 'team.html', 'unit.html',
+  // the team screens
+  'v25/index.html', 'v25/app.html',
+  'v26/add.html', 'v26/today.html',
+  'v27/clients.html', 'v27/review.html', 'v27/viewings.html',
+  // live/ screens served by Next itself; the app's headers are in next.config.mjs
+  'live/public/index.html', 'live/public/units.html',
 ];
 
 const root = resolve(dirname(new URL(import.meta.url).pathname), '..');
@@ -56,7 +58,7 @@ for (const page of PAGES) {
 
   // every same-origin script/stylesheet must exist, or the page is dead on arrival
   for (const m of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi)) {
-    const src = m[1];
+    const src = m[1].split('?')[0];
     if (/^(https?:)?\/\//.test(src)) continue;
     const target = resolve(dirname(path), src);
     // data.js is a Next route (live/app/data.js/route.js), not a file next to
