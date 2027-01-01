@@ -58,6 +58,11 @@ exclude:
   - v22/
   - v23/
   - v24/
+  # v25 is the old single-page console: superseded by the v26 screens, which
+  # sign in at v26/login.html. Its last inbound link (the "Sign in" hint in
+  # v26/add.js) now points at the console's own login, checked in a browser
+  # before this line was added.
+  - v25/
   - v2/**
   - v4/**
   - v5/**
@@ -80,6 +85,7 @@ exclude:
   - v22/**
   - v23/**
   - v24/**
+  - v25/**
   # the reel kit is a production tool, not a page: it makes the videos, it is
   # not one. Kept in git, kept off the site.
   - reel/
