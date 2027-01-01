@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>R-TECH — unit reel (1080×1920)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* One frame of the reel, drawn at a fixed time t (seconds) passed as ?t=.
+     Nothing animates on its own: render(t) sets every value, so a frame
+     captured twice at the same t is the same frame. Same idea as the canvas
+     `scene(c, t)` recipes in the Infology skills library, done in the DOM. */
+  :root{
+    --base:#061220; --surface:#0F2033; --ink:#F2F7FC; --muted:#93A8BF;
+    --gold:#F0CE8B; --gold2:#D8A94A;
+    --line:rgba(242,247,252,.10);
+    --fd:'Alexandria',system-ui,sans-serif;
+    --fb:'IBM Plex Sans Arabic','Alexandria',system-ui,sans-serif;
+    --fl:'Poppins',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:var(--base)}
+  body{color:var(--ink);font-family:var(--fb);-webkit-font-smoothing:antialiased}
+  .frame{
+    position:relative;width:1080px;height:1920px;overflow:hidden;
+    background:
+      radial-gradient(120% 42% at 50% -4%, #10243A 0%, rgba(16,36,58,0) 62%),
+      var(--base);
+  }
+  .frame::after{ /* one pitch of faint vertical rules, same as the poster */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(to left, rgba(242,247,252,.025) 1px, transparent 1px);
+    background-size:108px 100%;
+  }
+  .layer{position:absolute;inset:0}
+
+  /* ---- top: wordmark ---- */
+  .top{position:absolute;top:96px;right:72px;left:72px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-family:var(--fl);font-weight:700;font-size:34px;letter-spacing:.02em;color:var(--ink)}
+  .brand i{color:var(--gold2);font-style:normal}
+  .code{font-family:var(--fl);font-weight:600;font-size:26px;color:var(--muted);letter-spacing:.08em;direction:ltr}
+  .rule{position:absolute;top:168px;right:72px;height:2px;background:linear-gradient(to left,var(--gold),rgba(216,169,74,0));width:0}
+
+  /* ---- beat 1+2: kinetic type ---- */
+  .type{position:absolute;top:420px;right:72px;left:72px}
+  .word{font-family:var(--fd);font-weight:700;font-size:118px;line-height:1.02;letter-spacing:-.01em;color:var(--ink)}
+  .word.en{font-family:var(--fl);font-weight:600;font-size:34px;letter-spacing:.14em;color:var(--muted);margin-top:18px}
+  .word.size{font-size:150px;font-family:var(--fl);font-weight:700;direction:ltr;text-align:right}
+  .word.size .u{display:inline-block;vertical-align:middle;margin-inline-start:20px;
+    font-family:var(--fb);font-weight:400;font-size:34px;line-height:1.2;color:var(--muted);text-align:right}
+  .word.size .u i{font-family:var(--fl);font-weight:600;font-size:15px;letter-spacing:.16em;font-style:normal}
+
+  /* ---- beat 3: specs ---- */
+  .specs{position:absolute;top:1010px;right:72px;left:72px;display:flex;gap:56px}
+  .spec .n{font-family:var(--fl);font-weight:600;font-size:56px;color:var(--ink);direction:ltr}
+  .spec .n u{text-decoration:none;font-size:28px;color:var(--muted);margin-inline-start:6px}
+  .spec .e{font-family:var(--fl);font-weight:600;font-size:15px;letter-spacing:.16em;color:var(--muted);margin-top:12px}
+  .place{position:absolute;top:1160px;right:72px;left:72px;font-family:var(--fd);font-weight:500;font-size:34px;color:var(--ink)}
+  .place .e{display:block;font-family:var(--fl);font-weight:600;font-size:16px;letter-spacing:.16em;color:var(--muted);margin-top:10px}
+
+  /* ---- beat 4: price + contact ---- */
+  .price-wrap{position:absolute;top:1340px;right:72px;left:72px}
+  .plabel{font-family:var(--fd);font-weight:500;font-size:26px;color:var(--muted);opacity:0}
+  .plabel .e{font-family:var(--fl);font-weight:600;font-size:15px;letter-spacing:.16em;margin-inline-start:12px}
+  .price{
+    font-family:var(--fl);font-weight:700;font-size:104px;direction:ltr;text-align:right;
+    background:linear-gradient(100deg,var(--gold) 0%,var(--gold2) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-top:10px;line-height:1.06;transform-origin:right center;
+  }
+  .price small{font-size:38px;font-weight:600;letter-spacing:.04em}
+  .cta{
+    position:absolute;top:1650px;right:72px;display:inline-flex;align-items:center;gap:18px;
+    background:linear-gradient(100deg,var(--gold) 0%,var(--gold2) 100%);
+    color:#08131F;border-radius:999px;padding:24px 52px;
+    font-family:var(--fd);font-weight:700;font-size:36px;
+    box-shadow:0 18px 44px rgba(216,169,74,.20);
+  }
+  .cta .e{font-family:var(--fl);font-weight:600;font-size:15px;letter-spacing:.16em;opacity:.72}
+  .via{position:absolute;top:1772px;right:72px;font-family:var(--fb);font-weight:400;font-size:22px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top">
+    <div class="brand">R<i>-</i>TECH</div>
+    <div class="code" id="code">RT-401</div>
+  </div>
+  <div class="rule" id="rule"></div>
+
+  <div class="type">
+    <div class="word" id="typeAr">فيلا مستقلة</div>
+    <div class="word en" id="typeEn">STANDALONE VILLA</div>
+    <div class="word size" id="size" style="margin-top:52px">450<span class="u">م²<br><i>SQM</i></span></div>
+  </div>
+
+  <div class="specs" id="specs">
+    <div class="spec"><div class="n" id="beds">5<u>غرف</u></div><div class="e">BEDS</div></div>
+    <div class="spec"><div class="n" id="baths">4<u>حمام</u></div><div class="e">BATHS</div></div>
+  </div>
+
+  <div class="place" id="place">التجمع الأول<span class="e">FIRST SETTLEMENT</span></div>
+
+  <div class="price-wrap">
+    <div class="plabel">السعر<span class="e">PRICE</span></div>
+    <div class="price" id="price">12,500,000 <small>EGP</small></div>
+  </div>
+
+  <div class="cta" id="cta">للتواصل<span class="e">CONTACT</span></div>
+  <div class="via" id="via">التواصل من خلال R-TECH فقط</div>
+</div>
+
+<script>
+/* ---------- the unit ----------
+   Every value the reel shows comes from here. On a real unit these are the
+   fields data-live.js hands the pages (code, unit_type, size, beds, baths,
+   district, price). Override any of them from the URL for a one-off render:
+   reel.html?t=6.2&code=RT-512&price=8400000 */
+var q = new URLSearchParams(location.search);
+function p(k, d){ var v = q.get(k); return v === null || v === '' ? d : v; }
+
+var U = {
+  code:    p('code', 'RT-401'),
+  typeAr:  p('typeAr', 'فيلا مستقلة'),
+  typeEn:  p('typeEn', 'STANDALONE VILLA'),
+  size:    p('size', '450'),
+  beds:    p('beds', '5'),
+  baths:   p('baths', '4'),
+  district:p('district', 'التجمع الأول'),
+  distEn:  p('distEn', 'FIRST SETTLEMENT'),
+  price:   p('price', '12500000')
+};
+
+document.getElementById('code').textContent  = U.code;
+document.getElementById('typeAr').textContent = U.typeAr;
+document.getElementById('typeEn').textContent = U.typeEn;
+document.getElementById('size').innerHTML     = U.size + '<span class="u">م²<br><i>SQM</i></span>';
+document.getElementById('beds').innerHTML     = U.beds + '<u>غرف</u>';
+document.getElementById('baths').innerHTML    = U.baths + '<u>حمام</u>';
+document.getElementById('place').innerHTML    = U.district + '<span class="e">' + U.distEn + '</span>';
+document.getElementById('price').innerHTML    = Number(U.price).toLocaleString('en-US') + ' <small>EGP</small>';
+
+/* ---------- motion tokens (DESIGN.md) ---------- */
+function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+function out(x){ return 1 - Math.pow(1 - x, 3); }            /* --e-settle */
+function at(t, start, dur){ return out(clamp((t - start) / (dur || 0.62), 0, 1)); }
+
+/* ---------- render(t): the whole reel, one function ---------- */
+function render(t){
+  var rule = document.getElementById('rule');
+  var words = [document.getElementById('typeAr'), document.getElementById('typeEn'), document.getElementById('size')];
+  var specs = document.getElementById('specs').children;
+  var place = document.getElementById('place');
+  var price = document.getElementById('price');
+  var cta   = document.getElementById('cta');
+  var via   = document.getElementById('via');
+
+  /* 0.0 – 2.2  the mark, then the code */
+  var a1 = at(t, 0.15, 0.62);
+  rule.style.width = (1008 * a1) + 'px';
+  rule.style.opacity = a1;
+  document.querySelector('.brand').style.opacity = a1;
+  document.getElementById('code').style.opacity = at(t, 0.45, 0.62);
+
+  /* 2.2 – 5.2  kinetic type: one line per beat, flat, no shadow */
+  var a2 = at(t, 2.2, 0.62);
+  words[0].style.opacity = a2;
+  words[0].style.transform = 'translate3d(0,' + (22 * (1 - a2)) + 'px,0)';
+  var a3 = at(t, 2.85, 0.62);
+  words[1].style.opacity = a3;
+  var a4 = at(t, 3.6, 0.62);
+  words[2].style.opacity = a4;
+  words[2].style.transform = 'translate3d(0,' + (26 * (1 - a4)) + 'px,0)';
+
+  /* 5.2 – 7.6  the specs, 70ms apart, nothing else moves */
+  for (var i = 0; i < specs.length; i++){
+    var s = at(t, 5.2 + i * 0.07, 0.62);
+    specs[i].style.opacity = s;
+    specs[i].style.transform = 'translate3d(0,' + (18 * (1 - s)) + 'px,0)';
+  }
+  var a5 = at(t, 5.6, 0.62);
+  place.style.opacity = a5;
+  place.style.transform = 'translate3d(0,' + (18 * (1 - a5)) + 'px,0)';
+
+  /* 7.6 – 12.0  the price lands once, then stays; the CTA follows it */
+  var a6 = at(t, 7.6, 0.34);
+  document.querySelector('.plabel').style.opacity = a6;
+  price.style.opacity = a6;
+  price.style.transform = 'scale(' + (1 + 0.06 * (1 - a6)) + ')';
+  var a7 = at(t, 8.5, 0.62);
+  cta.style.opacity = a7;
+  cta.style.transform = 'translate3d(0,' + (16 * (1 - a7)) + 'px,0)';
+  via.style.opacity = at(t, 8.9, 0.62);
+}
+
+render(parseFloat(q.get('t') || '0'));
+/* a plain clock, only when nobody asked for a fixed frame */
+if (q.get('t') === null){
+  var t0 = performance.now();
+  (function loop(){ render((performance.now() - t0) / 1000); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
