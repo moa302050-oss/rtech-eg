@@ -86,6 +86,27 @@ exclude:
   - v23/**
   - v24/**
   - v25/**
+  # the v25 console's own pages and scripts sat at the repo root, so the `v25/`
+  # entry never covered them and they stayed on the live site. admin.js carries
+  # the demo passwords in the page, numbers24.js builds its views, leads and
+  # commission from invented numbers, and demo/ is 30MB of sample photos.
+  # Not the product: off the site.
+  - admin.html
+  - owner.html
+  - login.html
+  - commission.html
+  - activity.html
+  - queue.html
+  - dash.html
+  - team.html
+  - leads.html
+  - admin.js
+  - owner21.js
+  - owner22.js
+  - team.js
+  - numbers24.js
+  - demo/
+  - demo/**
   # the reel kit is a production tool, not a page: it makes the videos, it is
   # not one. Kept in git, kept off the site.
   - reel/
