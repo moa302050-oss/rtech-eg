@@ -749,7 +749,11 @@
     var crit = critLine(o);
 
     function mini(u) {
-      return '<a class="mini" href="' + url(u) + '"><img src="' + img(u) + '" width="56" height="44" loading="lazy" alt="">'
+      /* a unit with no photo gets the card without the frame, the same rule the
+         unit page and the compare row already use; an empty src is a broken
+         image, not a placeholder */
+      var ph = img(u);
+      return '<a class="mini" href="' + url(u) + '">' + (ph ? '<img src="' + ph + '" width="56" height="44" loading="lazy" alt="">' : '')
         + '<div><b>' + priceTxt(u) + '</b><span>' + typeName(u) + ' ' + u.size + m2()
         + (u.beds ? ' · ' + bedWord(u.beds) : '') + ' · ' + (u.compound || areaAr(u.area)) + '</span></div></a>';
     }
