@@ -13,20 +13,9 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-const PAGES = [
-  // the public site GitHub Pages serves from the root
-  'index.html', 'about.html', 'activity.html', 'add.html', 'admin.html', 'areas.html',
-  'assistant.html', 'commission.html', 'contact.html', 'dash.html', 'feed.html',
-  'filters.html', 'finishing.html', 'leads.html', 'listings.html', 'login.html',
-  'map.html', 'notifications.html', 'owner.html', 'profile.html', 'queue.html',
-  'requests.html', 'saved.html', 'team.html', 'unit.html',
-  // the team screens
-  'v25/index.html', 'v25/app.html',
-  'v26/add.html', 'v26/today.html',
-  'v27/clients.html', 'v27/review.html', 'v27/viewings.html',
-  // live/ screens served by Next itself; the app's headers are in next.config.mjs
-  'live/public/index.html', 'live/public/units.html',
-];
+// The list and the policies live in security-pages.mjs, shared with the fixer,
+// so the check and the fix can never disagree about which pages matter.
+import { PAGES } from './security-pages.mjs';
 
 const root = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const problems = [];

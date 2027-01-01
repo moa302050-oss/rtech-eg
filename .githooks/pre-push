@@ -1,0 +1,42 @@
+#!/bin/sh
+# Put the security block back before anything leaves this machine.
+#
+# The CSP, the referrer policy and the clickjacking guard live inside the page
+# files, and those files are edited all day. A page that loses them is still
+# published by GitHub Pages and turns the `security` workflow red — which is
+# how this repo collected a hundred failure emails in two days.
+#
+# This runs scripts/security-fix.mjs, which only ever ADDS what is missing:
+# it never touches copy, markup or design. Installed once, per clone:
+#
+#     npm run hooks          # or: git config core.hooksPath .githooks
+#
+# It is deliberately opt-in: no clone gets it without that command.
+
+command -v node >/dev/null 2>&1 || {
+  echo "pre-push: node not found, skipping the security check"
+  exit 0
+}
+
+node scripts/security-fix.mjs
+status=$?
+
+if [ "$status" -eq 3 ]; then
+  cat <<'MSG'
+
+pre-push: the security block was added to the pages listed above.
+Commit it and push again:
+
+    git add -A && git commit --amend --no-edit && git push
+
+MSG
+  exit 1
+fi
+
+if [ "$status" -eq 2 ]; then
+  echo "pre-push: something above needs a person (an inline script to move to a file, or a missing asset)."
+  echo "pre-push: see docs/SECURITY-CHECKLIST.md ب3. The push was stopped."
+  exit 1
+fi
+
+exit 0
