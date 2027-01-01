@@ -32,7 +32,7 @@ if(SESSION){
 }
 document.getElementById('banner').innerHTML = SESSION
   ? `<span>محفوظ على القاعدة<small>Saving to the database</small></span>`
-  : `<span>مفيش تسجيل دخول، مفيش حفظ · <a href="../v25/app.html">ادخل | Sign in</a><small>Not signed in, nothing is saved</small></span>`;
+  : `<span>مفيش تسجيل دخول، مفيش حفظ · <a href="login.html">ادخل | Sign in</a><small>Not signed in, nothing is saved</small></span>`;
 
 const canUnit = !SESSION || CAPS.has('unit.create');
 const canClient = !SESSION || CAPS.has('client.assign');
