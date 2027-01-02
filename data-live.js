@@ -19,7 +19,7 @@
 
   var SB_URL = 'https://zatusueldzfqyhtvhazp.supabase.co';
   var SB_KEY = 'sb_publishable_GA3EjM0yzlvmWVfIrtO8iA__baB5Dop';
-  var COLS = 'code,area,sector,deal,unit_type,size_m2,beds,baths,floor,year_built,'
+  var COLS = 'id,code,area,sector,deal,unit_type,size_m2,beds,baths,floor,year_built,'
     + 'price,price_period,district,compound,furnished,description,published_at';
   var POLICY = 'v1';
   var BASE = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY };
@@ -42,6 +42,7 @@
   /* one row of the public view, in the shape the pages already render */
   function toUnit(r) {
     return {
+      id: r.id,
       code: r.code,
       area: r.area,
       sector: r.sector,
@@ -122,11 +123,11 @@
 
   /* the code the database issued for the row we just inserted. Anon may insert
      but not select, so this is the one narrow function that answers it. */
-  function claimCode(key, phone) {
+  function claimCode(kind, key, phone) {
     return fetch(SB_URL + '/rest/v1/rpc/claim_intake_code', {
       method: 'POST',
       headers: merge(BASE, JSONH),
-      body: JSON.stringify({ p_kind: 'owner', p_idempotency_key: key, p_phone: phone })
+      body: JSON.stringify({ p_kind: kind, p_idempotency_key: key, p_phone: phone })
     }).then(function (r) {
       return r.ok ? r.json() : null;
     }).catch(function () { return null; });
@@ -178,9 +179,69 @@
           }).catch(function () { return null; })
         : null;
     }).then(function () {
-      return claimCode(key, phone);
+      return claimCode('owner', key, phone);
     }).then(function (code) {
       return { code: code || null };
+    });
+  };
+
+  /* a viewing request from the unit page. It is a search request: the row the
+     console's clients and viewings screens already work from, the one the
+     database lets a visitor write (status received, nothing assigned). The
+     tracking number is the database's, not one made up in the browser.
+
+     The same visitor asking for the same unit on the same day is one request:
+     the key below is built from those three things, the table's unique index
+     refuses the second write, and the answer is the code of the first. */
+  function cairoDay() {
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+
+  window.RT_VIEWING = function (p) {
+    var phone = e164(p.phone);
+    if (!phone) return Promise.reject(new Error('رقم التليفون لازم 11 رقم ويبدأ بـ 01.'));
+    var name = String(p.name || '').trim().slice(0, 120);
+    if (name.length < 2) return Promise.reject(new Error('اكتب اسمك.'));
+    var key = 'v-' + String(p.code || '') + '-' + phone.replace(/\D/g, '') + '-' + cairoDay();
+    var row = {
+      idempotency_key: key,
+      full_name: name,
+      whatsapp_phone: phone,
+      deal: p.deal === 'rent' ? 'rent' : 'sale',
+      area: p.area || null,
+      property_id: p.propertyId || null,
+      timing: p.day ? String(p.day).slice(0, 40) : null,
+      note: p.note ? String(p.note).slice(0, 500) : null,
+      source: 'site'
+    };
+    var dup = false;
+
+    return fetch(SB_URL + '/rest/v1/search_requests', {
+      method: 'POST',
+      headers: merge(BASE, JSONH, { Prefer: 'return=minimal' }),
+      body: JSON.stringify(row)
+    }).then(function (r) {
+      if (r.ok) return true;
+      // 409 is the unique key: this visitor already asked for this unit today
+      if (r.status === 409) { dup = true; return true; }
+      return r.text().then(function (t) { throw new Error(said(r.status, t)); });
+    }).then(function () {
+      return p.consent
+        ? insertConsent({
+            profile_id: null,
+            phone: phone,
+            scope: 'contact',
+            policy_version: POLICY,
+            granted: true,
+            source: 'viewing',
+            property_code: String(p.code || '').slice(0, 20)
+          }).catch(function () { return null; })
+        : null;
+    }).then(function () {
+      return claimCode('search', key, phone);
+    }).then(function (code) {
+      return { code: code || null, duplicate: dup };
     });
   };
 
