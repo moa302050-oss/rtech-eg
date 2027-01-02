@@ -9,6 +9,7 @@ const VCOLS='id,scheduled_at,companion,result,search_request_id,property_id,crea
 /* the card's title and location rows are the unit's own fields: same read, the
    four columns the mockup puts on the card added to it. No other query changed. */
 const UCOLS='id,code,unit_type,district,compound,area';
+const AREA={newcairo:'القاهرة الجديدة | New Cairo',capital:'العاصمة الإدارية | New Capital',mostakbal:'المستقبل | Mostakbal',zayed:'الشيخ زايد | Zayed',october:'أكتوبر | October',shorouk:'الشروق | Shorouk',obour:'العبور | Obour',coast:'الساحل | North Coast',sokhna:'السخنة | Sokhna'};
 const RESULT={'لسه':'لسه | Pending','حضر':'حضر | Attended','مجاش':'مجاش | No-show','اتأجلت':'اتأجلت | Postponed','اتلغت':'اتلغت | Cancelled'};
 const RESULT_OPTS=['لسه','حضر','مجاش','اتأجلت','اتلغت'];
 /* the pill's word, its colour, and the filter it answers to */
@@ -130,7 +131,7 @@ function pendingHtml(){
   if(!rows.length) return '';
   const cards = rows.map(r=>{
     const u = unitOf(r.property_id);
-    const area = AREA[r.area] || r.area || '';
+    const area = String(AREA[r.area] || r.area || '').split(' | ')[0];
     return `<article class="vs-card">
       <div class="vs-body">
         <h3>${esc(u ? (u.unit_type ? u.unit_type.split('|')[0].trim()+' · ' : '') + u.code : (r.reference_code||'—'))}</h3>
