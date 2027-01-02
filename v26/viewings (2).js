@@ -9,6 +9,7 @@ const VCOLS='id,scheduled_at,companion,result,search_request_id,property_id,crea
 /* the card's title and location rows are the unit's own fields: same read, the
    four columns the mockup puts on the card added to it. No other query changed. */
 const UCOLS='id,code,unit_type,district,compound,area';
+const AREA={newcairo:'القاهرة الجديدة | New Cairo',capital:'العاصمة الإدارية | New Capital',mostakbal:'المستقبل | Mostakbal',zayed:'الشيخ زايد | Zayed',october:'أكتوبر | October',shorouk:'الشروق | Shorouk',obour:'العبور | Obour',coast:'الساحل | North Coast',sokhna:'السخنة | Sokhna'};
 const RESULT={'لسه':'لسه | Pending','حضر':'حضر | Attended','مجاش':'مجاش | No-show','اتأجلت':'اتأجلت | Postponed','اتلغت':'اتلغت | Cancelled'};
 const RESULT_OPTS=['لسه','حضر','مجاش','اتأجلت','اتلغت'];
 /* the pill's word, its colour, and the filter it answers to */
@@ -52,6 +53,9 @@ const demo={viewings:[
 
 let SESSION=null, ROLE=null, NAME=null, LIVE=false, V=[], CLIENTS=[], UNITS={}, NOTICE='', CAPS=new Set();
 let FILTER_ON='all', OPEN=new Set();
+/* viewing requests that came in from the site and have no appointment yet, and
+   the ones this session has already scheduled */
+let PENDING=[], SCHEDULED=new Set();
 const out=document.getElementById('out');
 const banner=()=>LIVE?'':`<p class="notice"><span>بيانات تجريبية · مفيش تسجيل دخول<small>Demo data, not signed in</small></span></p>`;
 const unitOf=id=>UNITS[id]||null;
@@ -120,6 +124,30 @@ function cardHtml(v,i){
   </article>`;
 }
 
+/* a request from the unit page: it is a client row with the unit it asks about.
+   Until somebody gives it a time it is not a viewing, so it sits above them. */
+function pendingHtml(){
+  const rows = PENDING.filter(r=>!SCHEDULED.has(r.id));
+  if(!rows.length) return '';
+  const cards = rows.map(r=>{
+    const u = unitOf(r.property_id);
+    const area = String(AREA[r.area] || r.area || '').split(' | ')[0];
+    return `<article class="vs-card">
+      <div class="vs-body">
+        <h3>${esc(u ? (u.unit_type ? u.unit_type.split('|')[0].trim()+' · ' : '') + u.code : (r.reference_code||'—'))}</h3>
+        <p class="vs-row wrap">${G.user}<span>${esc(r.full_name||'—')} · <span class="ltr">${esc(r.whatsapp_phone||'مخفي · Hidden')}</span></span></p>
+        <p class="vs-row wrap">${G.cal}<span>${esc(r.timing||'من غير يوم')}${r.note?' · '+esc(r.note):''}</span></p>
+        <p class="vs-row wrap">${G.pin}<span>${esc(area)} · <span class="ltr">${esc(r.reference_code||'')}</span> · ${esc(when(r.created_at))}</span></p>
+      </div>
+      <div class="vs-side">
+        <span class="vs-pill next"><i class="vs-dot" aria-hidden="true"></i><span>مستنية ميعاد<small>No time yet</small></span></span>
+        <div class="vs-btns"><button class="vs-abtn" type="button" data-sched="${esc(r.id)}">حدّد الميعاد${G.clock}</button></div>
+      </div>
+    </article>`;
+  }).join('');
+  return `<section class="vs-sec"><h2>طلبات معاينة من الموقع<span class="n">${rows.length}</span><small>Viewing requests from the site</small></h2><div class="vs-list">${cards}</div></section>`;
+}
+
 function listView(){
   const want=FILTER[FILTER_ON];
   const rows=V.filter(v=>inRange(v.scheduled_at,PERIOD_DAYS[PERIOD_ON])).filter(v=>!want||v.result===want);
@@ -163,13 +191,25 @@ function stripHtml(){
 function paint(){
   document.getElementById('who').textContent=LIVE?(NAME||'')+(ROLE?' · '+ROLE:''):'';
   if(NOTICE){ out.innerHTML=NOTICE; return; }
-  out.innerHTML=banner()+stripHtml()+listView()+formHtml();
+  out.innerHTML=banner()+stripHtml()+pendingHtml()+listView()+formHtml();
   const per=document.getElementById('period');
   if(per) per.onchange=()=>{ PERIOD_ON=per.value; paint(); };
   out.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const id=b.dataset.open;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);paint()});
   out.querySelectorAll('[data-cancelview]').forEach(b=>b.onclick=()=>cancelView(b.dataset.cancelview));
+  out.querySelectorAll('[data-sched]').forEach(b=>b.onclick=()=>prefill(b.dataset.sched));
   const f=document.getElementById('f');
   if(f) f.onsubmit=e=>{e.preventDefault();create(f)};
+}
+
+function prefill(id){
+  const r = PENDING.find(x=>x.id===id);
+  const f = document.getElementById('f');
+  if(!r || !f) return;
+  if(r.property_id && UNITS[r.property_id]) f.elements.property_id.value = r.property_id;
+  f.elements.search_request_id.value = r.id;
+  f.elements.scheduled_at.value = '';
+  f.elements.scheduled_at.focus();
+  f.scrollIntoView({block:'center',behavior:'smooth'});
 }
 
 function say(text,good){const el=document.getElementById('msg');if(el){el.className='msg'+(good?' ok':'');el.textContent=text}}
@@ -185,6 +225,14 @@ async function create(f){
     const row={search_request_id:r.search_request_id,property_id:r.property_id,scheduled_at:at.toISOString(),companion:r.companion||null,result:r.result||null,created_by:SESSION.user.id};
     const {data,error}=await sb.from('viewings').insert(row).select(VCOLS).single();
     if(error) throw error;
+    // the request it came from is no longer waiting for a time. An admin or the
+    // owner can write this; a sales account may be refused by the row's policy,
+    // and then the row stays in the list above, which is honest.
+    SCHEDULED.add(row.search_request_id);
+    await sb.from('search_requests').update({status:'viewing'}).eq('id',row.search_request_id)
+      .eq('status','received');
+    await sb.from('search_requests').update({status:'viewing'}).eq('id',row.search_request_id)
+      .eq('status','contacting');
     await load();
     const el=document.createElement('p'); el.className='msg ok'; el.textContent='اتحفظت المعاينة · Viewing saved';
     out.prepend(el);
@@ -224,6 +272,13 @@ async function load(){
   CLIENTS=cl||[];
   const {data:units}=await sb.from('properties').select(UCOLS).order('code');
   UNITS=Object.fromEntries((units||[]).map(u=>[u.id,u]));
+  /* the requests that came from the unit page: a client row that names the unit
+     it is about. v_clients already hides a phone from a role that may not see it. */
+  const {data:pend,error:e3}=await sb.from('v_clients')
+    .select('id,reference_code,full_name,whatsapp_phone,area,property_id,timing,note,status,created_at')
+    .not('property_id','is',null).in('status',['received','contacting'])
+    .order('created_at',{ascending:false}).limit(20);
+  PENDING = e3 ? [] : (pend||[]);
   NOTICE=''; paint();
 }
 
