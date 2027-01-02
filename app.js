@@ -402,7 +402,11 @@
       + '<button class="chip" type="button" data-day="بعد بكرة" aria-pressed="false">بعد بكرة</button>'
       + '<button class="chip" type="button" data-day="الأسبوع ده" aria-pressed="false">الأسبوع ده</button>'
       + '</div>'
-      + '<div class="field" style="margin-block-start:10px"><label for="rNote">ملاحظة (اختياري)</label>'
+      + '<div class="field" style="margin-block-start:10px"><label for="rName">اسمك</label>'
+      + '<input id="rName" autocomplete="name" dir="rtl" placeholder="الاسم"></div>'
+      + '<div class="field" style="margin-block-start:8px"><label for="rPhone">موبايلك · واتساب</label>'
+      + '<input id="rPhone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>'
+      + '<div class="field" style="margin-block-start:8px"><label for="rNote">ملاحظة (اختياري)</label>'
       + '<input id="rNote" placeholder="مثال: بعد العصر" dir="rtl"></div>'
       + '<label class="consent"><input type="checkbox" id="rConsent"><span>' + L.t('أوافق إن ريتيك تتواصل معايا على واتساب لتأكيد المعاينة.', 'I agree R-TECH contacts me on WhatsApp to confirm the viewing.') + '</span></label>'
       + '<p class="legal" id="rConsentNote" role="status" aria-live="polite"></p>'
@@ -499,23 +503,55 @@
         $$('#rDays .chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       });
     });
+    /* the request is a row in the database, not a line on the device: it lands in
+       the console's viewing queue with the unit, the name, the number and the day,
+       and the number the visitor is given is the one the database issued. */
     if ($('#rSend')) $('#rSend').addEventListener('click', function () {
-      var rc = $('#rConsent'), rn = $('#rConsentNote');
+      var rc = $('#rConsent'), rn = $('#rConsentNote'), btn = $('#rSend');
       if (rc && !rc.checked) {
         rn.textContent = L.t('لازم توافق على التواصل على واتساب الأول.', 'Tick the consent box first.');
         rc.focus();
         return;
       }
-      var r = window.RT_STORE.addReq({ code: u.code, kind: 'viewing', day: rday, note: ($('#rNote') || {}).value || '' });
-      rs.querySelector('.rsheet-in').innerHTML =
-        '<div class="r-ok">' + I.check + '</div>'
-        + '<b>وصلنا طلبك</b>'
-        + '<p class="mut">' + u.code + ' · معاينة ' + r.day + '</p>'
-        + '<p class="mut">رقم الطلب <span class="num" dir="ltr">' + r.id + '</span> — فريق ريتيك هيكلمك على واتساب يأكد الميعاد.</p>'
-        + '<a class="btn-gold btn-block" href="requests.html" style="margin-block-start:10px">شوف طلباتي</a>'
-        + '<button class="btn-line btn-block" type="button" id="rDone" style="margin-block-start:8px">تمام</button>';
-      $('#rDone').addEventListener('click', closeRs);
-      fillIcons(rs);
+      var nameEl = $('#rName'), phoneEl = $('#rPhone');
+      var name = (nameEl && nameEl.value || '').trim();
+      var phone = (phoneEl && phoneEl.value || '').trim();
+      if (name.length < 2) {
+        rn.textContent = L.t('اكتب اسمك.', 'Enter your name.');
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      if (!/^01[0-9]{9}$/.test(phone.replace(/\s|-/g, ''))) {
+        rn.textContent = L.t('اكتب رقم موبايلك، 11 رقم ويبدأ بـ 01.', 'Enter your mobile: 11 digits starting with 01.');
+        if (phoneEl) phoneEl.focus();
+        return;
+      }
+      var note = ($('#rNote') || {}).value || '';
+      function fail(err) {
+        btn.disabled = false;
+        btn.textContent = L.t('ابعت الطلب', 'Send the request');
+        rn.textContent = (err && err.message) || L.t('مش قادرين نبعت الطلب دلوقتي. جرب تاني.', 'Could not send the request now. Try again.');
+      }
+      btn.disabled = true;
+      btn.textContent = L.t('بنبعت الطلب…', 'Sending…');
+      if (!window.RT_VIEWING) { fail(new Error(L.t('الصفحة محتاجة تحديث.', 'This page needs a refresh.'))); return; }
+      window.RT_VIEWING({ code: u.code, propertyId: u.id, deal: u.deal, area: u.area,
+        day: rday, note: note, name: name, phone: phone, consent: true }).then(function (res) {
+        var ref = res && res.code;
+        window.RT_STORE.addReq({ code: u.code, kind: 'viewing', day: rday, note: note, ref: ref || '' });
+        rs.querySelector('.rsheet-in').innerHTML =
+          '<div class="r-ok">' + I.check + '</div>'
+          + '<b>' + (res && res.duplicate ? L.t('الطلب ده وصلنا قبل كده', 'We already have this request') : L.t('وصلنا طلبك', 'Request received')) + '</b>'
+          + '<p class="mut">' + u.code + ' · ' + L.t('معاينة', 'viewing') + ' ' + rday + '</p>'
+          + (ref
+            ? '<p class="mut">' + L.t('رقم طلبك', 'Your request number') + ' <span class="num" dir="ltr">' + esc(ref) + '</span></p>'
+            : '')
+          + '<p class="mut">' + L.t('فريق ريتيك هيكلمك على واتساب يأكد الميعاد.', 'The R-TECH team will message you on WhatsApp to confirm.') + '</p>'
+          + '<a class="btn-gold btn-block" href="requests.html" style="margin-block-start:10px">' + L.t('شوف طلباتي', 'My requests') + '</a>'
+          + '<button class="btn-line btn-block" type="button" id="rDone" style="margin-block-start:8px">' + L.t('تمام', 'Done') + '</button>';
+        $('#rDone').addEventListener('click', closeRs);
+        fillIcons(rs);
+      }).catch(fail);
     });
 
     var sim = U.filter(function (x) { return x.code !== u.code && x.area === u.area; }).slice(0, 4);
@@ -1194,7 +1230,7 @@
         + (u && img(u) ? '<img src="' + img(u) + '" width="64" height="52" loading="lazy" alt="">' : '')
         + '<div><h4>' + (u ? u.typeAr + ' ' + u.size + m2() : r.code) + '</h4>'
         + '<p>' + (u ? areaArOnly(u.area) : '') + ' · معاينة ' + (r.day || '') + (r.note ? ' · ' + r.note : '') + '</p>'
-        + '<p class="rid">' + r.id + ' · ' + when(r.when) + '</p></div>'
+        + '<p class="rid">' + (r.ref ? '<span dir="ltr">' + esc(r.ref) + '</span>' : r.id) + ' · ' + when(r.when) + '</p></div>'
         + '<span class="pill ' + stt[0] + '">' + stt[1] + '</span></a>';
     }).join('');
   }
